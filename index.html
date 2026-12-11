@@ -416,7 +416,7 @@ const HALAMAN = {
       return [['Retur',s?.retur],['Gagal kirim',s?.gagal_kirim]].map(([judul,r])=>{
         const nomor=d=>(d||[]).map(v=>esc(v.nomor)).join('<br>')||'<span class="kecil">belum ada</span>';
         const dana=d=>(d||[]).map(v=>esc(v.tipe)).join('<br>')||'—';
-        const rows=(r?.daftar||[]).map(x=>`<tr><th scope="row">${esc(x.order_sn)}</th><td>${esc(x.status)}</td><td>${esc(x.solusi)}</td><td class="uraian">${esc(x.alasan)}</td><td>${nomor(x.accurate?.retur_jual)}</td><td>${nomor(x.accurate?.retur_beli)}</td><td>${esc(x.dana)}</td><td>${dana(x.accurate?.dana)}</td><td>${nomor(x.accurate?.dana)}</td></tr>`).join('');
+        const rows=(r?.daftar||[]).map(x=>`<tr><th scope="row">${esc(x.order_sn)}</th><td>${esc(x.status)}</td><td>${esc(x.solusi)}</td><td class="uraian">${esc(x.alasan)}</td><td>${nomor(x.accurate?.retur_jual)}</td><td>${nomor(x.accurate?.retur_beli)}</td><td>${x.dana!==null&&x.dana!==undefined&&x.dana!==""&&Number.isFinite(Number(x.dana))?rp(Number(x.dana)):esc(x.dana)}</td><td>${dana(x.accurate?.dana)}</td><td>${nomor(x.accurate?.dana)}</td></tr>`).join('');
         return bungkusTabel(t+' · '+judul+(r?' ('+jml(r.jumlah)+' dalam '+r.hari+' hari)':''),rows?'<table>'+kepala(['No pesanan','Status','Solusi','Alasan','No. retur penjualan Accurate','No. retur pembelian Accurate','Dana','Tipe transaksi Accurate','No. pengembalian dana Accurate'])+'<tbody>'+rows+'</tbody></table>':kosong(r?'Tidak ada rincian '+judul.toLowerCase()+' pada periode ini.':'Data belum tersedia.'));
       }).join('');
     }).join('');
