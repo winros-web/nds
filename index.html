@@ -354,12 +354,19 @@ const HALAMAN = {
       return `<tr><th scope="row">${esc(bln(b))}</th><td>${jml(a.n)}</td><td>${rp(p.dpp)}</td><td>${rp(p.ppn)}</td><td>${jml(c.n)}${c.batal?' <span class="kecil">('+jml(c.batal)+' batal)</span>':''}</td><td>${rp(c.dpp_nl)}</td><td>${rp(c.ppn)}</td><td>${status(p.ppn-c.ppn,c.n>0)}</td></tr>`;}).join('');
     const kepalaPPN=(sumber)=>kepala(['Masa','Jumlah '+sumber,'DPP Accurate','PPN Accurate','Jumlah faktur pajak','DPP Coretax','PPN Coretax','Selisih PPN']);
     const sub=(judul,isi,catatan)=>`<section class="subkartu"><h4>${esc(judul)}</h4>${isi}${catatan?'<p class="kecil">'+esc(catatan)+'</p>':''}</section>`;
+    const subBeban=(jenis,judul,catatan)=>{
+      const per=DATA.beban_ppn?.[jenis]||{}, bulanB=[...new Set([...Object.keys(per),...bulanAda()])].sort();
+      const baris=bulanB.map(b=>{const akun=per[b]||{}, total=Object.values(akun).reduce((a,v)=>a+v,0), p=pajak(total);
+        const rinci=Object.entries(akun).map(([n,v])=>esc(n)+' '+rp(v)).join('<br>')||'—';
+        return `<tr><th scope="row">${esc(bln(b))}</th><td class="uraian">${rinci}</td><td>${rp(total)}</td><td>${rp(p.dpp)}</td><td>${rp(p.ppn)}</td><td>—</td><td>—</td><td>—</td><td><span class="titik peringatan"></span>Menunggu Coretax NDS</td></tr>`;}).join('');
+      return sub(judul,DATA.beban_ppn?(baris?'<div class="scroll" tabindex="0"><table>'+kepala(['Masa','Rincian akun Accurate','Beban Accurate','DPP Accurate','PPN Accurate','Jumlah faktur pajak','DPP Coretax','PPN Coretax','Selisih PPN'])+'<tbody>'+baris+'</tbody></table></div>':kosong('Belum ada beban ber-PPN di Accurate NDS.')):kosong('Data Accurate belum tersedia.'),catatan+' DPP = beban / 1,11 x 11/12; PPN = 12% x DPP.');
+    };
     const menunggu=apa=>kosong('Menunggu Bot Coretax NDS (user login Coretax NDS dari developer). '+apa);
     const ppnMasukan=sub('Ekualisasi PPN Masukan (Pembelian Barang) dan PPN Masukan (Coretax)',
         ct&&barisBeli?'<div class="scroll" tabindex="0">'+'<table>'+kepalaPPN('faktur pembelian')+'<tbody>'+barisBeli+'</tbody></table></div>':kosong('Data belum tersedia.'),
         'Accurate: faktur pembelian NDS dari PT Svarna Dipa. Coretax: faktur pajak PT Svarna Dipa ke NDS (sementara dari Coretax Svarna sampai Bot Coretax NDS jalan).'+(ct?.diambil?' Coretax dibaca '+ct.diambil.slice(0,16).replace('T',' ')+'.':''))
-      +sub('Ekualisasi PPN Masukan (Biaya Layanan) dan PPN Masukan (Coretax)',menunggu('Accurate: biaya layanan Shopee 4 toko; Coretax: faktur pajak Shopee atas biaya layanan.'))
-      +sub('Ekualisasi PPN Masukan (Biaya Iklan) dan PPN Masukan (Coretax)',menunggu('Accurate: biaya iklan Shopee 4 toko; Coretax: faktur pajak Shopee atas biaya iklan.'));
+      +subBeban('layanan','Ekualisasi PPN Masukan (Biaya Layanan) dan PPN Masukan (Coretax)','Accurate: biaya layanan, administrasi, komisi afiliasi, program promosi, dan layanan tambahan Shopee 4 toko (akun ber-PPN), dari potongan Penerimaan Penjualan dan kas bank. Coretax: faktur pajak Shopee atas biaya layanan - terisi setelah Bot Coretax NDS jalan.')
+      +subBeban('iklan','Ekualisasi PPN Masukan (Biaya Iklan) dan PPN Masukan (Coretax)','Accurate: akun Beban Iklan Marketplace (Ppn). Coretax: faktur pajak Shopee atas biaya iklan - terisi setelah Bot Coretax NDS jalan.');
     const barisJual=bulanAda().map(b=>{const a=sumBulan(jual,b),p=pajak(a.total);
       return `<tr><th scope="row">${esc(bln(b))}</th><td>${jml(a.n)}</td><td>${rp(p.dpp)}</td><td>${rp(p.ppn)}</td><td>—</td><td>—</td><td>—</td><td><span class="titik peringatan"></span>Menunggu Coretax NDS</td></tr>`;}).join('');
     const ppnKeluaran=sub('Ekualisasi PPN Keluaran (Penjualan) dan PPN Keluaran (Coretax)',
