@@ -159,8 +159,8 @@ async function muat() {
   gambarMenu();
 }
 
-const MENUS = [["keputusan","PERLU KEPUTUSAN"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"]];
-const ikonMenu = {keputusan:'clock', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity'};
+const MENUS = [["keputusan","PERLU KEPUTUSAN"],["audit","AUDIT"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"]];
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -398,6 +398,24 @@ const HALAMAN = {
       return bungkusTabel(t+' · '+bln(bulan),isi?'<table>'+kepala(['Akun Accurate','Biaya di Shopee','Dicatat sebagai','Nilai Shopee','Nilai Accurate','Selisih','Shopee belum dicatat'])+'<tbody>'+isi+`</tbody><tfoot><tr><th scope="row">Total</th><td></td><td></td><td>${rp(tot('shopee'))}</td><td>${rp(tot('accurate'))}</td><td>${rp(tot('selisih'))}</td><td>${rp(tot('belum'))}</td></tr></tfoot></table>`:kosong('Belum ada biaya Shopee atau catatan Accurate pada bulan ini.'));
     }).join('');
     return `<p class="kecil">Biaya Shopee per pesanan (rincian penghasilan) dan mutasi Saldo Penjual di luar pesanan, dipetakan ke akun Accurate NDS sesuai peta bot, lalu dibandingkan dengan nilai yang tercatat di Accurate (potongan Penerimaan Penjualan, Penerimaan Lain, Pembayaran Lain). "Shopee belum dicatat" = pesanan/mutasi yang belum masuk Accurate. Pilih bulan di kanan atas.</p>`+html;
+  },
+  audit() {
+    const a=DATA.audit;
+    if(!a||!a.bot)return kosong('Hasil Bot Audit NDS belum tersedia. Audit berjalan setiap hari jam 00.00 WIB.');
+    const waktu=v=>v?new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'})+' WIB':'—';
+    const warna={LULUS:'ok',TEMUAN:'buruk','MENUNGGU KEPUTUSAN':'peringatan','BELUM BISA':'peringatan',GAGAL:'buruk'};
+    const n=st=>a.bot.filter(b=>b.status===st).length;
+    const kartu=a.bot.map(b=>`<div class="kartu"><h3>${esc(b.kode)} · ${esc(b.nama.replace('BOT AUDIT ',''))}</h3><div class="angka">${jml(b.jumlah_temuan)}</div><p class="kecil"><span class="titik ${warna[b.status]||'peringatan'}"></span>${esc(b.status)} · ${jml(b.diperiksa)} diperiksa</p></div>`).join('');
+    const nilai=v=>v===null||v===undefined||v===''?'—':rp(Number(v));
+    const rinci=a.bot.map(b=>{
+      const ket=`<p class="kecil">${esc(b.uraian)}${b.ringkas?'<br>'+esc(b.ringkas):''}${b.catatan?'<br><b>Catatan:</b> '+esc(b.catatan):''}</p>`;
+      const t=b.temuan||[];
+      const tabel=t.length?'<table>'+kepala(['Jenis','Nomor','Toko','Tanggal','Keterangan','Nilai'])+'<tbody>'+t.map(x=>`<tr><th scope="row">${esc(x.jenis)}</th><td>${esc(x.nomor)}</td><td>${esc(x.toko||'')}</td><td>${esc(x.tanggal||'')}</td><td class="uraian">${esc(x.keterangan)}</td><td>${nilai(x.nilai)}</td></tr>`).join('')+'</tbody></table>'+(b.jumlah_temuan>t.length?`<p class="kecil">Ditampilkan ${jml(t.length)} dari ${jml(b.jumlah_temuan)} temuan.</p>`:''):kosong(b.status==='LULUS'?'Tidak ada temuan.':'Tidak ada rincian.');
+      return bungkusTabel(b.kode+' · '+b.nama+' · '+b.status,ket+tabel);
+    }).join('');
+    return `<p class="kecil">Audit hanya-baca setiap hari jam 00.00 WIB sampai selesai. Audit terakhir: ${waktu(a.mulai)} – ${waktu(a.selesai)} · ${n('LULUS')} lulus, ${n('TEMUAN')} ada temuan, ${n('MENUNGGU KEPUTUSAN')} menunggu keputusan${n('BELUM BISA')?', '+n('BELUM BISA')+' belum bisa':''}. Dokumen dua hari terakhir belum dihitung (masih diproses bot).</p>`+
+      (a.galat_bahan?.length?'<section class="tabelwadah sumber-gagal"><h3>Sumber audit gagal dibaca</h3>'+a.galat_bahan.map(g=>'<p>'+esc(g)+'</p>').join('')+'</section>':'')+
+      `<div class="kisi">${kartu}</div>`+rinci;
   },
   control() {
     const c=DATA.control;
