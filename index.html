@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>NIRWANA DAYA SAMUDRA · DASHBOARD</title>
+<style>
+:root{--latar:#11171d;--panel:#18212a;--garis:#2a3642;--teks:#e8eef3;--redup:#8a9aa8;--aksen:#6fb3d2;--hijau:#3fbf7f;--merah:#e2596b;--kuning:#e3b94f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--latar);color:var(--teks);font-family:"Aptos Narrow","Archivo Narrow","Arial Narrow",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+@media(min-width:700px){html{zoom:.75}}
+.merek{font-weight:800;font-size:clamp(40px,9vw,120px);line-height:.9;letter-spacing:-.01em;margin:24px 24px 8px;color:#fff;opacity:.92}
+.merek small{display:block;font-size:.22em;letter-spacing:.3em;color:var(--aksen);margin-top:10px;font-weight:600}
+#masuk{max-width:520px;margin:60px auto;padding:0 20px;display:flex;flex-direction:column;gap:14px}
+#masuk h2{margin:0;font-size:28px}
+input{background:var(--panel);border:1px solid var(--garis);color:var(--teks);font:inherit;font-size:22px;padding:14px 22px;border-radius:999px;text-transform:none;letter-spacing:0;outline:none}
+input:focus{border-color:var(--aksen)}
+button{font:inherit;font-size:20px;font-weight:700;padding:13px 26px;border-radius:999px;border:1px solid var(--aksen);background:var(--aksen);color:#0b1116;cursor:pointer;text-transform:uppercase}
+button.garis{background:transparent;color:var(--aksen)}
+.pesan{color:var(--merah);font-size:18px;min-height:22px}
+header.atas{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-right:24px}
+.info{color:var(--redup);font-size:17px;margin:0 24px 6px}
+nav{display:flex;gap:10px;flex-wrap:wrap;padding:10px 24px 18px;border-bottom:1px solid var(--garis)}
+nav button{background:transparent;color:var(--teks);border-color:var(--garis);font-size:19px;padding:10px 22px}
+nav button.aktif{background:var(--aksen);color:#0b1116;border-color:var(--aksen)}
+main{padding:20px 24px 60px}
+.kisi{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.kartu{background:var(--panel);border:1px solid var(--garis);border-radius:28px;padding:18px 22px}
+.kartu h3{margin:0 0 6px;font-size:22px;color:var(--aksen)}
+.angka{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.kecil{color:var(--redup);font-size:16px}
+.baris{display:flex;justify-content:space-between;gap:10px;font-size:19px;padding:3px 0}
+table{width:100%;border-collapse:collapse;font-size:19px;margin-top:8px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--garis);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--redup);font-weight:600;font-size:16px}
+.tabelwadah{overflow-x:auto;background:var(--panel);border:1px solid var(--garis);border-radius:28px;padding:8px 18px 14px;margin-bottom:18px}
+.tabelwadah h3{margin:10px 0 0;font-size:22px;color:var(--aksen)}
+.titik{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.ok{background:var(--hijau)}.peringatan{background:var(--kuning)}.buruk{background:var(--merah)}
+.plus{color:var(--hijau)}.minus{color:var(--merah)}
+a.unduh{color:var(--aksen);text-decoration:none;border:1px solid var(--aksen);border-radius:999px;padding:4px 14px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="merek">NIRWANA<small>PT NIRWANA DAYA SAMUDRA · DASHBOARD</small></div>
+
+<section id="masuk" hidden>
+  <h2 id="judulMasuk">LOGIN MASUK</h2>
+  <input id="kode" placeholder="Kode atur sandi (6 angka)" inputmode="numeric" hidden>
+  <input id="sandi" type="password" placeholder="Sandi" autocomplete="current-password">
+  <input id="sandi2" type="password" placeholder="Ulangi sandi baru" hidden>
+  <button id="tombolMasuk">MASUK</button>
+  <div class="pesan" id="pesanMasuk"></div>
+</section>
+
+<section id="isi" hidden>
+  <header class="atas"><div class="info" id="infoData"></div><button class="garis" id="keluar">KELUAR</button></header>
+  <nav id="menu"></nav>
+  <main id="konten"></main>
+</section>
+
+<script>
+"use strict";
+const API = location.hostname.endsWith("github.io") ? "https://larose-artha-svarna.tail7a15d8.ts.net" : "";
+const KUNCI = "dashboard-nds-token";
+const rp = n => (n < 0 ? "-" : "") + "RP " + Math.round(Math.abs(n || 0)).toLocaleString("id-ID");
+const jml = n => Math.round(n || 0).toLocaleString("id-ID");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NAMA_BULAN = {"01":"JAN","02":"FEB","03":"MAR","04":"APR","05":"MEI","06":"JUN","07":"JUL","08":"AGU","09":"SEP","10":"OKT","11":"NOV","12":"DES"};
+const bln = b => b ? NAMA_BULAN[b.slice(5,7)] + " " + b.slice(0,4) : "-";
+let DATA = null, MENU = "ringkasan";
+
+async function api(jalur, opsi = {}) {
+  const t = localStorage.getItem(KUNCI);
+  const r = await fetch(API + jalur, {...opsi, headers: {"Content-Type": "application/json", ...(t ? {Authorization: "Bearer " + t} : {}), ...(opsi.headers || {})}});
+  if (r.status === 401) { localStorage.removeItem(KUNCI); tampilMasuk(); throw new Error("perlu masuk"); }
+  return r;
+}
+
+async function tampilMasuk() {
+  document.getElementById("isi").hidden = true;
+  document.getElementById("masuk").hidden = false;
+  try {
+    const s = await (await fetch(API + "/api/status")).json();
+    const atur = !s.sandi_diatur;
+    document.getElementById("kode").hidden = !atur;
+    document.getElementById("sandi2").hidden = !atur;
+    document.getElementById("judulMasuk").textContent = atur ? "ATUR SANDI PERTAMA" : "LOGIN MASUK";
+    document.getElementById("tombolMasuk").textContent = atur ? "SIMPAN SANDI" : "MASUK";
+  } catch (e) { document.getElementById("pesanMasuk").textContent = "SERVER NDS TIDAK TERJANGKAU"; }
+}
+
+document.getElementById("tombolMasuk").onclick = async () => {
+  const p = document.getElementById("pesanMasuk"); p.textContent = "";
+  const sandi = document.getElementById("sandi").value;
+  if (!document.getElementById("kode").hidden) {
+    if (sandi !== document.getElementById("sandi2").value) { p.textContent = "SANDI TIDAK SAMA"; return; }
+    const r = await fetch(API + "/api/atur-sandi", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({kode: document.getElementById("kode").value, sandi})});
+    if (!r.ok) { p.textContent = ((await r.json()).galat || "GAGAL").toUpperCase(); return; }
+  }
+  const r = await fetch(API + "/api/masuk", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({sandi})});
+  const j = await r.json();
+  if (!r.ok) { p.textContent = (j.galat || "GAGAL").toUpperCase(); return; }
+  localStorage.setItem(KUNCI, j.token);
+  document.getElementById("sandi").value = "";
+  muat();
+};
+document.getElementById("sandi").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("tombolMasuk").click(); });
+document.getElementById("keluar").onclick = () => { localStorage.removeItem(KUNCI); tampilMasuk(); };
+
+async function muat() {
+  const r = await api("/api/data");
+  DATA = await r.json();
+  document.getElementById("masuk").hidden = true;
+  document.getElementById("isi").hidden = false;
+  const t = new Date(DATA.dibuat);
+  document.getElementById("infoData").textContent = "DATA PER " + t.toLocaleString("id-ID", {dateStyle: "medium", timeStyle: "short"}).toUpperCase() + " WIB"
+    + (DATA.galat && DATA.galat.length ? " · " + DATA.galat.length + " SUMBER GAGAL DIBACA" : "");
+  gambarMenu();
+}
+
+const MENUS = [["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"]];
+function gambarMenu() {
+  const m = document.getElementById("menu");
+  m.innerHTML = MENUS.map(([k, n]) => `<button data-m="${k}" class="${k === MENU ? "aktif" : ""}">${n}</button>`).join("");
+  m.querySelectorAll("button").forEach(b => b.onclick = () => { MENU = b.dataset.m; location.hash = MENU; gambarMenu(); });
+  document.getElementById("konten").innerHTML = (HALAMAN[MENU] || HALAMAN.ringkasan)();
+}
+
+function perTokoBulan(jenis) {
+  const x = (DATA.accurate && DATA.accurate.per_toko_bulan[jenis]) || {};
+  const out = {};
+  for (const [k, v] of Object.entries(x)) { const [toko, b] = k.split("|"); (out[toko] ||= {})[b] = v; }
+  return out;
+}
+const bulanAda = () => { const s = new Set(); for (const j of ["jual","beli","terima"]) for (const k of Object.keys((DATA.accurate||{per_toko_bulan:{}}).per_toko_bulan[j] || {})) s.add(k.split("|")[1]); return [...s].filter(Boolean).sort(); };
+
+const HALAMAN = {
+  ringkasan() {
+    const jual = perTokoBulan("jual"), terima = perTokoBulan("terima"), piut = (DATA.accurate || {}).piutang || {};
+    const bulanIni = bulanAda().slice(-1)[0];
+    return `<div class="kisi">` + DATA.toko.map(t => {
+      const sh = ((DATA.shopee || {})[t] || {}).mutasi || {};
+      const j = (jual[t] || {})[bulanIni] || {n:0,total:0};
+      return `<div class="kartu"><h3>${t}</h3>
+        <div class="kecil">PENJUALAN ${bln(bulanIni)} (ACCURATE NDS)</div><div class="angka">${rp(j.total)}</div>
+        <div class="baris"><span>FAKTUR</span><span>${jml(j.n)}</span></div>
+        <div class="baris"><span>PENERIMAAN ${bln(bulanIni)}</span><span>${rp(((terima[t]||{})[bulanIni]||{}).total)}</span></div>
+        <div class="baris"><span>PIUTANG BELUM DITERIMA</span><span>${rp((piut[t]||{}).sisa)}</span></div>
+        <div class="baris"><span>MASUK SALDO SHOPEE ${bln(bulanIni)}</span><span>${rp((sh[bulanIni]||{}).masuk)}</span></div>
+        <div class="baris"><span>DITARIK KE BCA ${bln(bulanIni)}</span><span>${rp(-((sh[bulanIni]||{}).tarik||0))}</span></div>
+      </div>`; }).join("") + `</div>`;
+  },
+  accurate() {
+    const bul = bulanAda();
+    const tabel = (judul, jenis) => { const d = perTokoBulan(jenis);
+      return `<div class="tabelwadah"><h3>${judul}</h3><table><tr><th>TOKO</th>${bul.map(b => `<th>${bln(b)} JUMLAH</th><th>${bln(b)} NILAI</th>`).join("")}</tr>`
+        + DATA.toko.map(t => `<tr><td>${t}</td>${bul.map(b => { const v = (d[t]||{})[b] || {n:0,total:0}; return `<td>${jml(v.n)}</td><td>${rp(v.total)}</td>`; }).join("")}</tr>`).join("") + `</table></div>`; };
+    const h = (DATA.accurate || {}).hutang || {};
+    return tabel("FAKTUR PENJUALAN NDS", "jual") + tabel("FAKTUR PEMBELIAN DARI SVARNA", "beli") + tabel("PENERIMAAN PENJUALAN", "terima") + tabel("RETUR PENJUALAN", "retur")
+      + `<div class="kisi"><div class="kartu"><h3>HUTANG KE SVARNA</h3><div class="angka">${rp(h.sisa)}</div><div class="kecil">${jml(h.n)} FAKTUR PEMBELIAN BELUM DIBAYAR</div></div></div>`;
+  },
+  shopee() {
+    return DATA.toko.map(t => { const s = (DATA.shopee || {})[t] || {}; const m = s.mutasi || {};
+      return `<div class="tabelwadah"><h3>${t} · MUTASI SALDO SHOPEE</h3><table><tr><th>BULAN</th><th>PENGHASILAN PESANAN</th><th>DITARIK KE BCA</th><th>LAIN-LAIN</th><th>PERUBAHAN SALDO</th><th>MUTASI</th></tr>`
+        + Object.keys(m).sort().map(b => { const v = m[b]; const ubah = v.masuk + v.tarik + v.lain;
+          return `<tr><td>${bln(b)}</td><td>${rp(v.masuk)}</td><td>${rp(v.tarik)}</td><td>${rp(v.lain)}</td><td class="${ubah < 0 ? "minus" : "plus"}">${rp(ubah)}</td><td>${jml(v.n)}</td></tr>`; }).join("")
+        + `</table><div class="kecil">DITARIK DARI SHOPEE ${esc((s.ditarik || "").slice(0,16).replace("T"," "))}</div></div>`; }).join("");
+  },
+  ekualisasi() {
+    const e = DATA.ekualisasi || [];
+    return `<div class="tabelwadah"><h3>EKUALISASI SALDO SHOPEE VS ACCURATE NDS</h3><table><tr><th>TOKO</th><th>PERIODE</th><th>SHOPEE</th><th>ACCURATE</th><th>SELISIH</th><th>DITAHAN</th><th>ALASAN</th><th></th></tr>`
+      + e.map(x => x.galat ? `<tr><td colspan="8">${esc(x.berkas)}: ${esc(x.galat)}</td></tr>` :
+        `<tr><td>${esc(x.toko)}</td><td>${esc(x.dari)} SD ${esc(x.sampai)}</td><td>${rp(x.shopee)}</td><td>${rp(x.accurate)}</td><td><span class="titik ${Math.abs(x.selisih) < 1 ? "ok" : x.tahan ? "peringatan" : "buruk"}"></span>${rp(x.selisih)}</td><td>${jml(x.tahan)}</td><td style="text-align:left;white-space:normal;font-size:15px">${x.alasan.map(esc).join("<br>")}</td>`
+        + `<td><a class="unduh" href="#" data-f="${esc(x.berkas)}">EXCEL</a></td></tr>`).join("") + `</table></div>`;
+  },
+  retur() {
+    return DATA.toko.map(t => { const s = (DATA.shopee || {})[t] || {};
+      const blok = (judul, r) => !r ? "" : `<h3>${t} · ${judul} (${jml(r.jumlah)} DALAM ${esc(r.hari)} HARI)</h3><table><tr><th>NO PESANAN</th><th>STATUS</th><th>SOLUSI</th><th>ALASAN</th><th>DANA</th></tr>`
+        + r.daftar.map(x => `<tr><td>${esc(x.order_sn)}</td><td>${esc(x.status)}</td><td>${esc(x.solusi)}</td><td style="text-align:left;white-space:normal">${esc(x.alasan)}</td><td>${esc(x.dana)}</td></tr>`).join("") + `</table>`;
+      return `<div class="tabelwadah">${blok("RETUR", s.retur)}${blok("GAGAL KIRIM", s.gagal_kirim)}</div>`; }).join("");
+  },
+  bot() {
+    const now = Date.now();
+    return `<div class="kisi">` + (DATA.bot || []).map(b => { const t = b.terakhir ? new Date(b.terakhir) : null; const menit = t ? (now - t) / 60000 : 1e9;
+      return `<div class="kartu"><h3><span class="titik ${menit < 90 ? "ok" : menit < 360 ? "peringatan" : "buruk"}"></span>BOT ${esc(b.bot)}</h3>
+        <div class="baris"><span>TERAKHIR</span><span>${t ? t.toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"}) : "-"}</span></div>
+        <div class="baris"><span>STATUS</span><span>${esc(b.status)}</span></div></div>`; }).join("") + `</div>`
+      + (DATA.galat && DATA.galat.length ? `<div class="tabelwadah"><h3>SUMBER GAGAL DIBACA</h3>${DATA.galat.map(g => `<div class="kecil">${esc(g)}</div>`).join("")}</div>` : "");
+  },
+};
+
+document.addEventListener("click", async e => {
+  const a = e.target.closest("a.unduh"); if (!a) return;
+  e.preventDefault();
+  const r = await api("/api/unduh?berkas=" + encodeURIComponent(a.dataset.f));
+  if (!r.ok) return;
+  const u = URL.createObjectURL(await r.blob());
+  const l = document.createElement("a"); l.href = u; l.download = a.dataset.f; l.click(); URL.revokeObjectURL(u);
+});
+
+MENU = (location.hash || "#ringkasan").slice(1);
+if (localStorage.getItem(KUNCI)) muat().catch(() => {}); else tampilMasuk();
+setInterval(() => { if (!document.getElementById("isi").hidden) muat().catch(() => {}); }, 5 * 60 * 1000);
+</script>
+</body>
+</html>
