@@ -343,7 +343,18 @@ const HALAMAN = {
       if(x.galat)return '<tr><td colspan="8">'+esc(x.berkas)+' · '+esc(x.galat)+'</td></tr>';
       const ok=Math.abs(x.selisih)<1, label=ok?'Sesuai':x.tahan?'Ditahan':'Selisih';
       return `<tr><th scope="row">${esc(x.toko)}</th><td>${esc(x.dari)} s.d. ${esc(x.sampai)}</td><td>${rp(x.shopee)}</td><td>${rp(x.accurate)}</td><td><span class="titik ${ok?'ok':x.tahan?'peringatan':'buruk'}"></span>${label} · ${rp(x.selisih)}</td><td>${jml(x.tahan)}</td><td class="uraian">${(x.alasan||[]).map(esc).join('<br>')}</td><td><a class="unduh" href="#" data-f="${esc(x.berkas)}" aria-label="Unduh Excel ${esc(x.toko)} ${esc(x.sampai)}">Excel</a></td></tr>`;}).join('');
-    return bungkusTabel('Saldo Shopee dan Accurate NDS',rows?'<table>'+kepala(['Toko','Periode','Shopee','Accurate','Selisih','Ditahan','Alasan','Berkas'])+'<tbody>'+rows+'</tbody></table>':kosong(entries?'Belum ada hasil ekualisasi.':'Data ekualisasi belum tersedia.'));
+    const kartu1=bungkusTabel('1. Ekualisasi Shopee dan Accurate',rows?'<table>'+kepala(['Toko','Periode','Shopee','Accurate','Selisih','Ditahan','Alasan','Berkas'])+'<tbody>'+rows+'</tbody></table>':kosong(entries?'Belum ada hasil ekualisasi.':'Data ekualisasi belum tersedia.'),'Saldo Shopee tiap toko dibandingkan dengan catatan Accurate NDS.');
+    const ct=DATA.coretax, beli=perTokoBulan('beli');
+    const bulanCt=[...new Set([...Object.keys(ct?.masukan||{}),...bulanAda()])].sort();
+    const barisCt=bulanCt.map(b=>{
+      const a=(DATA.toko||[]).reduce((s,t)=>({n:s.n+(beli[t]?.[b]?.n||0),total:s.total+(beli[t]?.[b]?.total||0)}),{n:0,total:0});
+      const c=ct?.masukan?.[b]||{n:0,dpp_nl:0,ppn:0,total:0,batal:0};
+      const sel=a.total-c.total, ok=Math.abs(sel)<1 && a.n===c.n;
+      return `<tr><th scope="row">${esc(bln(b))}</th><td>${jml(a.n)}</td><td>${rp(a.total)}</td><td>${jml(c.n)}${c.batal?' <span class="kecil">('+jml(c.batal)+' batal)</span>':''}</td><td>${rp(c.dpp_nl)}</td><td>${rp(c.ppn)}</td><td>${rp(c.total)}</td><td><span class="titik ${ok?'ok':c.n?'peringatan':'buruk'}"></span>${ok?'Sesuai':c.n?'Selisih':'Faktur pajak belum terbit'} · ${rp(sel)}</td></tr>`;
+    }).join('');
+    const kartu2=bungkusTabel('2. Ekualisasi Coretax dan Accurate',ct?(barisCt?'<table>'+kepala(['Masa','Faktur pembelian NDS','Nilai Accurate','Faktur pajak Svarna di Coretax','DPP nilai lain','PPN','Nilai Coretax','Selisih'])+'<tbody>'+barisCt+'</tbody></table>':kosong('Belum ada data.')):kosong('Data Coretax belum tersedia.'),
+      'PPN Masukan NDS: faktur pembelian NDS dari Svarna di Accurate dibandingkan dengan faktur pajak Svarna ke NDS di Coretax (diinput admin pajak).'+(ct?.diambil?' Coretax dibaca '+ct.diambil.slice(0,16).replace('T',' ')+'.':'')+' PPN Keluaran NDS menyusul setelah Coretax NDS terhubung.');
+    return kartu1+kartu2;
   },
   retur() {
     return (DATA.toko||[]).map(t=>{
