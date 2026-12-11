@@ -159,8 +159,8 @@ async function muat() {
   gambarMenu();
 }
 
-const MENUS = [["keputusan","PERLU KEPUTUSAN"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"]];
-const ikonMenu = {keputusan:'clock', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', retur:'package', bot:'activity'};
+const MENUS = [["keputusan","PERLU KEPUTUSAN"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["mapping","MAPPING AKUN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"]];
+const ikonMenu = {keputusan:'clock', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', retur:'package', bot:'activity'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -374,6 +374,19 @@ const HALAMAN = {
         'Accurate: faktur penjualan NDS 4 toko. Coretax: faktur pajak keluaran NDS (diinput admin pajak) - kolom Coretax terisi setelah Bot Coretax NDS jalan.');
     const kartu2=`<section class="tabelwadah kartu-ct"><h3>2. Ekualisasi Coretax dan Accurate</h3><div class="grup-ppn"><h4 class="grup">Ekualisasi PPN Masukan</h4>${ppnMasukan}</div><div class="grup-ppn"><h4 class="grup">Ekualisasi PPN Keluaran</h4>${ppnKeluaran}</div></section>`;
     return kartu1+kartu2;
+  },
+  mapping() {
+    const m=DATA.mapping_akun;
+    if(!m)return kosong('Data mapping akun belum tersedia.');
+    const bulan=periodePilihan||bulanAda().at(-1);
+    const html=(DATA.toko||[]).map(t=>{
+      const rows=(m[t]?.[bulan])||[];
+      const isi=rows.map(r=>{const ok=Math.abs(r.selisih)<1;
+        return `<tr><th scope="row">${esc(r.akun)}<br><span class="kecil">${esc(r.nama_akun)}</span></th><td class="uraian">${(r.unsur||[]).map(esc).join('<br>')}</td><td>${esc(r.sumber)}</td><td>${rp(r.shopee)}</td><td>${rp(r.accurate)}</td><td><span class="titik ${ok?'ok':'buruk'}"></span>${ok?'Sesuai':'Selisih'} · ${rp(r.selisih)}</td><td>${r.belum?rp(r.belum):'—'}</td></tr>`;}).join('');
+      const tot=k=>rows.reduce((a,r)=>a+(r[k]||0),0);
+      return bungkusTabel(t+' · '+bln(bulan),isi?'<table>'+kepala(['Akun Accurate','Biaya di Shopee','Dicatat sebagai','Nilai Shopee','Nilai Accurate','Selisih','Shopee belum dicatat'])+'<tbody>'+isi+`</tbody><tfoot><tr><th scope="row">Total</th><td></td><td></td><td>${rp(tot('shopee'))}</td><td>${rp(tot('accurate'))}</td><td>${rp(tot('selisih'))}</td><td>${rp(tot('belum'))}</td></tr></tfoot></table>`:kosong('Belum ada biaya Shopee atau catatan Accurate pada bulan ini.'));
+    }).join('');
+    return `<p class="kecil">Biaya Shopee per pesanan (rincian penghasilan) dan mutasi Saldo Penjual di luar pesanan, dipetakan ke akun Accurate NDS sesuai peta bot, lalu dibandingkan dengan nilai yang tercatat di Accurate (potongan Penerimaan Penjualan, Penerimaan Lain, Pembayaran Lain). "Shopee belum dicatat" = pesanan/mutasi yang belum masuk Accurate. Pilih bulan di kanan atas.</p>`+html;
   },
   retur() {
     return (DATA.toko||[]).map(t=>{
