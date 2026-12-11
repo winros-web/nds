@@ -322,7 +322,18 @@ const HALAMAN = {
       const totals=bulan.map(b=>'<td>'+jml(stores.reduce((s,t)=>s+(d[t]?.[b]?.n||0),0))+'</td><td>'+rp(stores.reduce((s,t)=>s+(d[t]?.[b]?.total||0),0))+'</td>').join('');
       return bungkusTabel(judul,'<table>'+kepala(judulKolom)+'<tbody>'+rows+'</tbody><tfoot><tr><th scope="row">Total toko</th>'+totals+'</tr></tfoot></table>');
     };
-    return bagian('Faktur penjualan NDS','jual')+bagian('Faktur pembelian dari Svarna','beli')+bagian('Penerimaan penjualan','terima')+bagian('Retur penjualan','retur')+
+    const gabung=(jj,jb,judul,lj,lb,catatan)=>{
+      const dj=perTokoBulan(jj), db=perTokoBulan(jb);
+      if(!bulan.length || !a.per_toko_bulan?.[jj] || !a.per_toko_bulan?.[jb])return bungkusTabel(judul,kosong('Data periode belum tersedia.'));
+      const judulKolom=['Toko',...bulan.flatMap(b=>[bln(b)+' · jumlah',bln(b)+' · '+lj,bln(b)+' · '+lb,bln(b)+' · selisih'])];
+      const sel=(t,b)=>[dj[t]?.[b]?.n,dj[t]?.[b]?.total,db[t]?.[b]?.n,db[t]?.[b]?.total];
+      // jumlah faktur jual & beli biasanya sama (1 pesanan = 1 faktur jual + 1 faktur beli); bila beda tampil "jual / beli"
+      const sel5=v=>'<td>'+((v[0]||0)===(v[2]||0)?jml(v[0]):jml(v[0])+' / '+jml(v[2]))+'</td><td>'+rp(v[1])+'</td><td>'+rp(v[3])+'</td><td>'+rp((v[1]||0)-(v[3]||0))+'</td>';
+      const rows=stores.map(t=>'<tr><th scope="row">'+esc(t)+'</th>'+bulan.map(b=>sel5(sel(t,b))).join('')+'</tr>').join('');
+      const totals=bulan.map(b=>sel5([0,1,2,3].map(i=>stores.reduce((s,t)=>s+(sel(t,b)[i]||0),0)))).join('');
+      return bungkusTabel(judul,'<table>'+kepala(judulKolom)+'<tbody>'+rows+'</tbody><tfoot><tr><th scope="row">Total toko</th>'+totals+'</tr></tfoot></table>',catatan);
+    };
+    return gabung('jual','beli','Faktur penjualan NDS dan faktur pembelian dari Svarna','penjualan','pembelian','Jumlah = jumlah faktur penjualan (bila jumlah faktur pembelian berbeda, tampil "jual / beli"). Selisih = penjualan NDS dikurangi pembelian dari Svarna.')+bagian('Penerimaan penjualan','terima')+gabung('retur','retur_beli','Retur penjualan NDS dan retur pembelian ke Svarna','retur penjualan','retur pembelian','Jumlah = jumlah retur penjualan (bila jumlah retur pembelian berbeda, tampil "jual / beli"). Selisih = retur penjualan dikurangi retur pembelian ke Svarna.')+
       `<div class="kartu"><h3>Hutang ke Svarna</h3><div class="angka">${angka(a.hutang?.sisa)}</div><div class="kecil">${angka(a.hutang?.n,jml)} faktur pembelian belum dibayar</div></div>`;
   },
   shopee() {
