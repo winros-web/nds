@@ -43,7 +43,7 @@ thead th{position:sticky;top:0;z-index:2;background:var(--sub);color:var(--muted
 @media(max-width:640px){.overview{grid-template-columns:1fr;gap:10px;margin-bottom:19px}.hero{padding:17px 18px;gap:6px}.hero a{min-height:30px}.nominal{font-size:clamp(29px,8vw,42px);margin:5px 0}.shares{gap:6px}.panel{padding:14px 16px}.panel h2{font-size:14px;margin-bottom:10px}.page-head{align-items:center}.tag{font-size:10px;padding:5px 8px}.tag .ico{display:none}.toko-hp{display:grid;gap:9px}.toko-web{display:none}.toko-hp details{padding:0 14px}.toko-hp summary{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}.toko-hp summary::-webkit-details-marker{display:none}.toko-hp summary .ico{width:16px}.toko-hp details[open] summary .ico{transform:rotate(180deg)}.toko-hp dl{margin-bottom:10px}.toko-hp .store-id{font-weight:750}.toko-hp summary strong{margin-left:auto}.kecil{font-size:11px}#tema span{display:none}#masuk{grid-template-columns:1fr;grid-template-rows:auto 1fr}.sampul{padding:20px 24px;gap:36px;background-position:center 66%}.sampul h1{font-size:37px}.sampul .eyebrow{margin-bottom:6px}.masuk-wrap{place-items:start center;padding:30px 22px}.form-card h2{font-size:26px}.tabelwadah{padding:13px 12px}.tabelwadah h3{font-size:14px}}
 @media(max-width:370px){.page-head{flex-wrap:wrap;gap:6px}.top{gap:5px}.top .info{font-size:9px}main{padding-inline:12px}.rail nav{grid-template-columns:1fr}.small-btn{padding-inline:8px}}
 @media(prefers-reduced-motion:no-preference){button,.unduh{transition:background-color .14s,color .14s}}
-.aksi-ringkas{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.aksi-ringkas button,.tag select{font-size:11px;font-weight:700}.tag select{background:var(--panel);color:var(--ink);border:0;padding:3px 2px;cursor:pointer;font-family:inherit}.tag{background:var(--panel);min-height:42px}.uraian{max-width:34em;min-width:12em;text-align:left;white-space:normal;overflow-wrap:anywhere}.toko-hp details:last-child{background:var(--sub)}
+.aksi-ringkas{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.aksi-ringkas button,.tag select{font-size:11px;font-weight:700}.tag select{background:var(--panel);color:var(--ink);border:0;padding:3px 2px;cursor:pointer;font-family:inherit}.tag{background:var(--panel);min-height:42px}.lencana{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--warn);color:#111;font-size:11px;font-weight:800;display:inline-grid;place-items:center}.lencana[hidden]{display:none}.kep-daftar{display:grid;gap:14px;margin-bottom:22px}.kep-kepala{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;letter-spacing:.04em;margin-bottom:10px}.kep-kepala .kecil{margin-left:auto;letter-spacing:0}.kep h3{font-size:16px;line-height:1.35}.kep p{margin:8px 0;line-height:1.5}.kep-tunggu{border-left:4px solid var(--warn)}.kep-selesai{border-left:4px solid var(--good);opacity:.85}.pilihan{margin:10px 0 6px 1.2em;display:grid;gap:4px}.kep-hasil{color:var(--good)}.uraian{max-width:34em;min-width:12em;text-align:left;white-space:normal;overflow-wrap:anywhere}.toko-hp details:last-child{background:var(--sub)}
 @media(max-width:640px){.page-head:has(.aksi-ringkas:not([hidden])){display:grid;gap:10px}.aksi-ringkas button,.aksi-ringkas .tag{min-height:40px}.aksi-ringkas .tag{padding-inline:10px}.toko-hp .baris dd{overflow-wrap:anywhere;min-width:0}}
 
 
@@ -159,8 +159,8 @@ async function muat() {
   gambarMenu();
 }
 
-const MENUS = [["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"]];
-const ikonMenu = {ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', retur:'package', bot:'activity'};
+const MENUS = [["keputusan","PERLU KEPUTUSAN"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"]];
+const ikonMenu = {keputusan:'clock', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', retur:'package', bot:'activity'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -186,7 +186,7 @@ byId('menuToggle').onclick = e => {
 };
 function menuAktif(){
   const hash=location.hash.slice(1);
-  return MENUS.some(([k])=>k===hash) ? hash : 'ringkasan';
+  return MENUS.some(([k])=>k===hash) ? hash : ((DATA?.keputusan?.menunggu||0) ? 'keputusan' : 'ringkasan');
 }
 let periodePilihan='', ringkasTertutup=false;
 try {ringkasTertutup=localStorage.getItem('nds-ringkas-tertutup')==='1';}catch{}
@@ -207,7 +207,7 @@ function gambarMenu() {
   MENU=menuAktif();
   const nav=byId('menu');
   if (!nav.childElementCount) {
-    nav.innerHTML=MENUS.map(([k,n])=>`<button type="button" data-m="${k}">${icon(ikonMenu[k])}${n}</button>`).join('');
+    nav.innerHTML=MENUS.map(([k,n])=>`<button type="button" data-m="${k}">${icon(ikonMenu[k])}${n}${k==='keputusan'?'<span class="lencana" id="lencanaKeputusan"></span>':''}</button>`).join('');
     nav.addEventListener('click', e=>{
       const b=e.target.closest('button[data-m]');
       if (!b) return;
@@ -221,6 +221,8 @@ function gambarMenu() {
     b.classList.toggle('aktif',aktif);
     if(aktif)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   }
+  const nKep=DATA?.keputusan?.menunggu||0, lencana=byId('lencanaKeputusan');
+  if(lencana){lencana.textContent=nKep?String(nKep):'';lencana.hidden=!nKep;}
   byId('judulHalaman').textContent=MENUS.find(([k])=>k===MENU)[1];
   const months=bulanAda().reverse();
   if(!months.includes(periodePilihan))periodePilihan='';
@@ -266,6 +268,22 @@ const bungkusTabel=(judul,isi,catatan='')=>`<section class="tabelwadah"><h3>${es
 const kepala=labels=>'<thead><tr>'+labels.map(l=>'<th scope="col">'+esc(l)+'</th>').join('')+'</tr></thead>';
 
 const HALAMAN = {
+  keputusan() {
+    const k=DATA.keputusan;
+    if(!k)return kosong('Daftar keputusan belum tersedia.');
+    const kartu=b=>{
+      const tunggu=b.status!=='diputuskan';
+      const pilihan=(b.pilihan||[]).length?`<ol class="pilihan">${b.pilihan.map(p=>'<li>'+esc(p)+'</li>').join('')}</ol>`:'';
+      return `<article class="kartu kep ${tunggu?'kep-tunggu':'kep-selesai'}"><div class="kep-kepala"><span class="titik ${tunggu?'peringatan':'ok'}"></span><b>${tunggu?'MENUNGGU KEPUTUSAN':'SUDAH DIPUTUSKAN'}</b><span class="kecil">${esc(b.toko||'')} · ${esc(b.tanggal||'')} · dari ${esc(b.pengaju||'')}</span></div>`+
+        `<h3>${esc(b.judul||'')}</h3>${b.contoh?'<p class="kep-contoh"><b>Contoh nyata:</b> '+esc(b.contoh)+'</p>':''}${pilihan}`+
+        (b.saran?'<p class="kecil"><b>Saran:</b> '+esc(b.saran)+'</p>':'')+
+        (b.keputusan?'<p class="kep-hasil"><b>Keputusan'+(b.diputuskan_tgl?' '+esc(b.diputuskan_tgl):'')+':</b> '+esc(b.keputusan)+'</p>':'')+`</article>`;
+    };
+    const tunggu=k.butir.filter(b=>b.status!=='diputuskan'), selesai=k.butir.filter(b=>b.status==='diputuskan');
+    return `<div class="bag-head"><h2>Menunggu keputusan</h2><span class="kecil">${jml(tunggu.length)} butir · jawab lewat WA atau panel agen</span></div>`+
+      (tunggu.length?'<div class="kep-daftar">'+tunggu.map(kartu).join('')+'</div>':kosong('Tidak ada yang menunggu keputusan.'))+
+      (selesai.length?`<div class="bag-head"><h2>Sudah diputuskan</h2><span class="kecil">${jml(selesai.length)} butir</span></div><div class="kep-daftar">${selesai.map(kartu).join('')}</div>`:'');
+  },
   ringkasan() {
     const bulan=periodePilihan||bulanAda().at(-1), acc=DATA.accurate;
     const toko=DATA.toko || [], jual=perTokoBulan('jual'), penerimaan=perTokoBulan('terima');
