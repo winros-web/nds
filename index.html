@@ -371,11 +371,156 @@ button:active,.unduh:active{transform:scale(.96)}
 @keyframes ombak{50%{transform:rotate(-6deg) scale(1.06)}}
 .lencana{animation:naik .5s .35s both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* === MODEL TAMPILAN halaman Ringkasan (6 pilihan), BEN 11 Des 2026 === */
+.mdl-pemilih{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.mdl-pemilih>span{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--muted-fg)}
+.mdl-pil{display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--card);border:1px solid var(--border);overflow-x:auto;max-width:100%;scrollbar-width:none}
+.mdl-pil button{height:34px;border:0;box-shadow:none;background:transparent;padding:0 14px;font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--muted-fg);gap:7px}
+.mdl-pil button .ico{width:15px;height:15px}
+.mdl-pil button:hover{background:var(--muted);color:var(--foreground)}
+.mdl-pil button[aria-pressed=true]{background:var(--primary)!important;color:var(--primary-fg);box-shadow:0 6px 18px -8px rgba(15,61,66,.7)}
+.mdl-u{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:20px 22px;min-width:0;position:relative;overflow:hidden}
+.mdl-u h3{font-size:11px;letter-spacing:.12em;color:var(--muted-fg);font-weight:700;margin:0 0 8px}
+.mdl-angka{font-variant-numeric:tabular-nums}
+.mdl-naik{display:inline-flex;align-items:center;margin-top:8px;padding:3px 10px;border-radius:99px;background:var(--mint-lembut,#dcf7ee);color:#0b6b52;font-weight:700;font-size:11.5px;width:max-content}
+.mdl-naik.turun{background:#ffe4e6;color:#be123c}
+:root[data-tema=dark] .mdl-naik{background:rgba(52,216,168,.14);color:var(--mint,#34d8a8)}
+:root[data-tema=dark] .mdl-naik.turun{background:rgba(251,113,133,.15);color:#fb7185}
+.mdl-r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--border);font-size:12.5px}
+.mdl-r:first-of-type{border-top:0}.mdl-r span{color:var(--muted-fg)}.mdl-r b{font-weight:700;text-align:right}
+.mdl-titik{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;flex:none}
+.mdl-ok{background:#16a34a}.mdl-kuning{background:#f59e0b}.mdl-merah{background:#ef4444}
+.mdl-lencana{display:inline-flex;align-items:center;font-weight:700;font-size:11.5px;padding:4px 10px;border-radius:99px}
+.mdl-lencana.mdl-ok{background:#dcfce7;color:#15803d}.mdl-lencana.mdl-kuning{background:#fef3c7;color:#b45309}.mdl-lencana.mdl-merah{background:#fee2e2;color:#b91c1c}
+.mdl-bar{height:7px;border-radius:9px;background:var(--muted);overflow:hidden;margin:3px 0}.mdl-bar i{display:block;height:100%;border-radius:9px}
+
+/* 1. BENTO */
+.mdl-bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:150px;gap:14px}
+.mdl-bento .w3h2{grid-column:span 3;grid-row:span 2}.mdl-bento .w1h2{grid-column:span 1;grid-row:span 2}.mdl-bento .w2{grid-column:span 2}.mdl-bento .w3{grid-column:span 3}
+.mdl-bento .mdl-u{display:flex;flex-direction:column}
+.mdl-hero{background:linear-gradient(140deg,#0b2e32,#0f3d42 55%,#127066);color:#eafff8;border-color:transparent}
+.mdl-hero h3{color:#9cc4bd}
+.mdl-besar{font-size:clamp(28px,3vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.mdl-sedang{font-size:23px;font-weight:800;letter-spacing:-.02em}
+.mdl-hero .batang{margin-top:auto;display:flex;align-items:flex-end;gap:10px;height:118px}
+.mdl-hero .batang div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:10.5px;color:#9cc4bd}
+.mdl-hero .batang i{width:100%;border-radius:10px 10px 4px 4px;background:rgba(52,216,168,.35);transform-origin:50% 100%;animation:tumbuh .9s cubic-bezier(.2,.8,.2,1) both}
+.mdl-hero .batang div:last-child i{background:var(--mint,#34d8a8)}
+.mdl-donat{align-items:center;justify-content:center;text-align:center}.mdl-donat svg{color:var(--foreground)}
+.mdl-leg{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:10.5px;margin-top:10px;text-align:left}.mdl-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.mdl-toko{color:#fff;border-color:transparent}.mdl-toko h3{color:rgba(255,255,255,.8)}.mdl-toko .mini{margin-top:auto}
+.mdl-gelap{background:#0b2226;color:#e6f5f1;border-color:transparent}.mdl-gelap h3{color:#8fb1ab}.mdl-gelap .mdl-r{border-color:rgba(255,255,255,.08)}.mdl-gelap .mdl-r span{color:#cfe6e2}
+
+/* 2. KOLOM TOKO */
+.mdl-total{display:flex;flex-wrap:wrap;gap:10px 34px;margin-bottom:16px}
+.mdl-total div span{display:block;font-size:11px;color:var(--muted-fg);letter-spacing:.08em;font-weight:600}.mdl-total div b{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.mdl-kolom{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.mdl-k{background:var(--card);border:1px solid var(--border);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.mdl-k-kepala{padding:18px 20px 16px;color:#fff;position:relative}
+.mdl-k-kepala .nama{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.06em;font-size:15px}
+.mdl-k-kepala .nama i{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-style:normal;font-size:12px}
+.mdl-k-kepala .mdl-angka{font-size:26px;font-weight:800;letter-spacing:-.03em;margin-top:14px;display:block}
+.mdl-k-kepala .ket{font-size:11.5px;opacity:.85;margin-top:2px}
+.mdl-k-kepala svg{position:absolute;right:14px;bottom:14px;opacity:.9}
+.mdl-k-kepala .peringkat{position:absolute;right:16px;top:16px;font-size:11px;font-weight:800;background:rgba(255,255,255,.2);padding:4px 9px;border-radius:99px}
+.mdl-bag{padding:14px 20px;border-top:1px solid var(--border)}.mdl-bag h4{margin:0 0 8px;font-size:10.5px;letter-spacing:.14em;color:var(--muted-fg);font-weight:700}
+
+/* 3. LAPORAN */
+.mdl-lap{background:var(--card);border:1px solid var(--border);border-radius:26px;padding:clamp(22px,4vw,56px)}
+.mdl-lap .edisi{font-size:12px;letter-spacing:.16em;color:var(--c1);font-weight:700}
+.mdl-lap h2{font-family:Fraunces,Georgia,serif;font-size:clamp(28px,4.2vw,54px);line-height:1.08;margin:12px 0 16px;font-weight:700;letter-spacing:-.01em;max-width:22em}
+.mdl-lap h2 em{font-style:normal;color:var(--c1)}
+.mdl-lap .lead{font-size:clamp(15px,1.5vw,18px);color:var(--muted-fg);max-width:44em;line-height:1.6}
+.mdl-lap .sorot{background:linear-gradient(transparent 60%,rgba(52,216,168,.45) 60%);color:var(--foreground);font-weight:700}
+.mdl-lap .angka-baris{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:26px 0;border-top:2px solid var(--foreground)}
+.mdl-lap .angka-baris div{padding:16px 18px 6px 0}.mdl-lap .angka-baris span{font-size:11.5px;letter-spacing:.1em;color:var(--muted-fg)}
+.mdl-lap .angka-baris b{display:block;font-family:Fraunces,Georgia,serif;font-size:clamp(22px,2.4vw,32px);font-weight:700;margin-top:4px}
+.mdl-lap section{padding:30px 0 6px;border-top:1px solid var(--border)}
+.mdl-lap h4{font-family:Fraunces,Georgia,serif;font-size:24px;margin:4px 0 14px}
+.mdl-lap .nomor{font-size:11.5px;letter-spacing:.14em;color:var(--muted-fg);font-weight:700}
+.mdl-lap .peringkat{display:grid;gap:12px}
+.mdl-lap .pb{display:grid;grid-template-columns:28px 110px minmax(0,1fr) 170px;gap:14px;align-items:center;font-size:13.5px}
+.mdl-lap .pb em{font-style:normal;color:var(--muted-fg);font-family:Fraunces,serif;font-size:20px}
+.mdl-lap .pb i{display:block;height:14px;border-radius:4px;transform-origin:0 50%;animation:lebar 1s cubic-bezier(.2,.8,.2,1) both .2s}
+.mdl-lap .pb b{text-align:right}
+.mdl-lap .catatan{border-left:3px solid var(--c1);background:var(--muted);padding:14px 18px;border-radius:0 12px 12px 0;font-size:13.5px}
+.mdl-lap .status{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.mdl-lap .status span{padding:7px 12px;border:1px solid var(--border);border-radius:99px;font-size:12.5px;display:inline-flex;align-items:center}
+
+/* 4. LAYAR PANTAU */
+.mdl-tv{--h:#22e3a0;--k:#ffc53d;--m:#ff5a6a;--b:#38bdf8;background:radial-gradient(1200px 600px at 50% -20%,#0f2236,transparent),#05080d;color:#e6edf5;border-radius:26px;padding:16px 20px 0;display:grid;grid-template-rows:auto 1fr auto;min-height:min(80vh,780px);overflow:hidden;font-family:Rajdhani,var(--sans)}
+.mdl-tv:fullscreen{border-radius:0;min-height:100vh;padding:20px 28px 0}
+.mdl-tv .pita{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #16222f;font-family:"Geist Mono",monospace;font-size:12.5px;letter-spacing:.08em}
+.mdl-tv .pita b{font-family:Rajdhani,var(--sans);font-size:21px;letter-spacing:.14em}
+.mdl-tv .hidup{color:var(--h);display:flex;align-items:center;gap:8px}.mdl-tv .hidup i{width:9px;height:9px;border-radius:50%;background:var(--h);box-shadow:0 0 12px var(--h);animation:kedip 1.6s infinite}
+@keyframes kedip{50%{opacity:.3}}
+.mdl-tv .jam{margin-left:auto;font-size:24px;font-family:Rajdhani,var(--sans);font-weight:700;letter-spacing:.06em}
+.mdl-tv .pita button{height:30px;border-radius:99px;background:#0b121c!important;border-color:#16222f!important;color:#e6edf5;font-size:11px;box-shadow:none}
+.mdl-tv .dinding{display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;padding:14px 0;min-height:0}
+.mdl-tv .p{background:linear-gradient(180deg,#0d1622,#0b121c);border:1px solid #16222f;border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.mdl-tv .p h3{margin:0;font-size:14px;letter-spacing:.2em;color:#6b7c90;font-weight:600}
+.mdl-tv .utama{container-type:inline-size}
+.mdl-tv .raksasa{font-size:clamp(30px,12.5cqw,96px);white-space:nowrap;font-weight:700;line-height:1;margin-top:10px;text-shadow:0 0 30px rgba(56,189,248,.25)}
+.mdl-tv .raksasa small{font-size:.38em;color:#6b7c90;margin-right:6px}
+.mdl-tv .tren{font-family:"Geist Mono",monospace;font-size:14px;color:var(--h);margin-top:6px}
+.mdl-tv .utama{grid-row:span 2}
+.mdl-tv .toko4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;flex:1}
+.mdl-tv .toko4 div{border:1px solid #16222f;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.mdl-tv .toko4 span{font-size:13px;letter-spacing:.14em}.mdl-tv .toko4 b{font-size:clamp(20px,2.1vw,32px)}
+.mdl-tv .cincin{display:flex;align-items:center;gap:14px;flex:1;min-width:0}.mdl-tv .cincin svg{width:clamp(96px,8vw,140px);height:auto}.mdl-tv .cincin svg{color:#e6edf5;flex:none}
+.mdl-tv .cincin .ket{display:grid;gap:4px}.mdl-tv .cincin .ket b{font-size:clamp(18px,1.7vw,30px);white-space:nowrap}.mdl-tv .cincin .ket span{color:#6b7c90;font-size:13px;letter-spacing:.1em}
+.mdl-tv .lampu{display:grid;gap:10px;margin-top:12px}.mdl-tv .lampu div{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600;letter-spacing:.08em}
+.mdl-tv .lampu i{width:13px;height:13px;border-radius:50%;flex:none}
+.mdl-tv .l-ok{background:var(--h);box-shadow:0 0 14px var(--h)}.mdl-tv .l-kuning{background:var(--k);box-shadow:0 0 14px var(--k)}.mdl-tv .l-merah{background:var(--m);box-shadow:0 0 14px var(--m)}
+.mdl-tv .lampu small{margin-left:auto;font-family:"Geist Mono",monospace;font-size:12px;color:#6b7c90}
+.mdl-tv .ticker{border-top:1px solid #16222f;overflow:hidden;white-space:nowrap;font-family:"Geist Mono",monospace;font-size:13px;letter-spacing:.06em;padding:11px 0;color:#9fb3c8;margin:0 -20px;padding-left:20px}
+.mdl-tv .ticker div{display:inline-block;padding-left:100%;animation:jalan 40s linear infinite}.mdl-tv .ticker em{font-style:normal;color:var(--k);margin:0 28px}
+@keyframes jalan{to{transform:translateX(-100%)}}
+
+/* 5. DAFTAR + DETAIL */
+.mdl-dd{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.mdl-daftar{background:var(--card);border:1px solid var(--border);border-radius:22px;overflow:hidden;position:sticky;top:84px}
+.mdl-daftar .grup{padding:14px 18px 8px;font-size:10.5px;letter-spacing:.14em;color:var(--muted-fg);font-weight:700}
+.mdl-item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 16px;border-top:1px solid var(--border);cursor:pointer;border-left:3px solid transparent;width:100%;height:auto;border-radius:0;box-shadow:none;background:transparent;text-align:left;justify-content:stretch}
+.mdl-item:hover{background:var(--muted)}.mdl-item.aktif{background:color-mix(in srgb,var(--c1) 10%,var(--card));border-left-color:var(--c1)}
+.mdl-av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800}
+.mdl-item .nm{display:grid;min-width:0}.mdl-item .nm b{font-size:13.5px}.mdl-item .nm small{color:var(--muted-fg);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mdl-item .kn{text-align:right;display:grid}.mdl-item .kn b{font-size:13px}.mdl-item .kn small{font-size:11px;font-weight:700}
+.mdl-plus{color:#16a34a}.mdl-minus{color:#dc2626}
+.mdl-detail .d-kepala{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.mdl-detail .d-kepala .mdl-av{width:56px;height:56px;border-radius:16px;font-size:18px}
+.mdl-detail .d-kepala h2{font-size:24px;font-weight:800;letter-spacing:-.01em}.mdl-detail .d-kepala p{color:var(--muted-fg);font-size:12.5px}
+.mdl-kisi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.mdl-kisi .mdl-u b.mdl-angka{display:block;font-size:clamp(15px,1.35vw,20px);white-space:nowrap;font-weight:800;margin-top:4px}
+.mdl-kisi .lebar{grid-column:span 4}.mdl-kisi .dua{grid-column:span 2}
+.mdl-bulan{display:grid;grid-template-columns:repeat(var(--n,6),1fr);gap:10px;align-items:end;height:170px;margin-top:10px}
+.mdl-bulan div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:10.5px;color:var(--muted-fg)}
+.mdl-bulan i{width:70%;border-radius:8px 8px 3px 3px;transform-origin:50% 100%;animation:tumbuh .9s cubic-bezier(.2,.8,.2,1) both}.mdl-bulan em{font-style:normal;font-size:10px;color:var(--foreground);font-weight:700}
+
+@media(max-width:1100px){
+ .mdl-bento{grid-template-columns:repeat(4,minmax(0,1fr))}.mdl-bento .w3h2,.mdl-bento .w3{grid-column:span 4}
+ .mdl-tv .dinding{grid-template-columns:1fr 1fr;grid-template-rows:none}.mdl-tv .utama{grid-column:span 2;grid-row:auto}
+}
+@media(max-width:768px){
+ .mdl-pemilih>span{width:100%}
+ .mdl-dd{grid-template-columns:minmax(0,1fr)}
+ .mdl-daftar{position:static;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:18px}
+ .mdl-daftar .grup{display:none}
+ .mdl-item{flex:0 0 78%;scroll-snap-align:start;border-top:0;border-left:0;border-bottom:3px solid transparent}.mdl-item.aktif{border-bottom-color:var(--c1)}
+ .mdl-kisi{grid-template-columns:1fr 1fr}.mdl-kisi .lebar,.mdl-kisi .dua{grid-column:span 2}
+ .mdl-tv{min-height:0;padding:12px 14px 0}.mdl-tv .dinding{grid-template-columns:1fr}.mdl-tv .utama{grid-column:auto}.mdl-tv .p{min-height:200px}.mdl-tv .ticker{margin:0 -14px}
+ .mdl-kolom{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.mdl-k{flex:0 0 86%;scroll-snap-align:center}
+ .mdl-lap .angka-baris{grid-template-columns:1fr}.mdl-lap .pb{grid-template-columns:22px 80px minmax(0,1fr)}.mdl-lap .pb b{grid-column:2/-1;text-align:left;font-size:12.5px}
+}
+@media(max-width:640px){
+ .mdl-bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:128px;gap:10px}
+ .mdl-bento .w3h2,.mdl-bento .w3,.mdl-bento .w2{grid-column:span 2}.mdl-bento .w1h2{grid-column:span 2;grid-row:span 2}
+ .mdl-u{padding:16px;border-radius:18px}.mdl-total div b{font-size:18px}
+}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
-<meta name="nds-desain" content="awwwards-hidup-20261211">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,700&family=Rajdhani:wght@500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<meta name="nds-desain" content="awwwards-model-20261211">
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></symbol>
@@ -803,6 +948,186 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 </script>
 <script>
+/* MODEL TAMPILAN halaman Ringkasan: 6 pilihan bentuk, data asli dari /api/data. BEN 11 Des 2026.
+   Hanya tampilan: membaca DATA, periodePilihan, bulanAda(), rp, esc, bln milik halaman; tidak mengubah data. */
+(() => {
+  if (typeof HALAMAN === "undefined" || !HALAMAN.ringkasan) return;
+  const asli = HALAMAN.ringkasan;
+  const MODEL = [["standar", "STANDAR"], ["bento", "BENTO"], ["kolom", "KOLOM TOKO"], ["laporan", "LAPORAN"], ["tv", "LAYAR PANTAU"], ["daftar", "DAFTAR + DETAIL"]];
+  const WARNA = ["#0f766e", "#2563eb", "#ea580c", "#9333ea", "#db2777", "#0891b2", "#65a30d", "#b45309"];
+  let model = "standar", tokoPilih = "";
+  try { model = localStorage.getItem("nds-model") || "standar"; } catch {}
+  if (!MODEL.some(([k]) => k === model)) model = "standar";
+
+  const rpJt = n => "RP " + ((n || 0) / 1e6).toLocaleString("id-ID", {maximumFractionDigits: 1}) + " JT";
+  const jml = n => Math.round(n || 0).toLocaleString("id-ID");
+  const persen = (a, b) => b > 0 ? (a - b) / b * 100 : null;
+  const fmtP = p => p === null ? "—" : (p >= 0 ? "▲ " : "▼ ") + Math.abs(p).toLocaleString("id-ID", {maximumFractionDigits: 1}) + "%";
+  const pk = (a, b) => b > 0 ? Math.round(a / b * 100) : 0;
+  const kelasEk = e => e === "SESUAI" ? "mdl-ok" : e === "DITAHAN" ? "mdl-kuning" : e === "SELISIH" ? "mdl-merah" : "";
+
+  function siap() {
+    const ptb = DATA.accurate?.per_toko_bulan || {};
+    const ambil = (j, t, b) => ptb[j]?.[t + "|" + b] || {n: 0, total: 0};
+    const semua = bulanAda();
+    const b = periodePilihan || semua.at(-1), i = semua.indexOf(b), lalu = semua[i - 1];
+    const bulan = semua.slice(Math.max(0, i - 5), i + 1);
+    const toko = (DATA.toko || []).map((t, k) => {
+      const sh = DATA.shopee?.[t] || {}, m = sh.mutasi || {};
+      const eks = (DATA.ekualisasi || []).filter(x => x.toko === t), ek = eks.at(-1);
+      const selisih = ek ? Number(ek.selisih) || 0 : 0;
+      return {
+        t, warna: WARNA[k % WARNA.length],
+        jual: ambil("jual", t, b).total, jualLalu: lalu ? ambil("jual", t, lalu).total : 0, n: ambil("jual", t, b).n,
+        terima: ambil("terima", t, b).total, beli: ambil("beli", t, b).total,
+        sisa: DATA.accurate?.piutang?.[t]?.sisa || 0,
+        masuk: m[b]?.masuk || 0, tarik: Math.abs(m[b]?.tarik || 0),
+        seri: bulan.map(x => ambil("jual", t, x).total),
+        returN: sh.retur?.jumlah || 0, gagalN: sh.gagal_kirim?.jumlah || 0,
+        ek: !ek ? "—" : Math.abs(selisih) >= 1 ? "SELISIH" : ek.tahan ? "DITAHAN" : "SESUAI", ekSelisih: selisih,
+      };
+    });
+    const jumlah = k => toko.reduce((a, x) => a + (x[k] || 0), 0);
+    const bot = (DATA.bot || []).map(x => {
+      const menit = x.terakhir ? (Date.now() - new Date(x.terakhir)) / 60000 : Infinity;
+      return {...x, menit, kelas: menit < 90 ? "ok" : menit < 360 ? "kuning" : "merah"};
+    });
+    return {b, lalu, bulan, toko, jumlah, bot, dibuat: new Date(DATA.dibuat)};
+  }
+
+  function garis(nilai, warna, w = 120, h = 32) {
+    if (!nilai.length) return "";
+    const maks = Math.max(1, ...nilai), n = nilai.length;
+    const x = i => n === 1 ? w / 2 : i * (w - 4) / (n - 1) + 2, y = v => h - 3 - v / maks * (h - 6);
+    const d = nilai.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><path d="${d} L${x(n - 1)} ${h} L${x(0)} ${h} Z" fill="${warna}" opacity=".15"/><path d="${d}" fill="none" stroke="${warna}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x(n - 1)}" cy="${y(nilai[n - 1])}" r="3" fill="${warna}"/></svg>`;
+  }
+  function cincin(f, warna, u = 140, tb = 13) {
+    const r = (u - tb) / 2, K = 2 * Math.PI * r, p = Math.max(0, Math.min(1, f || 0));
+    return `<svg viewBox="0 0 ${u} ${u}" width="${u}" height="${u}" aria-hidden="true"><circle cx="${u / 2}" cy="${u / 2}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="${tb}"/><circle cx="${u / 2}" cy="${u / 2}" r="${r}" fill="none" stroke="${warna}" stroke-width="${tb}" stroke-linecap="round" stroke-dasharray="${K * p} ${K}" transform="rotate(-90 ${u / 2} ${u / 2})"/><text x="${u / 2}" y="${u / 2 + 10}" text-anchor="middle" font-size="28" font-weight="700" fill="currentColor">${Math.round(p * 100)}%</text></svg>`;
+  }
+
+  /* 1. BENTO */
+  function bento(S) {
+    const {b, lalu, bulan, toko, jumlah, bot} = S, tot = jumlah("jual"), p = persen(tot, jumlah("jualLalu"));
+    const seri = bulan.map((_, i) => toko.reduce((a, x) => a + x.seri[i], 0)), maks = Math.max(1, ...seri);
+    let h = `<div class="mdl-u w3h2 mdl-hero"><h3>PENJUALAN ${toko.length} TOKO · ${bln(b)}</h3><div class="mdl-besar mdl-angka">${rp(tot)}</div>
+      <span class="mdl-naik ${p < 0 ? "turun" : ""}">${fmtP(p)} DARI ${bln(lalu)}</span>
+      <div class="batang">${seri.map((v, i) => `<div><i style="height:${v / maks * 100}%;animation-delay:${i * 70}ms"></i>${bln(bulan[i]).slice(0, 3)}</div>`).join("")}</div></div>`;
+    let sudut = 0; const K = 2 * Math.PI * 48;
+    const potong = toko.map(x => { const d = tot ? x.jual / tot * K : 0, c = `<circle r="48" cx="60" cy="60" fill="none" stroke="${x.warna}" stroke-width="16" stroke-dasharray="${d} ${K - d}" stroke-dashoffset="${-sudut}" transform="rotate(-90 60 60)"/>`; sudut += d; return c; }).join("");
+    h += `<div class="mdl-u w1h2 mdl-donat"><h3>KONTRIBUSI</h3><svg viewBox="0 0 120 120" width="128">${potong}<text x="60" y="66" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${toko.length} TOKO</text></svg><div class="mdl-leg">${toko.map(x => `<span><i style="background:${x.warna}"></i>${esc(x.t)}</span>`).join("")}</div></div>`;
+    h += `<div class="mdl-u w2"><h3>PENERIMAAN</h3><div class="mdl-sedang mdl-angka">${rp(jumlah("terima"))}</div><span class="mdl-naik">${pk(jumlah("terima"), tot)}% DARI PENJUALAN</span></div>`;
+    h += `<div class="mdl-u w2"><h3>PIUTANG SAAT INI</h3><div class="mdl-sedang mdl-angka">${rp(jumlah("sisa"))}</div><span class="muted" style="margin-top:8px;font-size:12px">SEMUA PERIODE</span></div>`;
+    h += toko.map(x => `<div class="mdl-u mdl-toko" style="background:${x.warna}"><h3>${esc(x.t)}</h3><div class="mdl-sedang">${rpJt(x.jual)}</div><div class="mini">${garis(x.seri, "#fff", 140, 34)}</div></div>`).join("");
+    h += `<div class="mdl-u w2"><h3>SALDO SHOPEE · ${bln(b)}</h3><div class="mdl-r"><span>MASUK</span><b>${rp(jumlah("masuk"))}</b></div><div class="mdl-r"><span>DITARIK KE BCA</span><b>${rp(jumlah("tarik"))}</b></div></div>`;
+    h += `<div class="mdl-u w3"><h3>EKUALISASI SHOPEE VS ACCURATE</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:6px">${toko.map(x => `<div><div class="muted" style="font-size:11px">${esc(x.t)}</div><div style="font-weight:800;margin-top:4px;display:flex;align-items:center"><span class="mdl-titik ${kelasEk(x.ek)}"></span>${x.ek}</div></div>`).join("")}</div></div>`;
+    h += `<div class="mdl-u w3 mdl-gelap"><h3>STATUS BOT</h3>${bot.map(x => `<div class="mdl-r"><span style="display:flex;align-items:center"><span class="mdl-titik mdl-${x.kelas}"></span>${esc(x.bot)}</span><span>${Number.isFinite(x.menit) ? Math.round(x.menit) + " MENIT LALU" : "BELUM ADA"}</span></div>`).join("") || '<p class="muted">BELUM ADA DATA BOT</p>'}</div>`;
+    return `<div class="mdl-bento">${h}</div>`;
+  }
+
+  /* 2. KOLOM TOKO */
+  function kolom(S) {
+    const {b, toko, jumlah} = S, urut = [...toko].sort((a, c) => c.jual - a.jual).map(x => x.t);
+    const total = [["PENJUALAN", "jual"], ["PENERIMAAN", "terima"], ["PIUTANG", "sisa"], ["MASUK SALDO SHOPEE", "masuk"], ["DITARIK KE BCA", "tarik"]]
+      .map(([l, k]) => `<div><span>${l}</span><b class="mdl-angka">${rp(jumlah(k))}</b></div>`).join("");
+    return `<div class="mdl-total">${total}</div><div class="mdl-kolom">${toko.map(x => {
+      const p = persen(x.jual, x.jualLalu);
+      return `<article class="mdl-k"><div class="mdl-k-kepala" style="background:${x.warna}"><span class="peringkat">#${urut.indexOf(x.t) + 1}</span><div class="nama"><i>${esc(x.t.slice(0, 2))}</i>${esc(x.t)}</div><b class="mdl-angka">${rp(x.jual)}</b><div class="ket">PENJUALAN ${bln(b)} · ${fmtP(p)}</div>${garis(x.seri, "#fff", 100, 28)}</div>
+      <div class="mdl-bag"><h4>ACCURATE NDS</h4><div class="mdl-r"><span>FAKTUR</span><b>${jml(x.n)}</b></div><div class="mdl-r"><span>PENERIMAAN</span><b>${rp(x.terima)}</b></div><div class="mdl-bar"><i style="width:${Math.min(100, pk(x.terima, x.jual))}%;background:${x.warna}"></i></div><div class="mdl-r"><span>PIUTANG</span><b>${rp(x.sisa)}</b></div><div class="mdl-r"><span>PEMBELIAN DARI SVARNA</span><b>${rp(x.beli)}</b></div></div>
+      <div class="mdl-bag"><h4>SALDO SHOPEE</h4><div class="mdl-r"><span>MASUK</span><b>${rp(x.masuk)}</b></div><div class="mdl-r"><span>DITARIK KE BCA</span><b>${rp(x.tarik)}</b></div><div class="mdl-bar"><i style="width:${Math.min(100, pk(x.tarik, x.masuk))}%;background:${x.warna};opacity:.6"></i></div></div>
+      <div class="mdl-bag"><h4>RETUR & GAGAL KIRIM</h4><div class="mdl-r"><span>RETUR</span><b>${jml(x.returN)}</b></div><div class="mdl-r"><span>GAGAL KIRIM</span><b>${jml(x.gagalN)}</b></div></div>
+      <div class="mdl-bag"><h4>EKUALISASI</h4><span class="mdl-lencana ${kelasEk(x.ek)}">${x.ek}${Math.abs(x.ekSelisih) >= 1 ? " · " + rp(x.ekSelisih) : ""}</span></div></article>`;
+    }).join("")}</div>`;
+  }
+
+  /* 3. LAPORAN */
+  function laporan(S) {
+    const {b, lalu, bulan, toko, jumlah, bot, dibuat} = S, tot = jumlah("jual"), p = persen(tot, jumlah("jualLalu"));
+    const urut = [...toko].sort((a, c) => c.jual - a.jual), maks = Math.max(1, urut[0]?.jual || 0), cek = toko.filter(x => x.ek === "SELISIH" || x.ek === "DITAHAN");
+    const seri = bulan.map((_, i) => toko.reduce((a, x) => a + x.seri[i], 0));
+    return `<article class="mdl-lap"><div class="edisi">LAPORAN BULANAN · ${bln(b)} · DATA PER ${dibuat.toLocaleString("id-ID", {dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta"}).toUpperCase()} WIB</div>
+      <h2>PENJUALAN ${toko.length} TOKO MENCAPAI <em>${rpJt(tot)}</em>${p === null ? "." : `, ${p >= 0 ? "NAIK" : "TURUN"} ${Math.abs(p).toLocaleString("id-ID", {maximumFractionDigits: 1})}% DARI ${bln(lalu)}.`}</h2>
+      <p class="lead">${urut[0] ? `${esc(urut[0].t)} MEMIMPIN DENGAN ${pk(urut[0].jual, tot)}% PENJUALAN. ` : ""}PENERIMAAN SUDAH MENUTUP <span class="sorot">${pk(jumlah("terima"), tot)}% DARI PENJUALAN</span>, ${cek.length ? cek.length + " TOKO PERLU DICEK DI EKUALISASI." : "SEMUA EKUALISASI SESUAI."}</p>
+      <div class="angka-baris"><div><span>PENJUALAN</span><b class="mdl-angka">${rp(tot)}</b><small class="muted">${jml(jumlah("n"))} FAKTUR</small></div><div><span>PENERIMAAN</span><b class="mdl-angka">${rp(jumlah("terima"))}</b><small class="muted">PELUNASAN</small></div><div><span>PIUTANG</span><b class="mdl-angka">${rp(jumlah("sisa"))}</b><small class="muted">SEMUA PERIODE</small></div></div>
+      <div style="color:var(--c1)">${garis(seri, "currentColor", 760, 80).replace('width="760"', 'width="100%"')}</div><div class="nomor" style="margin:6px 0 10px">PENJUALAN ${bln(bulan[0])} – ${bln(b)}</div>
+      <section><div class="nomor">02 · PER TOKO</div><h4>SIAPA YANG MENJUAL PALING BANYAK</h4><div class="peringkat">${urut.map((x, i) => `<div class="pb"><em>${i + 1}</em><strong>${esc(x.t)}</strong><i style="width:${x.jual / maks * 100}%;background:${x.warna}"></i><b>${rp(x.jual)} <small class="muted">${fmtP(persen(x.jual, x.jualLalu))}</small></b></div>`).join("")}</div></section>
+      <section><div class="nomor">03 · ARUS UANG SHOPEE</div><h4>DARI SALDO SHOPEE KE REKENING BCA</h4><p class="lead">BULAN INI <span class="sorot">${rp(jumlah("masuk"))}</span> MASUK KE SALDO SHOPEE DARI PESANAN, DAN ${rp(jumlah("tarik"))} SUDAH DITARIK KE BCA (${pk(jumlah("tarik"), jumlah("masuk"))}%).</p></section>
+      <section><div class="nomor">04 · PEMERIKSAAN</div><h4>YANG PERLU DILIHAT HARI INI</h4>${cek.length ? `<div class="catatan">${cek.map(x => `<b>${esc(x.t)}</b>: EKUALISASI ${x.ek}${Math.abs(x.ekSelisih) >= 1 ? " " + rp(x.ekSelisih) : ""}`).join(" · ")}</div>` : '<p class="muted">TIDAK ADA TEMUAN EKUALISASI.</p>'}
+      <div class="status">${bot.map(x => `<span><span class="mdl-titik mdl-${x.kelas}"></span>BOT ${esc(x.bot)} · ${Number.isFinite(x.menit) ? Math.round(x.menit) + " MENIT LALU" : "BELUM ADA"}</span>`).join("")}</div></section></article>`;
+  }
+
+  /* 4. LAYAR PANTAU */
+  function tv(S) {
+    const {b, lalu, toko, jumlah, bot, dibuat} = S, tot = jumlah("jual"), p = persen(tot, jumlah("jualLalu"));
+    const f1 = tot ? jumlah("terima") / tot : 0, f2 = jumlah("masuk") ? jumlah("tarik") / jumlah("masuk") : 0;
+    const kl = x => x.ek === "SESUAI" ? "l-ok" : x.ek === "DITAHAN" ? "l-kuning" : x.ek === "SELISIH" ? "l-merah" : "";
+    const pita = [`PIUTANG ${rp(jumlah("sisa"))}`, ...toko.map(x => `${x.t}: RETUR ${x.returN} · GAGAL KIRIM ${x.gagalN}`), ...toko.filter(x => x.ek === "SELISIH" || x.ek === "DITAHAN").map(x => `CEK EKUALISASI ${x.t}`)];
+    return `<div class="mdl-tv" id="mdlTv"><div class="pita"><b>NDS · PUSAT PANTAU</b><span class="hidup"><i></i>LANGSUNG</span><span>DATA ${dibuat.toLocaleTimeString("id-ID", {hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta"})} · ${bln(b)}</span><span class="jam" id="mdlJam"></span><button type="button" data-mdl-penuh>LAYAR PENUH</button></div>
+      <div class="dinding"><section class="p utama"><h3>PENJUALAN ${toko.length} TOKO · ${bln(b)}</h3><div class="raksasa"><small>RP</small><span class="mdl-angka">${jml(tot)}</span></div><div class="tren">${fmtP(p)} VS ${bln(lalu)}</div>
+        <div class="toko4">${toko.map(x => `<div style="border-color:${x.warna}88"><span style="color:${x.warna}">${esc(x.t)}</span><b>${rpJt(x.jual).replace("RP ", "")}</b></div>`).join("")}</div></section>
+        <section class="p"><h3>PENERIMAAN / PENJUALAN</h3><div class="cincin">${cincin(f1, "#22e3a0")}<div class="ket"><b>${rpJt(jumlah("terima"))}</b><span>SUDAH DITERIMA</span></div></div></section>
+        <section class="p"><h3>SALDO SHOPEE → BCA</h3><div class="cincin">${cincin(f2, "#38bdf8")}<div class="ket"><b>${rpJt(jumlah("tarik"))}</b><span>DARI ${rpJt(jumlah("masuk"))} MASUK</span></div></div></section>
+        <section class="p"><h3>EKUALISASI</h3><div class="lampu">${toko.map(x => `<div><i class="${kl(x)}"></i>${esc(x.t)}<small>${x.ek}</small></div>`).join("")}</div></section>
+        <section class="p"><h3>STATUS BOT</h3><div class="lampu">${bot.map(x => `<div><i class="l-${x.kelas}"></i>${esc(x.bot)}<small>${Number.isFinite(x.menit) ? Math.round(x.menit) + " MNT" : "—"}</small></div>`).join("")}</div></section></div>
+      <div class="ticker"><div>${pita.map(esc).join("<em>◆</em>")}</div></div></div>`;
+  }
+
+  /* 5. DAFTAR + DETAIL */
+  function detailHTML(S, x) {
+    const {b, bulan} = S, maks = Math.max(1, ...x.seri);
+    return `<div class="d-kepala"><span class="mdl-av" style="background:${x.warna}">${esc(x.t.slice(0, 2))}</span><div><h2>${esc(x.t)}</h2><p>TOKO SHOPEE · PT NIRWANA DAYA SAMUDRA</p></div></div>
+      <div class="mdl-kisi"><div class="mdl-u"><h3>PENJUALAN ${bln(b)}</h3><b class="mdl-angka">${rp(x.jual)}</b><span class="mdl-naik ${persen(x.jual, x.jualLalu) < 0 ? "turun" : ""}">${fmtP(persen(x.jual, x.jualLalu))}</span></div><div class="mdl-u"><h3>PENERIMAAN</h3><b class="mdl-angka">${rp(x.terima)}</b></div><div class="mdl-u"><h3>PIUTANG</h3><b class="mdl-angka">${rp(x.sisa)}</b></div><div class="mdl-u"><h3>PEMBELIAN DARI SVARNA</h3><b class="mdl-angka">${rp(x.beli)}</b></div>
+      <div class="mdl-u lebar"><h3>PENJUALAN ${bulan.length} BULAN</h3><div class="mdl-bulan" style="--n:${bulan.length}">${x.seri.map((v, i) => `<div><em>${rpJt(v).replace("RP ", "")}</em><i style="height:${v / maks * 100}%;background:${x.warna};opacity:${i === x.seri.length - 1 ? 1 : .45};animation-delay:${i * 60}ms"></i>${bln(bulan[i]).slice(0, 3)}</div>`).join("")}</div></div>
+      <div class="mdl-u dua"><h3>SALDO SHOPEE · ${bln(b)}</h3><div class="mdl-r"><span>MASUK</span><b>${rp(x.masuk)}</b></div><div class="mdl-r"><span>DITARIK KE BCA</span><b>${rp(x.tarik)}</b></div></div>
+      <div class="mdl-u dua"><h3>PEMERIKSAAN</h3><div class="mdl-r"><span>RETUR 30 HARI</span><b>${jml(x.returN)}</b></div><div class="mdl-r"><span>GAGAL KIRIM</span><b>${jml(x.gagalN)}</b></div><span class="mdl-lencana ${kelasEk(x.ek)}" style="margin-top:8px">EKUALISASI ${x.ek}</span></div></div>`;
+  }
+  function daftar(S) {
+    const urut = [...S.toko].sort((a, c) => c.jual - a.jual);
+    if (!urut.some(x => x.t === tokoPilih)) tokoPilih = urut[0]?.t || "";
+    const x = urut.find(y => y.t === tokoPilih);
+    return `<div class="mdl-dd"><aside class="mdl-daftar"><div class="grup">${urut.length} TOKO · URUT PENJUALAN ${bln(S.b)}</div>${urut.map(y => {
+      const p = persen(y.jual, y.jualLalu);
+      return `<button type="button" class="mdl-item ${y.t === tokoPilih ? "aktif" : ""}" data-mdl-toko="${esc(y.t)}"><span class="mdl-av" style="background:${y.warna}">${esc(y.t.slice(0, 2))}</span><span class="nm"><b>${esc(y.t)} <span class="mdl-titik ${kelasEk(y.ek)}" title="EKUALISASI ${y.ek}"></span></b><small>${jml(y.n)} FAKTUR · PIUTANG ${rpJt(y.sisa)}</small></span><span class="kn"><b>${rpJt(y.jual)}</b><small class="${p < 0 ? "mdl-minus" : "mdl-plus"}">${fmtP(p)}</small></span></button>`;
+    }).join("")}</aside><section class="mdl-detail" id="mdlDetail">${x ? detailHTML(S, x) : '<p class="kosong">BELUM ADA DATA TOKO.</p>'}</section></div>`;
+  }
+
+  const GAMBAR = {bento, kolom, laporan, tv, daftar};
+  const pemilih = () => `<div class="mdl-pemilih"><span>MODEL TAMPILAN</span><div class="mdl-pil" role="group" aria-label="Model tampilan ringkasan">${MODEL.map(([k, n]) => `<button type="button" data-mdl="${k}" aria-pressed="${k === model}">${n}</button>`).join("")}</div></div>`;
+
+  HALAMAN.ringkasan = function () {
+    const lipat = document.getElementById("lipatRingkasan");
+    if (lipat) lipat.hidden = model !== "standar";
+    if (model === "standar" || !bulanAda().length) return pemilih() + asli.apply(this, arguments);
+    try { return pemilih() + GAMBAR[model](siap()); }
+    catch (e) { console.error("Model tampilan gagal:", e); return pemilih() + asli.apply(this, arguments); }
+  };
+
+  const konten = document.getElementById("konten");
+  konten.addEventListener("click", e => {
+    const m = e.target.closest("[data-mdl]");
+    if (m) { model = m.dataset.mdl; try { localStorage.setItem("nds-model", model); } catch {} if (document.fullscreenElement) document.exitFullscreen(); gambarMenu(); return; }
+    const t = e.target.closest("[data-mdl-toko]");
+    if (t) {
+      tokoPilih = t.dataset.mdlToko;
+      const S = siap(), x = S.toko.find(y => y.t === tokoPilih);
+      konten.querySelectorAll("[data-mdl-toko]").forEach(b => b.classList.toggle("aktif", b === t));
+      const d = document.getElementById("mdlDetail"); if (d && x) d.innerHTML = detailHTML(S, x);
+      return;
+    }
+    if (e.target.closest("[data-mdl-penuh]")) {
+      const tvEl = document.getElementById("mdlTv");
+      if (document.fullscreenElement) document.exitFullscreen(); else if (tvEl?.requestFullscreen) tvEl.requestFullscreen().catch(() => {});
+    }
+  });
+  setInterval(() => {
+    const j = document.getElementById("mdlJam");
+    if (j) j.textContent = new Date().toLocaleTimeString("id-ID", {hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Jakarta"}) + " WIB";
+  }, 1000);
+  if (DATA && !document.getElementById("isi").hidden) gambarMenu();
+})();
+</script>
+<script>
 /* HIDUP: animasi masuk & hitung naik angka (BEN 11 Des 2026). Hanya tampilan, data tidak diubah. */
 (()=>{const kalem=matchMedia("(prefers-reduced-motion: reduce)").matches,k=document.getElementById("konten");if(!k||kalem)return;
 const fmt=n=>Math.round(n).toLocaleString("id-ID");
@@ -810,8 +1135,8 @@ function hitung(el){const asli=el.textContent;const m=asli.match(/\d{1,3}(?:\.\d
  const awal=performance.now(),lama=1100;el.dataset.hidup=1;
  const langkah=t=>{const p=Math.min((t-awal)/lama,1),e=1-Math.pow(1-p,4);el.textContent=asli.replace(m[0],fmt(target*e));if(p<1)requestAnimationFrame(langkah);else el.textContent=asli;};
  requestAnimationFrame(langkah);}
-let tunda;function hidupkan(){k.querySelectorAll(".kartu,.tabelwadah,.panel,.bag-head").forEach((el,i)=>{if(el.dataset.masuk)return;el.dataset.masuk=1;el.style.setProperty("--i",Math.min(i,12));el.classList.add("hidup-masuk");});
- k.querySelectorAll(".kpi-nilai,.angka,.angka-kartu,.pilih-seri b").forEach(el=>{if(!el.dataset.hidup&&!el.children.length)hitung(el);});}
+let tunda;function hidupkan(){k.querySelectorAll(".kartu,.tabelwadah,.panel,.bag-head,.mdl-u,.mdl-k,.mdl-lap,.mdl-tv,.mdl-daftar,.mdl-total").forEach((el,i)=>{if(el.dataset.masuk)return;el.dataset.masuk=1;el.style.setProperty("--i",Math.min(i,12));el.classList.add("hidup-masuk");});
+ k.querySelectorAll(".kpi-nilai,.angka,.angka-kartu,.pilih-seri b,.mdl-angka").forEach(el=>{if(!el.dataset.hidup&&!el.children.length)hitung(el);});}
 new MutationObserver(()=>{clearTimeout(tunda);tunda=setTimeout(hidupkan,20);}).observe(k,{childList:true,subtree:true});hidupkan();})();
 </script>
 </body>
