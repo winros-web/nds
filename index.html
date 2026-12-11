@@ -159,8 +159,8 @@ async function muat() {
   gambarMenu();
 }
 
-const MENUS = [["keputusan","PERLU KEPUTUSAN"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["mapping","MAPPING AKUN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"]];
-const ikonMenu = {keputusan:'clock', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', retur:'package', bot:'activity'};
+const MENUS = [["keputusan","PERLU KEPUTUSAN"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"]];
+const ikonMenu = {keputusan:'clock', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -387,6 +387,28 @@ const HALAMAN = {
       return bungkusTabel(t+' · '+bln(bulan),isi?'<table>'+kepala(['Akun Accurate','Biaya di Shopee','Dicatat sebagai','Nilai Shopee','Nilai Accurate','Selisih','Shopee belum dicatat'])+'<tbody>'+isi+`</tbody><tfoot><tr><th scope="row">Total</th><td></td><td></td><td>${rp(tot('shopee'))}</td><td>${rp(tot('accurate'))}</td><td>${rp(tot('selisih'))}</td><td>${rp(tot('belum'))}</td></tr></tfoot></table>`:kosong('Belum ada biaya Shopee atau catatan Accurate pada bulan ini.'));
     }).join('');
     return `<p class="kecil">Biaya Shopee per pesanan (rincian penghasilan) dan mutasi Saldo Penjual di luar pesanan, dipetakan ke akun Accurate NDS sesuai peta bot, lalu dibandingkan dengan nilai yang tercatat di Accurate (potongan Penerimaan Penjualan, Penerimaan Lain, Pembayaran Lain). "Shopee belum dicatat" = pesanan/mutasi yang belum masuk Accurate. Pilih bulan di kanan atas.</p>`+html;
+  },
+  control() {
+    const c=DATA.control;
+    if(!c||!c.length)return kosong('Hasil Bot Control Pengiriman belum tersedia.');
+    const TAHAP=["BELUM BAYAR","PESANAN DIBUAT","CPL","CPLS","PACKING AWB","PICKUP","PENGIRIMAN","DITERIMA KONSUMEN","SELESAI","BATAL"];
+    const kode={JANUARI:'01',FEBRUARI:'02',MARET:'03',APRIL:'04',MEI:'05',JUNI:'06',JULI:'07',AGUSTUS:'08',SEPTEMBER:'09',OKTOBER:'10',NOVEMBER:'11',DESEMBER:'12'};
+    const pilih=periodePilihan?c.find(x=>kode[x.bulan]===periodePilihan.slice(5)):null;
+    const x=pilih||c[0];
+    if(x.galat)return kosong(x.berkas+': '+x.galat);
+    const toko=Object.keys(x.tahap).sort();
+    const alur='<table>'+kepala(['Toko',...TAHAP.map(t=>t.charAt(0)+t.slice(1).toLowerCase()),'Jumlah'])+'<tbody>'+toko.map(t=>`<tr><th scope="row">${esc(t)}</th>${TAHAP.map(k=>'<td>'+jml(x.tahap[t][k]||0)+'</td>').join('')}<td>${jml(Object.values(x.tahap[t]).reduce((a,v)=>a+v,0))}</td></tr>`).join('')+
+      `</tbody><tfoot><tr><th scope="row">Total</th>${TAHAP.map(k=>'<td>'+jml(toko.reduce((a,t)=>a+(x.tahap[t][k]||0),0))+'</td>').join('')}<td>${jml(x.jumlah)}</td></tr></tfoot></table>`;
+    const perluC=x.cancel.filter(r=>!String(r.TINDAKAN||'').startsWith('SUDAH ')), perluR=x.retur.filter(r=>String(r.KONTROL||'').startsWith('PERIKSA:'));
+    const tgl=v=>v?esc(String(v).slice(0,16)):'—';
+    const tCancel=x.cancel.length?'<table>'+kepala(['No pesanan','Toko','Batal','Oleh','Kontrol','Tindakan','Barang','Resi / AWB','Scan keluar','Pickup','No RI kembali'])+'<tbody>'+
+      x.cancel.map(r=>{const ok=String(r.TINDAKAN||'').startsWith('SUDAH ');return `<tr><th scope="row">${esc(r['NO PESANAN'])}</th><td>${esc(r.TOKO)}</td><td>${tgl(r.BATAL)}</td><td>${esc(r['BATAL OLEH']||'')}</td><td class="uraian">${esc(r.KONTROL||'')}</td><td class="uraian"><span class="titik ${ok?'ok':'buruk'}"></span>${esc(r.TINDAKAN||'')}</td><td class="uraian">${esc(r.BARANG||'')}</td><td>${esc(r['RESI / AWB']||'')}</td><td>${tgl(r['CPLS (SCAN KELUAR)'])}</td><td>${tgl(r.PICKUP)}</td><td>${esc(r['NO RI KEMBALI']||'')}</td></tr>`;}).join('')+'</tbody></table>':kosong('Tidak ada pesanan batal yang perlu dikontrol.');
+    const tRetur=x.retur.length?'<table>'+kepala(['No pesanan','Toko','Jenis','Status retur','Tanggal retur','Alasan','Resi retur','Refund','No RI WMS','Masuk gudang retur','Kontrol'])+'<tbody>'+
+      x.retur.map(r=>{const periksa=String(r.KONTROL||'').startsWith('PERIKSA:');return `<tr><th scope="row">${esc(r['NO PESANAN'])}</th><td>${esc(r.TOKO)}</td><td>${esc(r.JENIS||'')}</td><td>${esc(r['STATUS RETUR']||'')}</td><td>${tgl(r['TANGGAL RETUR'])}</td><td class="uraian">${esc(r.ALASAN||'')}</td><td>${esc(r['RESI RETUR']||'')}</td><td>${Number.isFinite(r['NILAI REFUND'])?rp(r['NILAI REFUND']):'—'}</td><td>${esc(r['NO RI WMS']||'')}</td><td>${tgl(r['MASUK GUDANG RETUR'])}</td><td class="uraian"><span class="titik ${periksa?'buruk':'ok'}"></span>${esc(r.KONTROL||'')}</td></tr>`;}).join('')+'</tbody></table>':kosong('Tidak ada retur pada bulan ini.');
+    const kartu=(j,n,ket,cls)=>`<div class="kartu"><h3>${esc(j)}</h3><div class="angka">${jml(n)}</div><p class="kecil"><span class="titik ${cls}"></span>${esc(ket)}</p></div>`;
+    return `<p class="kecil">Hasil Bot Control Pengiriman NDS bulan ${esc(x.bulan)} · diperbarui ${esc(x.diubah.replace('T',' '))} · <a class="unduh" href="#" data-f="${esc(x.berkas)}">Unduh Excel</a>. Alur: pesanan dibuat › CPL › CPLS (scan keluar) › packing AWB › pickup › pengiriman › diterima › selesai.</p>`+
+      `<div class="kisi">${kartu('Pesanan',x.jumlah,'4 toko NDS','ok')}${kartu('Cancel perlu tindakan',perluC.length,'dari '+x.cancel.length+' cancel terkontrol',perluC.length?'buruk':'ok')}${kartu('Retur perlu diperiksa',perluR.length,'dari '+x.retur.length+' retur',perluR.length?'buruk':'ok')}</div>`+
+      bungkusTabel('Alur pesanan per tahap terakhir',alur)+bungkusTabel('Control cancel',tCancel,'Merah = belum ditindak.')+bungkusTabel('Control retur',tRetur,'Merah = retur lebih dari 14 hari belum masuk gudang retur.');
   },
   retur() {
     return (DATA.toko||[]).map(t=>{
