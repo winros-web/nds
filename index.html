@@ -56,6 +56,22 @@ thead th{position:sticky;top:0;z-index:2;background:var(--sub);color:var(--muted
 section.audit-bot{scroll-margin-top:80px}
 @keyframes sorotAudit{0%,40%{box-shadow:0 0 0 3px var(--accent,#3fe0cf)}100%{box-shadow:0 0 0 0 transparent}}
 section.audit-bot.sorot-audit{animation:sorotAudit 1.8s ease-out}
+tr.baris-rinci{cursor:pointer}
+tr.baris-rinci:hover>*{background:rgba(63,224,207,.10)!important}
+tr.baris-rinci:focus-visible{outline:2px solid #3fe0cf;outline-offset:-2px}
+tr.baris-rinci>th:first-child::after{content:'';display:inline-block;width:6px;height:6px;margin-left:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);opacity:.5;transition:transform .2s;vertical-align:middle}
+tr.baris-rinci[aria-expanded=true]>th:first-child::after{transform:rotate(45deg);opacity:1}
+tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal!important}
+.rinci-wadah{position:sticky;left:0;padding:10px 12px 14px;box-sizing:border-box}
+.rinci-blok{margin:8px 0 14px}
+.rinci-blok h5,.rinci-sub{font-size:11px;letter-spacing:.05em;text-transform:uppercase;margin:4px 0 8px;opacity:.8}
+.rinci-sub{margin-top:14px;font-size:12px;opacity:1}
+.rinci-chip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.rinci-chip button,.rinci-lagi{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:5px 11px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.rinci-chip button[aria-pressed=true]{background:#0f5f58;border-color:#0f5f58;color:#fff}
+.rinci-lagi{margin-top:8px}
+.tabel-rinci td.kode-r{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rinci-petunjuk{margin:-4px 0 6px}
 </style>
 <meta name="nds-desain" content="meraia-samudra-20261212">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -694,6 +710,68 @@ function tutupModul(kembalikanFokus){
   modulTerbuka='';
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tutupModul(true);});
+/* RINCIAN EKUALISASI NDS & CORETAX (developer 12 Des 2026 "ini bisa di klik rinciannya"):
+   baris masa diklik -> rincian per dokumen dari /api/rincian (dimuat saat diklik, dashboard.json tetap ringan). */
+const RINCI_CACHE=new Map(), RINCI_TABEL={};
+async function ambilRinci(jenis,masa){const k=jenis+'|'+masa;
+  if(!RINCI_CACHE.has(k)){const r=await api(`/api/rincian?jenis=${encodeURIComponent(jenis)}&masa=${encodeURIComponent(masa)}`);
+    if(!r.ok)throw new Error('rincian belum tersedia ('+r.status+')');RINCI_CACHE.set(k,(await r.json()).baris);}
+  return RINCI_CACHE.get(k);}
+const tglR=s=>{const m=String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)/);return m?(+m[3])+' '+['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+m[2]]+' '+m[1]:'—';};
+const rpR=v=>v===null||v===undefined?'—':rp(v);
+function tabelRinci(judul,baris,kolom,saring){
+  const id='rinci'+Math.random().toString(36).slice(2,9), hitung={};
+  if(saring)for(const b of baris){const k=saring(b);hitung[k]=(hitung[k]||0)+1;}
+  const chip=saring&&Object.keys(hitung).length>1?'<div class="rinci-chip" role="group" aria-label="Saring baris">'+[['',baris.length,'Semua'],...Object.entries(hitung).map(([k,n])=>[k,n,k])]
+    .map(([k,n,l],i)=>`<button type="button" data-saring="${esc(k)}" aria-pressed="${i===0}">${esc(l)} · ${jml(n)}</button>`).join('')+'</div>':'';
+  RINCI_TABEL[id]={baris,kolom,saring,pilih:'',tampil:200};
+  return `<div class="rinci-blok" id="${id}"><h5>${esc(judul)}</h5>${chip}<div class="rinci-tabel"></div></div>`;}
+function gambarRinciTabel(el){const s=RINCI_TABEL[el.id];if(!s)return;
+  const data=s.pilih?s.baris.filter(b=>s.saring(b)===s.pilih):s.baris;
+  const isi=data.slice(0,s.tampil).map(b=>'<tr>'+s.kolom.map(([,f,c])=>`<td${c?' class="'+c+'"':''}>${f(b)}</td>`).join('')+'</tr>').join('');
+  el.querySelector('.rinci-tabel').innerHTML=data.length?`<div class="scroll" tabindex="0"><table class="tabel-rinci">${kepala(s.kolom.map(k=>k[0]))}<tbody>${isi}</tbody></table></div>`+
+    (data.length>s.tampil?`<button type="button" class="rinci-lagi">Tampilkan ${jml(Math.min(200,data.length-s.tampil))} lagi · ${jml(s.tampil)} dari ${jml(data.length)} tampil</button>`:''):'<p class="kecil">Tidak ada baris.</p>';}
+function isiRinci(jenis,d){
+  if(!d||(Array.isArray(d)&&!d.length))return '<p class="kecil">Belum ada rincian untuk masa ini.</p>';
+  if(jenis==='persediaan')return tabelRinci('Faktur pembelian Accurate dan faktur pajak Svarna, dipasangkan per nomor pesanan',d,[
+    ['No. pesanan',b=>esc(b.nomor),'kode-r'],['Tgl pembelian',b=>tglR(b.tgl_acc)],['Total pembelian',b=>rpR(b.total_acc)],['PPN Accurate',b=>rpR(b.ppn_acc)],
+    ['No. faktur pajak',b=>esc(b.faktur_pajak||'—'),'kode-r'],['Tgl faktur pajak',b=>tglR(b.tgl_ctx)],['PPN Coretax',b=>rpR(b.ppn_ctx)],['Selisih PPN',b=>rp(b.selisih)],['Keterangan',b=>esc(b.keterangan),'uraian']],
+    b=>b.keterangan.replace(/ di masa \d{4}-\d\d$/,' di masa lain'));
+  if(jenis==='keluaran')return tabelRinci('Faktur penjualan Accurate dan lampiran digunggung',d,[
+    ['No. faktur',b=>esc(b.nomor),'kode-r'],['Tanggal',b=>tglR(b.tanggal)],['Toko',b=>esc(b.toko)],['Total penjualan',b=>rp(b.total_acc)],
+    ['PPN Accurate',b=>rp(b.ppn_acc)],['PPN lampiran',b=>rpR(b.ppn_ctx)],['Selisih PPN',b=>rp(b.selisih)],['Keterangan',b=>esc(b.keterangan),'uraian']],
+    b=>b.keterangan.startsWith('PPN lepas')?'PPN lepas (diretur)':b.keterangan);
+  const per={};for(const x of d.accurate||[]){const p=per[x.akun]||(per[x.akun]={n:0,nilai:0,ppn:0});p.n++;p.nilai+=x.nilai;p.ppn+=x.ppn;}
+  const ctx=(d.coretax||[]).length?tabelRinci('Faktur pajak Shopee di Coretax',d.coretax,[['No. faktur pajak',b=>esc(b.nomor),'kode-r'],['Tanggal',b=>tglR(b.tanggal)],
+    ['Referensi',b=>esc(b.referensi),'kode-r'],['DPP nilai lain',b=>rp(b.dpp_nl)],['PPN',b=>rp(b.ppn)]]):'<p class="kecil">Coretax: belum ada faktur pajak Shopee di masa ini.</p>';
+  const ringkas=Object.keys(per).length?`<div class="rinci-blok"><h5>Accurate per akun</h5><div class="scroll" tabindex="0"><table class="tabel-rinci">${kepala(['Akun','Jumlah baris','Beban','PPN'])}<tbody>${
+    Object.entries(per).map(([a,p])=>`<tr><td class="uraian">${esc(a)}</td><td>${jml(p.n)}</td><td>${rp(p.nilai)}</td><td>${rp(p.ppn)}</td></tr>`).join('')}</tbody></table></div></div>`:'<p class="kecil">Accurate: tidak ada beban di masa ini.</p>';
+  const acc=(d.accurate||[]).length?tabelRinci('Accurate per dokumen',d.accurate,[['Dokumen',b=>esc(b.dokumen)],['Nomor',b=>esc(b.nomor),'kode-r'],['Tanggal',b=>tglR(b.tanggal)],
+    ['Akun',b=>esc(b.akun),'uraian'],['Beban',b=>rp(b.nilai)],['PPN',b=>rp(b.ppn)]],b=>b.akun):'';
+  return ctx+ringkas+acc;}
+async function bukaRinci(tr){
+  const buka=tr.getAttribute('aria-expanded')==='true', nx=tr.nextElementSibling;
+  if(nx?.classList.contains('rinci-isi'))nx.remove();
+  tr.setAttribute('aria-expanded',String(!buka));if(buka)return;
+  const baru=document.createElement('tr');baru.className='rinci-isi';
+  baru.innerHTML=`<td colspan="${tr.children.length}"><div class="rinci-wadah"><p class="kecil">Memuat rincian…</p></div></td>`;tr.after(baru);
+  const w=baru.querySelector('.rinci-wadah'), wadah=tr.closest('.scroll');
+  if(wadah)w.style.width=Math.max(260,wadah.clientWidth-2)+'px';
+  const {rinci:jenis,masa}=tr.dataset;
+  try{
+    if(jenis==='gabungan'){const [a,b,c]=await Promise.all(['persediaan','layanan','iklan'].map(j=>ambilRinci(j,masa)));
+      w.innerHTML='<h5 class="rinci-sub">Persediaan</h5>'+isiRinci('persediaan',a)+'<h5 class="rinci-sub">Biaya Layanan</h5>'+isiRinci('layanan',b)+'<h5 class="rinci-sub">Biaya Iklan</h5>'+isiRinci('iklan',c);}
+    else w.innerHTML=isiRinci(jenis,await ambilRinci(jenis,masa));
+    w.querySelectorAll('.rinci-blok[id]').forEach(gambarRinciTabel);
+  }catch(e){w.innerHTML='<p class="kecil">Rincian gagal dimuat: '+esc(e.message)+'</p>';}}
+document.addEventListener('click',e=>{
+  const s=e.target.closest('.rinci-chip button');
+  if(s){const el=s.closest('.rinci-blok'),st=RINCI_TABEL[el.id];st.pilih=s.dataset.saring;st.tampil=200;
+    el.querySelectorAll('.rinci-chip button').forEach(x=>x.setAttribute('aria-pressed',String(x===s)));gambarRinciTabel(el);return;}
+  const l=e.target.closest('.rinci-lagi');if(l){const el=l.closest('.rinci-blok');RINCI_TABEL[el.id].tampil+=200;gambarRinciTabel(el);return;}
+  const tr=e.target.closest('tr.baris-rinci');if(tr&&!e.target.closest('button,a,summary'))bukaRinci(tr);});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('tr.baris-rinci')){e.preventDefault();bukaRinci(e.target);}});
+
 /* kartu ringkasan audit bisa diklik: lompat ke rincian A01..A12 lalu disorot sebentar (developer 12 Des 2026) */
 function keRincianAudit(k){const t=byId(k.dataset.ke);if(!t)return;
   t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
@@ -867,7 +945,7 @@ const HALAMAN = {
     const status=(sel,adaCt)=>{const ok=Math.abs(sel)<1;return `<span class="titik ${ok?'ok':adaCt?'peringatan':'buruk'}"></span>${ok?'Sesuai':adaCt?'Selisih':'Faktur pajak belum ada di Coretax'} · ${rp(sel)}`;};
     const barisBeli=bulanCt.map(b=>{
       const a=sumBulan(beli,b), p=pajak(a.total), c=ct?.masukan?.[b]||{n:0,dpp_nl:0,ppn:0,batal:0};
-      return `<tr><th scope="row">${esc(bln(b))}</th><td>${jml(a.n)}</td><td>${rp(p.dpp)}</td><td>${rp(p.ppn)}</td><td>${jml(c.n)}${c.batal?' <span class="kecil">('+jml(c.batal)+' batal)</span>':''}</td><td>${rp(c.dpp_nl)}</td><td>${rp(c.ppn)}</td><td>${status(p.ppn-c.ppn,c.n>0)}</td></tr>`;}).join('');
+      return `<tr class="baris-rinci" data-rinci="persediaan" data-masa="${b}" tabindex="0" aria-expanded="false" title="Klik untuk melihat rincian"><th scope="row">${esc(bln(b))}</th><td>${jml(a.n)}</td><td>${rp(p.dpp)}</td><td>${rp(p.ppn)}</td><td>${jml(c.n)}${c.batal?' <span class="kecil">('+jml(c.batal)+' batal)</span>':''}</td><td>${rp(c.dpp_nl)}</td><td>${rp(c.ppn)}</td><td>${status(p.ppn-c.ppn,c.n>0)}</td></tr>`;}).join('');
     const kepalaPPN=(sumber)=>kepala(['Masa','Jumlah '+sumber,'DPP Accurate','PPN Accurate','Jumlah faktur pajak','DPP Coretax','PPN Coretax','Selisih PPN']);
     const sub=(judul,isi,catatan)=>`<section class="subkartu"><h4>${esc(judul)}</h4>${isi}${catatan?'<p class="kecil">'+esc(catatan)+'</p>':''}</section>`;
     const statusSel=(sel,ada)=>{const ok=Math.abs(sel)<1;return `<span class="titik ${ok?'ok':ada?'peringatan':'buruk'}"></span>${ok?'Sesuai':ada?'Selisih':'Faktur pajak belum ada di Coretax'} · ${rp(sel)}`;};
@@ -875,7 +953,7 @@ const HALAMAN = {
       const per=DATA.beban_ppn?.[jenis]||{}, cj=ct?.[jenis]||{}, bulanB=[...new Set([...Object.keys(per),...Object.keys(cj),...bulanAda()])].sort();
       const baris=bulanB.map(b=>{const akun=per[b]||{}, total=Object.values(akun).reduce((a,v)=>a+v,0), p=pajak(total), c=cj[b];
         const rinci=Object.entries(akun).map(([n,v])=>esc(n)+' '+rp(v)).join('<br>')||'—';
-        return `<tr><th scope="row">${esc(bln(b))}</th><td class="uraian">${rinci}</td><td>${rp(total)}</td><td>${rp(p.dpp)}</td><td>${rp(p.ppn)}</td><td>${c?jml(c.n):'—'}</td><td>${c?rp(c.dpp_nl):'—'}</td><td>${c?rp(c.ppn):'—'}</td><td>${statusSel(p.ppn-(c?.ppn||0),!!c)}</td></tr>`;}).join('');
+        return `<tr class="baris-rinci" data-rinci="${jenis}" data-masa="${b}" tabindex="0" aria-expanded="false" title="Klik untuk melihat rincian"><th scope="row">${esc(bln(b))}</th><td class="uraian">${rinci}</td><td>${rp(total)}</td><td>${rp(p.dpp)}</td><td>${rp(p.ppn)}</td><td>${c?jml(c.n):'—'}</td><td>${c?rp(c.dpp_nl):'—'}</td><td>${c?rp(c.ppn):'—'}</td><td>${statusSel(p.ppn-(c?.ppn||0),!!c)}</td></tr>`;}).join('');
       return sub(judul,DATA.beban_ppn?(baris?'<div class="scroll" tabindex="0"><table>'+kepala(['Masa','Rincian akun Accurate','Beban Accurate','DPP Accurate','PPN Accurate','Jumlah faktur pajak','DPP Coretax','PPN Coretax','Selisih PPN'])+'<tbody>'+baris+'</tbody></table></div>':kosong('Belum ada beban ber-PPN di Accurate NDS.')):kosong('Data Accurate belum tersedia.'),catatan+' DPP = beban / 1,11 x 11/12; PPN = 12% x DPP.');
     };
     // Gabungan PPN Masukan per masa: Persediaan + Biaya Layanan + Biaya Iklan
@@ -885,7 +963,7 @@ const HALAMAN = {
       const acc={persediaan:pajak(sumBulan(beli,b).total).ppn,layanan:ppnBeban('layanan',b),iklan:ppnBeban('iklan',b)};
       const cor={persediaan:ct?.masukan?.[b]?.ppn||0,layanan:ct?.layanan?.[b]?.ppn||0,iklan:ct?.iklan?.[b]?.ppn||0};
       const ta=acc.persediaan+acc.layanan+acc.iklan, tc=cor.persediaan+cor.layanan+cor.iklan;
-      return `<tr><th scope="row">${esc(bln(b))}</th><td>${rp(acc.persediaan)}</td><td>${rp(acc.layanan)}</td><td>${rp(acc.iklan)}</td><td><b>${rp(ta)}</b></td><td>${rp(cor.persediaan)}</td><td>${rp(cor.layanan)}</td><td>${rp(cor.iklan)}</td><td><b>${rp(tc)}</b></td><td>${statusSel(ta-tc,tc>0)}</td></tr>`;}).join('');
+      return `<tr class="baris-rinci" data-rinci="gabungan" data-masa="${b}" tabindex="0" aria-expanded="false" title="Klik untuk melihat rincian"><th scope="row">${esc(bln(b))}</th><td>${rp(acc.persediaan)}</td><td>${rp(acc.layanan)}</td><td>${rp(acc.iklan)}</td><td><b>${rp(ta)}</b></td><td>${rp(cor.persediaan)}</td><td>${rp(cor.layanan)}</td><td>${rp(cor.iklan)}</td><td><b>${rp(tc)}</b></td><td>${statusSel(ta-tc,tc>0)}</td></tr>`;}).join('');
     const gabungan=sub('Ekualisasi Gabungan PPN Masukan (Persediaan, Biaya Layanan, dan Biaya Iklan)',
         barisGab?'<div class="scroll" tabindex="0"><table>'+kepala(['Masa','Accurate persediaan','Accurate biaya layanan','Accurate biaya iklan','Jumlah Accurate','Coretax persediaan','Coretax biaya layanan','Coretax biaya iklan','Jumlah Coretax','Selisih PPN'])+'<tbody>'+barisGab+'</tbody></table></div>':kosong('Data belum tersedia.'),
         'Jumlah ketiga ekualisasi di atas per masa. Coretax = faktur pajak masukan NDS (Svarna untuk persediaan; Shopee untuk biaya layanan dan iklan).');
@@ -897,11 +975,11 @@ const HALAMAN = {
       +gabungan;
     const LP=DATA.lapor_pajak, lpMasa=Object.fromEntries((LP?.masa||[]).map(m=>[m.masa,m]));
     const barisJual=bulanAda().map(b=>{const a=sumBulan(jual,b),p=pajak(a.total),c=lpMasa[b];
-      return `<tr><th scope="row">${esc(bln(b))}</th><td>${jml(a.n)}</td><td>${rp(p.dpp)}</td><td>${rp(p.ppn)}</td><td>${c?jml(c.jumlah_faktur):'—'}</td><td>${c?rp(Math.round(c.dpp_keluaran*11/12)):'—'}</td><td>${c?rp(c.ppn_keluaran):'—'}</td><td>${statusSel(p.ppn-(c?.ppn_keluaran||0),!!c)}</td></tr>`;}).join('');
+      return `<tr class="baris-rinci" data-rinci="keluaran" data-masa="${b}" tabindex="0" aria-expanded="false" title="Klik untuk melihat rincian"><th scope="row">${esc(bln(b))}</th><td>${jml(a.n)}</td><td>${rp(p.dpp)}</td><td>${rp(p.ppn)}</td><td>${c?jml(c.jumlah_faktur):'—'}</td><td>${c?rp(Math.round(c.dpp_keluaran*11/12)):'—'}</td><td>${c?rp(c.ppn_keluaran):'—'}</td><td>${statusSel(p.ppn-(c?.ppn_keluaran||0),!!c)}</td></tr>`;}).join('');
     const ppnKeluaran=sub('Ekualisasi PPN Keluaran (Penjualan) dan PPN Keluaran (Coretax)',
         barisJual?'<div class="scroll" tabindex="0"><table>'+kepalaPPN('faktur penjualan')+'<tbody>'+barisJual+'</tbody></table></div>':kosong('Data belum tersedia.'),
         'Accurate: semua faktur penjualan NDS 4 toko. Coretax: lampiran penyerahan digunggung (I.A.5) yang diimpor ke SPT Masa PPN - disusun BOT LAPOR PAJAK, hanya faktur ber-PPN (faktur yang diretur PPN-nya lepas). Selisih = faktur PPN lepas + pembulatan.');
-    const kartu2=`<section class="tabelwadah kartu-ct"><h3>Ekualisasi Coretax dan Accurate</h3><div class="grup-ppn"><h4 class="grup">Ekualisasi PPN Masukan</h4>${ppnMasukan}</div><div class="grup-ppn"><h4 class="grup">Ekualisasi PPN Keluaran</h4>${ppnKeluaran}</div></section>`;
+    const kartu2=`<section class="tabelwadah kartu-ct"><h3>Ekualisasi Coretax dan Accurate</h3><p class="kecil rinci-petunjuk">Klik baris masa untuk melihat rincian per dokumen.</p><div class="grup-ppn"><h4 class="grup">Ekualisasi PPN Masukan</h4>${ppnMasukan}</div><div class="grup-ppn"><h4 class="grup">Ekualisasi PPN Keluaran</h4>${ppnKeluaran}</div></section>`;
     return MENU==='pajak_ekualisasi'?kartu2:kartu1;
   },
   pajak_ekualisasi() { return HALAMAN.ekualisasi(); },
