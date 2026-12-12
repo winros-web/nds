@@ -913,11 +913,11 @@ const kepala=labels=>'<thead><tr>'+labels.map(l=>'<th scope="col">'+esc(l)+'</th
 
 const HALAMAN = {
   keputusan() {
-    /* KEPUTUSAN TIGA LEMBAR (developer 12 Des 2026): Menunggu / Sudah diputuskan / Sudah dijalankan; pilihan bisa diklik */
+    /* KEPUTUSAN EMPAT LEMBAR (developer 12-13 Des 2026): Menunggu / Sudah diputuskan / Sudah dijalankan / Sudah selesai; pilihan bisa diklik */
     const k=DATA.keputusan;
     if(!k)return kosong('Daftar keputusan belum tersedia.');
     const st=b=>b.status||'menunggu';
-    const LABEL={menunggu:['MENUNGGU KEPUTUSAN','peringatan','kep-tunggu'],diputuskan:['SUDAH DIPUTUSKAN','biru','kep-putus'],dijalankan:['SUDAH DIJALANKAN','ok','kep-selesai']};
+    const LABEL={menunggu:['MENUNGGU KEPUTUSAN','peringatan','kep-tunggu'],diputuskan:['SUDAH DIPUTUSKAN','biru','kep-putus'],dijalankan:['SUDAH DIJALANKAN','ok','kep-selesai'],selesai:['SUDAH SELESAI','ok','kep-selesai kep-tuntas']};
     const kartu=b=>{
       const s=st(b), [lbl,warna,kelas]=LABEL[s]||LABEL.menunggu, bisa=s==='menunggu';
       const pilihan=(b.pilihan||[]).length?`<ol class="pilihan${bisa?' bisa-pilih':''}">${b.pilihan.map((p,i)=>{const m=String(p).match(/^([A-Z])\.\s+(.*)$/s), huruf=m?m[1]:String.fromCharCode(65+i), teks=m?m[2]:p;
@@ -928,15 +928,17 @@ const HALAMAN = {
         `<h3>${esc(b.judul||'')}</h3>${b.contoh?'<p class="kep-contoh"><b>Contoh nyata:</b> '+esc(b.contoh)+'</p>':''}${pilihan}`+
         (b.saran?'<p class="kecil kep-saran"><b>Saran:</b> '+esc(b.saran)+'</p>':'')+
         (b.keputusan?'<p class="kep-hasil"><b>Keputusan'+(b.diputuskan_tgl?' '+esc(b.diputuskan_tgl)+(b.diputuskan_jam?' '+esc(b.diputuskan_jam):''):'')+(b.diputuskan_lewat==='dashboard'?' (lewat dashboard)':'')+':</b> '+esc(b.keputusan)+'</p>':'')+
-        (s==='diputuskan'?'<p class="kecil kep-proses">Sedang dijalankan agen. Kartu pindah ke lembar Sudah Dijalankan setelah selesai.</p>':'')+
-        (b.hasil?'<p class="kep-jalan"><b>Dijalankan'+(b.dijalankan_tgl?' '+esc(b.dijalankan_tgl):'')+':</b> '+esc(b.hasil)+'</p>':'')+`</article>`;
+        (s==='diputuskan'?'<p class="kecil kep-proses">Sedang dijalankan agen. Kartu pindah ke lembar Sudah Dijalankan setelah langkahnya terpasang.</p>':'')+
+        (s==='dijalankan'?'<p class="kecil kep-proses">Langkah sudah terpasang; menunggu hasilnya diperiksa audit. Kartu pindah ke lembar Sudah Selesai setelah terbukti tuntas.</p>':'')+
+        (b.hasil?'<p class="kep-jalan"><b>Dijalankan'+(b.dijalankan_tgl?' '+esc(b.dijalankan_tgl):'')+':</b> '+esc(b.hasil)+'</p>':'')+
+        (b.bukti_selesai?'<p class="kep-jalan kep-bukti"><b>Selesai'+(b.selesai_tgl?' '+esc(b.selesai_tgl):'')+':</b> '+esc(b.bukti_selesai)+'</p>':'')+`</article>`;
     };
-    const grup={menunggu:[],diputuskan:[],dijalankan:[]};
+    const grup={menunggu:[],diputuskan:[],dijalankan:[],selesai:[]};
     for(const b of k.butir)(grup[st(b)]||grup.menunggu).push(b);
     if(!grup[kepLembar])kepLembar='menunggu';
-    const tab=[['menunggu','Menunggu keputusan'],['diputuskan','Sudah diputuskan'],['dijalankan','Sudah dijalankan']]
+    const tab=[['menunggu','Menunggu keputusan'],['diputuskan','Sudah diputuskan'],['dijalankan','Sudah dijalankan'],['selesai','Sudah selesai']]
       .map(([x,l])=>`<button type="button" role="tab" class="kep-tab" data-lembar="${x}" aria-selected="${x===kepLembar}"${x===kepLembar?'':' tabindex="-1"'}>${l}<b>${jml(grup[x].length)}</b></button>`).join('');
-    const KOSONG={menunggu:'Tidak ada yang menunggu keputusan.',diputuskan:'Belum ada keputusan yang sedang dijalankan.',dijalankan:'Belum ada keputusan yang selesai dijalankan.'};
+    const KOSONG={menunggu:'Tidak ada yang menunggu keputusan.',diputuskan:'Belum ada keputusan yang sedang dijalankan.',dijalankan:'Tidak ada keputusan yang sedang dipantau hasilnya.',selesai:'Belum ada keputusan yang tuntas.'};
     const daftar=grup[kepLembar];
     return `<div class="kep-lembar" role="tablist" aria-label="Lembar keputusan">${tab}</div>`+
       (kepLembar==='menunggu'&&daftar.some(b=>(b.pilihan||[]).length)?'<p class="kecil kep-petunjuk">Klik salah satu pilihan untuk memutuskan. Keputusan langsung tersimpan dan dijalankan agen.</p>':'')+
