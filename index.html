@@ -437,6 +437,16 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
  #panelModul::before{display:none}.pm-kisi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pm-kartu{min-height:104px}
  #panelModul.pm-masuk{animation-name:pmNaik}@keyframes pmNaik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}}
 @media(prefers-reduced-motion:reduce){#panelModul.pm-masuk{animation:none}.pm-kartu{transition:none}}
+/* kartu tegak */
+#panelModul{width:320px!important}
+#panelModul .pm-kisi{grid-template-columns:1fr!important;gap:10px}
+#panelModul .pm-kartu{flex-direction:row;justify-content:flex-start;gap:14px;min-height:64px;padding:12px 16px;text-align:left}
+#panelModul .pm-kartu .ico{width:30px;height:30px}
+#panelModul .pm-kartu span{max-width:none}
+#panelModul .pm-kartu:hover{transform:translateX(3px)}
+#panelModul .pm-kartu.aktif::after{top:50%;right:12px;transform:translateY(-50%)}
+#panelModul .pm-lencana{top:-6px;left:-6px}
+@media(max-width:790px){#panelModul{width:auto!important}}
 /* halaman PAJAK */
 .pil.netral{background:color-mix(in srgb,var(--muted) 16%,transparent);color:var(--muted)}
 .pj-masa{margin-bottom:26px}
