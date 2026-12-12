@@ -326,6 +326,48 @@ td.uraian{font-weight:500;font-size:12.5px;line-height:1.5;min-width:16em}
  #keAtas{right:14px;bottom:14px;width:42px;height:42px}
  .geser{display:none}
 }
+/* === RAPI AUDIT (BEN 12 Des 2026): kartu hasil Bot Audit NDS === */
+.audit-bot{padding:20px 22px}
+.audit-bot>h3{gap:10px;margin-bottom:10px}
+.audit-bot>h3 .pil{margin-left:auto}
+.audit-nama{letter-spacing:.06em}
+.audit-ket{text-transform:none;letter-spacing:0;color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 14px;max-width:110ch}
+.audit-ket p{margin:0}.audit-ket p+p,.audit-ket p+ul,.audit-ket ul+p{margin-top:6px}
+.audit-uraian{color:var(--ink)}
+.audit-ringkas{font-variant-numeric:tabular-nums}
+ul.audit-ringkas{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 18px;font-size:12.5px}
+ul.audit-ringkas li{padding:6px 10px;border-radius:10px;background:var(--sub);border:1px solid var(--line)}
+.audit-catatan{position:relative;padding:9px 12px 9px 14px;border-left:3px solid #e8a33a;border-radius:0 10px 10px 0;
+ background:color-mix(in srgb,#e8a33a 10%,transparent);color:var(--ink)}
+.audit-catatan b{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.rp-teks{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}.rp-teks.negatif{color:var(--bad)}
+.audit-kosong{display:flex;align-items:center;gap:9px;margin:0;padding:12px 14px;border-radius:12px;background:var(--sub);
+ border:1px dashed var(--line);color:var(--muted);text-transform:none;letter-spacing:0;font-size:13px}
+.audit-kosong::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;background:var(--muted);opacity:.5}
+.audit-kosong.ok::before{opacity:1;background:var(--ok,#17a673);
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude}
+.tabel-audit{width:100%;table-layout:fixed}
+.tabel-audit th,.tabel-audit td{vertical-align:middle}
+.tabel-audit thead th{text-align:left}
+.tabel-audit tbody th[scope=row]{width:auto;min-width:0;max-width:none;white-space:normal}
+.tabel-audit td.uraian,.tabel-audit td.teks{min-width:0;max-width:none}
+.tabel-audit td.ket-audit{text-transform:none;letter-spacing:0}
+.tabel-audit .nomor-audit{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:.02em;white-space:nowrap}
+.tabel-audit .tgl-audit{white-space:nowrap;text-transform:none}
+/* lebar kolom tetap per jenis kolom, sama di semua kartu; Keterangan mengisi sisa */
+.tabel-audit .c-jenis{width:16%}.tabel-audit .c-nomor{width:17%}.tabel-audit .c-toko{width:10%}.tabel-audit .c-tanggal{width:12%}
+.tabel-audit .c-keterangan{width:auto}.tabel-audit .c-nilai{width:14%;text-align:right!important}
+.ringkas-saldo{margin-top:10px;max-width:760px}
+.ringkas-saldo table{width:100%;font-size:12.5px}.ringkas-saldo th,.ringkas-saldo td{padding:7px 12px}
+.ringkas-saldo thead th:nth-child(n+3),.ringkas-saldo td:nth-child(n+3){text-align:right}
+.ringkas-saldo thead th:nth-child(-n+2){text-align:left}
+.ringkas-saldo td{color:var(--ink);font-weight:600}.ringkas-saldo td.nol-rs{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+.ringkas-saldo thead th{text-transform:uppercase;letter-spacing:.1em;font-size:10.5px;color:var(--muted)}
+.ringkas-saldo tr.ada-selisih td:last-child{color:var(--bad)}
+.ringkas-saldo .mu{font-size:.78em;opacity:.7;margin-right:2px;font-weight:500}
+@media(max-width:900px){.tabel-audit{table-layout:auto;min-width:760px}.audit-bot>h3 .pil{margin-left:0}}
+@media(max-width:640px){.audit-bot{padding:16px}.audit-ket{font-size:12.5px}ul.audit-ringkas{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -684,11 +726,47 @@ const HALAMAN = {
     const n=st=>a.bot.filter(b=>b.status===st).length;
     const kartu=a.bot.map(b=>`<div class="kartu"><h3>${esc(b.kode)} · ${esc(b.nama.replace('BOT AUDIT ',''))}</h3><div class="angka">${jml(b.jumlah_temuan)}</div><p class="kecil"><span class="titik ${warna[b.status]||'peringatan'}"></span>${esc(b.status)} · ${jml(b.diperiksa)} diperiksa</p></div>`).join('');
     const nilai=v=>v===null||v===undefined||v===''?'—':rp(Number(v));
+    /* RAPI AUDIT (BEN 12 Des 2026, developer "jelek banget, pastikan presisi"): keterangan di luar kotak tabel,
+       huruf biasa, status jadi kapsul, kolom yang kosong semua disembunyikan, tanggal & rupiah format Indonesia. */
+    const BLN_A=['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const tgl=s=>{s=String(s||'');let m=s.match(/^(\d{4})-(\d\d)-(\d\d)$/);if(m)return (+m[3])+' '+BLN_A[+m[2]]+' '+m[1];
+      m=s.match(/^(\d{4})-(\d\d)$/);return m?BLN_A[+m[2]]+' '+m[1]:s;};
+    const teksA=s=>esc(String(s||'').replace(/\.<toko>/g,'.(toko)'))
+      .replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g,(_,y,mo,d)=>(+d)+' '+BLN_A[+mo]+' '+y)
+      .replace(/\b(\d{4})-(\d\d)\b(?!-)/g,(_,y,mo)=>BLN_A[+mo]+' '+y)
+      .replace(/Rp(-?)(\d{1,3}(?:,\d{3})+|\d+)/g,(_,neg,n)=>'<span class="rp-teks'+(neg&&n!=='0'?' negatif':'')+'">'+(neg&&n!=='0'?'−':'')+'Rp'+n.replace(/,/g,'.')+'</span>');
+    const KELAS_ST={LULUS:'ok',TEMUAN:'buruk','MENUNGGU KEPUTUSAN':'peringatan','BELUM BISA':'peringatan',GAGAL:'buruk'};
+    const KOLOM=[['jenis','Jenis'],['nomor','Nomor'],['toko','Toko'],['tanggal','Tanggal'],['keterangan','Keterangan'],['nilai','Nilai']];
+    /* ringkasan per toko per bulan (Shopee / Accurate / selisih) -> tabel kecil, bukan kalimat panjang */
+    const ringkasSaldo=r=>{
+      const RE=/^(.+?) (\d{4}-\d\d): Shopee Rp(-?[\d,]+) \/ Accurate Rp(-?[\d,]+) \/ selisih Rp(-?[\d,]+)$/;
+      const m=r.map(x=>x.match(RE));if(m.length<2||m.some(x=>!x))return '';
+      const uangT=v=>{const n=Number(v.replace(/,/g,''));return `<td class="${n?'':'nol-rs'}">${n<0?'−':''}<span class="mu">Rp</span>${Math.abs(n).toLocaleString('id-ID')}</td>`;};
+      return '<div class="scroll ringkas-saldo"><table><thead><tr><th scope="col">Toko</th><th scope="col">Bulan</th><th scope="col">Mutasi Shopee</th><th scope="col">Accurate</th><th scope="col">Selisih</th></tr></thead><tbody>'+
+        m.map(x=>`<tr${Number(x[5].replace(/,/g,''))?' class="ada-selisih"':''}><th scope="row">${esc(x[1])}</th><td class="tgl-audit">${esc(tgl(x[2]))}</td>${uangT(x[3])}${uangT(x[4])}${uangT(x[5])}</tr>`).join('')+'</tbody></table></div>';
+    };
+    const kodeMono=v=>/^[0-9A-Z]{10,}$/.test(v)&&/\d/.test(v);
     const rinci=a.bot.map(b=>{
-      const ket=`<p class="kecil">${esc(b.uraian)}${b.ringkas?'<br>'+esc(b.ringkas):''}${b.catatan?'<br><b>Catatan:</b> '+esc(b.catatan):''}</p>`;
-      const t=b.temuan||[];
-      const tabel=t.length?'<table>'+kepala(['Jenis','Nomor','Toko','Tanggal','Keterangan','Nilai'])+'<tbody>'+t.map(x=>`<tr><th scope="row">${esc(x.jenis)}</th><td>${esc(x.nomor)}</td><td>${esc(x.toko||'')}</td><td>${esc(x.tanggal||'')}</td><td class="uraian">${esc(x.keterangan)}</td><td>${nilai(x.nilai)}</td></tr>`).join('')+'</tbody></table>'+(b.jumlah_temuan>t.length?`<p class="kecil">Ditampilkan ${jml(t.length)} dari ${jml(b.jumlah_temuan)} temuan.</p>`:''):kosong(b.status==='LULUS'?'Tidak ada temuan.':'Tidak ada rincian.');
-      return bungkusTabel(b.kode+' · '+b.nama+' · '+b.status,ket+tabel);
+      const t=(b.temuan||[]).map(x=>{const y={...x};
+        /* nomor yang hanya mengulang toko/periode tidak ditampilkan dua kali */
+        if(y.nomor&&(y.nomor===y.tanggal||y.nomor===((y.toko||'')+' '+(y.tanggal||'')).trim()))y.nomor='';return y;});
+      const ada=k=>t.some(x=>x[k]!==null&&x[k]!==undefined&&x[k]!=='');
+      const kol=KOLOM.filter(([k])=>k==='jenis'||k==='keterangan'||ada(k));
+      const sel=(x,k)=>k==='jenis'?`<th scope="row">${esc(x.jenis)}</th>`:k==='keterangan'?`<td class="uraian ket-audit">${teksA(x.keterangan)}</td>`:
+        k==='nilai'?`<td>${nilai(x.nilai)}</td>`:k==='tanggal'?`<td class="tgl-audit">${esc(tgl(x.tanggal))}</td>`:
+        k==='nomor'?`<td class="${kodeMono(x.nomor||'')?'nomor-audit':'tgl-audit'}">${esc(x.nomor||'')}</td>`:`<td>${esc(x[k]||'')}</td>`;
+      const ringkas=String(b.ringkas||'').split(/;\s*/).filter(Boolean);
+      const ket=`<div class="audit-ket"><p class="audit-uraian">${teksA(b.uraian)}</p>`+
+        (ringkasSaldo(ringkas)||(ringkas.length>2?`<ul class="audit-ringkas banyak">${ringkas.map(r=>'<li>'+teksA(r)+'</li>').join('')}</ul>`:
+         ringkas.length?`<p class="audit-ringkas">${ringkas.map(teksA).join(' · ')}</p>`:''))+
+        (b.catatan?`<p class="audit-catatan"><b>Catatan</b>${teksA(b.catatan)}</p>`:'')+'</div>';
+      const tabel=t.length?`<div class="scroll" tabindex="0" role="region" aria-label="${esc(b.kode+' '+b.nama)}"><table class="tabel-audit k${kol.length}">`+
+        '<thead><tr>'+kol.map(([k,l])=>`<th scope="col" class="c-${k}">${esc(l)}</th>`).join('')+'</tr></thead><tbody>'+t.map(x=>'<tr>'+kol.map(([k])=>sel(x,k)).join('')+'</tr>').join('')+'</tbody></table></div>'+
+        (b.jumlah_temuan>t.length?`<p class="kecil">Ditampilkan ${jml(t.length)} dari ${jml(b.jumlah_temuan)} temuan.</p>`:''):
+        `<p class="audit-kosong ${b.status==='LULUS'?'ok':''}">${b.status==='LULUS'?'Tidak ada temuan':'Tidak ada rincian'} · ${jml(b.diperiksa)} diperiksa</p>`;
+      const judul=`<h3><span class="h-toko">${esc(b.kode)}</span><span class="audit-nama">${esc(b.nama.replace(/^BOT AUDIT /,''))}</span>`+
+        `<span class="pil ${KELAS_ST[b.status]||'peringatan'}"><i></i>${esc(b.status)}${b.jumlah_temuan?' · '+jml(b.jumlah_temuan):''}</span></h3>`;
+      return `<section class="tabelwadah audit-bot">${judul}${ket}${tabel}</section>`;
     }).join('');
     return `<p class="kecil">Audit hanya-baca setiap hari jam 00.00 WIB sampai selesai. Audit terakhir: ${waktu(a.mulai)} – ${waktu(a.selesai)} · ${n('LULUS')} lulus, ${n('TEMUAN')} ada temuan, ${n('MENUNGGU KEPUTUSAN')} menunggu keputusan${n('BELUM BISA')?', '+n('BELUM BISA')+' belum bisa':''}. Dokumen dua hari terakhir belum dihitung (masih diproses bot).</p>`+
       (a.galat_bahan?.length?'<section class="tabelwadah sumber-gagal"><h3>Sumber audit gagal dibaca</h3>'+a.galat_bahan.map(g=>'<p>'+esc(g)+'</p>').join('')+'</section>':'')+
