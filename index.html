@@ -581,7 +581,7 @@ async function muat() {
   gambarMenu();
 }
 
-const MENUS = [["keputusan","PERLU KEPUTUSAN"],["audit","AUDIT"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI SHOPEE"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"],["pajak_status","STATUS LAPOR & BAYAR"],["pajak_kertas","KERTAS KERJA SPT"],["pajak_impor","TEMPLATE IMPOR CORETAX"],["pajak_spt","DAFTAR SPT CORETAX"],["eksekutor","BOT EKSEKUTOR AUDIT"],["pajak_ekualisasi","EKUALISASI CORETAX"]];
+const MENUS = [["keputusan","PERLU KEPUTUSAN"],["audit","AUDIT"],["ringkasan","RINGKASAN"],["accurate","EKUALISASI NDS & SVARNA"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI SHOPEE"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"],["pajak_status","STATUS LAPOR & BAYAR"],["pajak_kertas","KERTAS KERJA SPT"],["pajak_impor","TEMPLATE IMPOR CORETAX"],["pajak_spt","DAFTAR SPT CORETAX"],["eksekutor","BOT EKSEKUTOR AUDIT"],["pajak_ekualisasi","EKUALISASI CORETAX"]];
 // Modul gaya Accurate (developer 12 Des 2026): tombol kiri = modul, kartu = sub modul. Warna kartu: hijau transaksi, biru data, oranye alat.
 const MODUL = [
   {k:'kendali', n:'KENDALI', ikon:'clock', sub:[['keputusan','hijau'],['audit','hijau'],['eksekutor','oranye']]},
@@ -592,7 +592,7 @@ const MODUL = [
   {k:'sistem', n:'SISTEM', ikon:'cpu', sub:[['bot','oranye']]},
 ];
 const modulDari = m => MODUL.find(g => g.sub.some(([k]) => k === m)) || MODUL[0];
-const judulKartu = k => (MENUS.find(([x]) => x === k)?.[1] || k).toLowerCase().replace(/(^|[\s(&])([a-z])/g, (a, b, c) => b + c.toUpperCase()).replace('Spt','SPT').replace('Coretax','Coretax');
+const judulKartu = k => (MENUS.find(([x]) => x === k)?.[1] || k).toLowerCase().replace(/(^|[\s(&])([a-z])/g, (a, b, c) => b + c.toUpperCase()).replace('Spt','SPT').replace('Nds','NDS').replace('Coretax','Coretax');
 const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
