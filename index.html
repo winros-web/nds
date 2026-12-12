@@ -1401,6 +1401,7 @@ void main(){
  col=pow(clamp(col,0.,1.),vec3(1./2.2));
  col+=(hash(f+fract(T))-.5)*.01;
  gl_FragColor=vec4(col,1.);}`;
+window.NDS_FS_LAUT=FS; /* dipakai ulang oleh kepala halaman dashboard (hidup-dasbor) */
 function buat(tipe,src){const s=gl.createShader(tipe);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||"shader gagal");return s;}
 let prog=null;
 try{if(!gl)throw new Error("WebGL tidak tersedia");prog=gl.createProgram();gl.attachShader(prog,buat(gl.VERTEX_SHADER,VS));gl.attachShader(prog,buat(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
@@ -1478,6 +1479,166 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)mulai();})
 const siapkan=()=>{ukur();tandai(nilaiGulir());mulai();};
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(siapkan);
 requestAnimationFrame(siapkan);
+})();
+</script>
+<style id="gaya-hidup-dasbor">
+/* HIDUP DASBOR (12 Des 2026): dashboard sesudah masuk dibuat hidup.
+   1) Kepala halaman = laut 3D yang sama dengan layar masuk; tiap menu punya sudut kamera sendiri,
+      pindah menu = kamera terbang (zoom keluar lalu zoom masuk), ikut tetikus dan gulir.
+   2) Angka besar berputar seperti odometer, batang kontribusi tumbuh, baris tabel muncul berurutan.
+   3) Penanda menu di samping meluncur ke menu aktif; kartu terangkat saat disorot.
+   4) "Diperbarui x menit lalu" berjalan di bilah atas.
+   Hanya tampilan: angka dan isi data tidak diubah (hasil akhir animasi = teks asli). */
+.page-head canvas.air{display:none}
+.page-head canvas.laut{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;pointer-events:none;opacity:0;transition:opacity 1s ease}
+.page-head canvas.laut.siap{opacity:1}
+.page-head .laut-tirai{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(100deg,rgba(3,22,27,.86) 0%,rgba(3,26,32,.55) 34%,rgba(3,26,32,.08) 62%,rgba(3,26,32,0) 100%)}
+/* angka odometer */
+.hd-gulung{font-variant-numeric:tabular-nums}
+/* batang kontribusi tumbuh */
+.share .track i{transform-origin:left center;animation:hd-tumbuh 1.3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.25s + var(--hd-n,0)*90ms)}
+@keyframes hd-tumbuh{from{transform:scaleX(0)}}
+/* baris tabel muncul berurutan saat tabel tampak */
+.tabelwadah.timbul tbody tr{opacity:0;transform:translateY(10px)}
+.tabelwadah.timbul.tampak tbody tr{opacity:1;transform:none;transition:opacity .55s cubic-bezier(.2,.8,.2,1),transform .55s cubic-bezier(.2,.8,.2,1);transition-delay:calc(.15s + var(--hd-r,12)*40ms)}
+/* kartu terangkat saat disorot (laptop) */
+@media (hover:hover){
+ .hero.tampak,.panel.tampak,.kep.tampak,.subkartu.tampak{transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease}
+ .hero.tampak:hover,.panel.tampak:hover,.kep.tampak:hover,.subkartu.tampak:hover{transform:translateY(-4px);transition-delay:0s;box-shadow:0 30px 60px -32px rgba(3,30,36,.55),0 0 0 1px rgba(63,224,207,.28)}}
+/* penanda menu meluncur */
+nav#menu{position:relative}
+nav#menu .hd-pil{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:14px;border:1px solid rgba(63,224,207,.35);
+ background:linear-gradient(90deg,rgba(63,224,207,.22),rgba(63,224,207,.06));transition:transform .55s cubic-bezier(.2,.9,.2,1),width .55s cubic-bezier(.2,.9,.2,1),height .55s cubic-bezier(.2,.9,.2,1),opacity .3s}
+nav#menu .hd-pil::after{content:"";position:absolute;left:-1px;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--cahaya,#3fe0cf);box-shadow:0 0 12px var(--cahaya,#3fe0cf)}
+nav#menu.hd-pil-aktif button{position:relative;z-index:1}
+nav#menu.hd-pil-aktif button.aktif{background:transparent!important;border-color:transparent!important}
+nav#menu.hd-pil-aktif button.aktif::after{display:none}
+/* waktu pembaruan berjalan */
+.hd-lalu{margin-left:8px;padding-left:8px;border-left:1px solid currentColor;opacity:.75;white-space:nowrap}
+@media (max-width:600px){.hd-lalu{display:block;margin:2px 0 0;padding:0;border:0}}
+@media (prefers-reduced-motion:reduce){.share .track i,.tabelwadah.timbul tbody tr{animation:none!important;opacity:1!important;transform:none!important;transition:none!important}nav#menu .hd-pil{transition:none}}
+</style>
+<script id="hidup-dasbor">
+(()=>{"use strict";
+const kalem=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const konten=document.getElementById("konten"),nav=document.getElementById("menu"),isi=document.getElementById("isi");
+if(!konten||!nav||!isi)return;
+
+/* ---------- 1. laut 3D di kepala halaman ---------- */
+/* sudut kamera per menu: [tinggi, sudut atas-bawah, lensa, putar] */
+const SUDUT={
+ keputusan:[5,-.06,1.6,0],      audit:[0,-.02,1.7,.12],      ringkasan:[9,-.1,1.35,-.08],
+ accurate:[1.6,-.18,2.8,.2],    shopee:[-5,.42,1.35,.1],     ekualisasi:[.05,.02,2.1,-.25],
+ mapping:[-11,-.4,2.3,-.2],     control:[-7,.12,1.6,.3],     retur:[.9,-.08,2.1,-.3],     bot:[-12,.62,1.2,0]};
+const head=document.querySelector(".page-head");const FS=window.NDS_FS_LAUT;
+if(head&&FS){
+ const cv=document.createElement("canvas");cv.className="laut";cv.setAttribute("aria-hidden","true");
+ const gl=cv.getContext("webgl",{antialias:false,alpha:false,powerPreference:"low-power"});
+ let pr=null;
+ if(gl){try{const sh=(tp,src)=>{const s=gl.createShader(tp);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||"shader");return s;};
+  pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr)||"link");}
+ catch(e){console.warn("Laut kepala halaman dilewati:",e.message);pr=null;}}
+ if(pr){
+  const tirai=document.createElement("div");tirai.className="laut-tirai";head.prepend(tirai);head.prepend(cv);
+  gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const la=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,0,0);
+  const u=n=>gl.getUniformLocation(pr,n),uR=u("R"),uT=u("T"),uC=u("C"),uF=u("F"),uU=u("U"),uV=u("V"),uO=u("O");
+  let skala=Math.min(devicePixelRatio||1,1.25)*.8;
+  const ukur=()=>{const w=Math.max(1,Math.round(cv.clientWidth*skala)),h=Math.max(1,Math.round(cv.clientHeight*skala));
+   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h);}
+   gl.uniform2f(uR,w,h);gl.uniform2f(uC,w*(w/h>2?.66:.5),h*.5);};
+  const menuKini=()=>(location.hash.slice(1)||(typeof MENU!=="undefined"?MENU:"ringkasan"));
+  let dari=(SUDUT[menuKini()]||SUDUT.ringkasan).slice(),ke=dari.slice(),tPindah=-1e9,kini=dari.slice();
+  const pindah=()=>{const s=SUDUT[menuKini()]||SUDUT.ringkasan;if(s.every((v,i)=>v===ke[i]))return;dari=kini.slice();ke=s.slice();tPindah=performance.now();mulai();};
+  let mx=0,my=0,mxN=0,myN=0;
+  head.addEventListener("pointermove",e=>{const r=head.getBoundingClientRect();mx=(e.clientX-r.left)/r.width*2-1;my=(e.clientY-r.top)/r.height*2-1;},{passive:true});
+  head.addEventListener("pointerleave",()=>{mx=0;my=0;});
+  const halus=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,lerp=(a,b,t)=>a+(b-a)*t;
+  const nrm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);};
+  const gambar=ms=>{
+   ukur();const T=kalem?6:ms/1000;
+   const p=kalem?1:Math.min(1,(performance.now()-tPindah)/1800),e=halus(p);
+   kini=dari.map((v,i)=>lerp(v,ke[i],e));
+   /* terbang antar sudut: zoom keluar di tengah perjalanan lalu zoom masuk lagi */
+   const terbang=Math.sin(Math.PI*e);
+   const gulir=Math.min(1,scrollY/450);
+   const asp=cv.width/cv.height;
+   let F=kini[2]*(1-.45*terbang)*(1+.3*gulir)*(1+.03*Math.sin(T*.3))*Math.max(1,asp/2.6);
+   const yaw=kini[3]+.05*Math.sin(T*.09)+mxN*.1,pitch=Math.max(-1.2,Math.min(1.2,kini[1]-myN*.05));
+   const o=[.6*Math.sin(T*.05),kini[0]+2.2*terbang,-T*.7];
+   const fw=nrm([-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)]);
+   const ka=nrm([-fw[2],0,fw[0]]),at=[ka[1]*fw[2]-ka[2]*fw[1],ka[2]*fw[0]-ka[0]*fw[2],ka[0]*fw[1]-ka[1]*fw[0]];
+   gl.uniformMatrix3fv(uV,false,new Float32Array([...ka,...at,...fw]));gl.uniform3f(uO,o[0],o[1],o[2]);
+   gl.uniform1f(uT,T);gl.uniform1f(uU,0);gl.uniform1f(uF,F);gl.drawArrays(gl.TRIANGLES,0,3);
+   if(!cv.classList.contains("siap"))cv.classList.add("siap");};
+  let tampak=true,jalan=false,akhir=0,n=0,jum=0;
+  const putar=ms=>{if(!tampak||document.hidden||isi.hidden||!cv.clientWidth){jalan=false;return;}
+   const dt=akhir?ms-akhir:16;
+   if(!akhir||dt>=30){akhir=ms;mxN+=(mx-mxN)*.12;myN+=(my-myN)*.12;gambar(ms);
+    /* komputer berat: turunkan resolusi */
+    if(++n%40===0){const rata=jum/40;jum=0;if(rata>45&&skala>.4){skala*=.75;}}else jum+=dt;}
+   requestAnimationFrame(putar);};
+  function mulai(){if(isi.hidden||!cv.clientWidth)return;if(kalem){gambar(0);return;}if(!jalan){jalan=true;akhir=0;requestAnimationFrame(putar);}}
+  new IntersectionObserver(es=>{tampak=es[0].isIntersecting;if(tampak)mulai();}).observe(head);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)mulai();});
+  new MutationObserver(()=>mulai()).observe(isi,{attributes:true,attributeFilter:["hidden"]});
+  addEventListener("hashchange",pindah);
+  const judul=document.getElementById("judulHalaman");if(judul)new MutationObserver(pindah).observe(judul,{childList:true});
+  addEventListener("resize",()=>{if(kalem)mulai();});
+  addEventListener("scroll",()=>{if(kalem)mulai();},{passive:true});
+  mulai();
+ }
+}
+
+/* ---------- 2. angka odometer, batang tumbuh, baris berurutan ---------- */
+const ACAK="0123456789";
+function gulung(el){
+ const simpul=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;
+ while((t=w.nextNode()))if(/\d/.test(t.nodeValue))simpul.push([t,t.nodeValue]);
+ if(!simpul.length)return;el.classList.add("hd-gulung");
+ const ms=1150,t0=performance.now();
+ const f=now=>{const p=Math.min(1,(now-t0)/ms);
+  for(const [nd,asli] of simpul){let s="";const n=asli.length;
+   for(let k=0;k<n;k++){const c=asli[k];if(!/\d/.test(c)){s+=c;continue;}
+    /* digit menetap dari kiri ke kanan */
+    s+=p>=1||p*1.25>k/n+.2?c:ACAK[Math.random()*10|0];}
+   if(nd.nodeValue!==s)nd.nodeValue=p>=1?asli:s;}
+  if(p<1)requestAnimationFrame(f);};
+ requestAnimationFrame(f);}
+const io=kalem?null:new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);gulung(e.target);}},{threshold:.4});
+let tunda=0;
+function hias(){
+ if(kalem)return;
+ konten.querySelectorAll(".nominal,.share strong,.angka").forEach(el=>{if(el.dataset.hd)return;el.dataset.hd=1;io.observe(el);});
+ konten.querySelectorAll(".shares").forEach(sh=>sh.querySelectorAll(".track i").forEach((i,n)=>i.style.setProperty("--hd-n",n)));
+ konten.querySelectorAll(".tabelwadah tbody").forEach(tb=>{if(tb.dataset.hd)return;tb.dataset.hd=1;let n=0;for(const tr of tb.rows){tr.style.setProperty("--hd-r",Math.min(n++,12));}});
+}
+new MutationObserver(()=>{clearTimeout(tunda);tunda=setTimeout(hias,30);}).observe(konten,{childList:true,subtree:true});
+hias();
+
+/* ---------- 3. penanda menu meluncur ---------- */
+const pil=document.createElement("span");pil.className="hd-pil";pil.setAttribute("aria-hidden","true");
+function geserPil(){
+ const b=nav.querySelector("button.aktif");
+ if(!b||!b.offsetWidth){pil.style.opacity="0";return;}
+ if(!pil.isConnected){nav.prepend(pil);nav.classList.add("hd-pil-aktif");}
+ pil.style.opacity="1";pil.style.width=b.offsetWidth+"px";pil.style.height=b.offsetHeight+"px";
+ pil.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`;}
+new MutationObserver(geserPil).observe(nav,{subtree:true,attributes:true,attributeFilter:["class"],childList:true});
+addEventListener("resize",geserPil);
+const tgl=document.getElementById("menuToggle");if(tgl)tgl.addEventListener("click",()=>requestAnimationFrame(geserPil));
+geserPil();
+
+/* ---------- 4. "diperbarui x menit lalu" ---------- */
+const info=document.getElementById("infoData");
+function lalu(){
+ if(!info||typeof DATA==="undefined"||!DATA||!DATA.dibuat)return;
+ const d=Math.max(0,Math.round((Date.now()-new Date(DATA.dibuat).getTime())/60000));
+ const teks=d<1?"BARU SAJA":d<60?d+" MNT LALU":d<1440?Math.floor(d/60)+" JAM "+(d%60?d%60+" MNT ":"")+"LALU":Math.floor(d/1440)+" HARI LALU";
+ let s=info.querySelector(".hd-lalu");if(!s){s=document.createElement("span");s.className="hd-lalu";info.append(s);}
+ if(s.textContent!==teks)s.textContent=teks;}
+if(info){new MutationObserver(()=>{if(!info.querySelector(".hd-lalu"))lalu();}).observe(info,{childList:true});setInterval(lalu,30000);lalu();}
 })();
 </script>
 </body>
