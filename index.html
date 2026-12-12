@@ -1195,6 +1195,23 @@ function linkBulan(k,b,bag=''){return '#'+k+'='+b+(bag?'~'+encodeURIComponent(ba
 function linkPutusan(id){
   return '#keputusan='+encodeURIComponent(id);
 }
+/* TINDAK LANJUT PER BULAN (developer 13 Des 2026): temuan audit bulan itu -> sudah diteruskan ke BOT EKSEKUTOR;
+   yang bot belum yakin -> kartu PERLU KEPUTUSAN (tombol Buka keputusan) */
+function tindakLanjutBulan(masa,cocok){
+  const E=DATA.eksekutor; if(!E)return '';
+  const kep=new Map((DATA.keputusan?.butir||[]).map(k=>[k.id,k]));
+  const grup=new Map();
+  for(const e of E.butir||[]){if(!cocok(e.kode)||!String(e.tanggal||'').startsWith(masa))continue;
+    const k=(e.keputusan_id||'')+'|'+e.kode+'|'+e.jenis; if(!grup.has(k))grup.set(k,{...e,n:0,toko:new Set()}); const g=grup.get(k); g.n++; if(e.toko)g.toko.add(e.toko);}
+  if(!grup.size)return bungkusTabel('Temuan dan tindak lanjut','<p class="kecil" style="margin:0">Tidak ada temuan audit untuk bulan ini.</p>');
+  const ST={menunggu:'Menunggu keputusan',diputuskan:'Sudah diputuskan',dijalankan:'Sedang dijalankan bot',selesai:'Selesai'};
+  const rows=[...grup.values()].map(g=>{const k=kep.get(g.keputusan_id),st=k?(k.status||'menunggu'):'';
+    const kelas=g.status==='GAGAL'?'buruk':st==='menunggu'?'peringatan':st==='selesai'||g.status==='DIEKSEKUSI'?'ok':'netral';
+    const teks=k?ST[st]||st:g.status==='DIEKSEKUSI'?'Diselesaikan Bot Eksekutor':g.status==='GAGAL'?'Gagal, diulang Bot Eksekutor':'Antre di Bot Eksekutor';
+    return `<tr><th scope="row">${esc(g.kode)} ${esc(g.jenis||'')}</th><td>${jml(g.n)}</td><td>${esc([...g.toko].join(', ')||'—')}</td><td class="uraian">${esc(g.rencana||'')}</td><td><span class="pil ${kelas}"><i></i>${esc(teks)}</span>${k?` <a class="ke-kartu" href="${esc(linkPutusan(g.keputusan_id))}">Buka keputusan ›</a>`:''}</td></tr>`;}).join('');
+  return bungkusTabel('Temuan dan tindak lanjut','<table>'+kepala(['Temuan','Jumlah','Toko','Rencana Bot Eksekutor','Tindak lanjut'])+'<tbody>'+rows+'</tbody></table>',
+    'Semua temuan audit diteruskan ke BOT EKSEKUTOR AUDIT. Yang aturannya sudah jelas diselesaikan bot; yang bot belum yakin masuk PERLU KEPUTUSAN.');
+}
 function kartuSumber(x){
   const n=x.beda==null?'Belum tersedia':jml(x.beda)+' '+x.satuan;
   const url=linkBulan(x.menu,periodePilihan,x.bagian||'');
@@ -1366,10 +1383,13 @@ function laporanSaldoBanding(){
   const bukti=buktiShopee(b),d=bukti.rows,terpisah=khusus(bukti.bentrok,'Rentang tumpang tindih')+khusus(bukti.silang,'Rentang lintas bulan');
   if(!d.length)return kosong('Data untuk '+namaMasa(b)+' belum tersedia.')+terpisah+gagal;
   const a=jumlahValid(d,'accurate'),s=jumlahValid(d,'shopee'),beda=jumlahValid(d,'beda_baris');
+  /* TOMBOL KE KARTU KEPUTUSAN (developer 13 Des 2026): baris ditahan diteruskan Bot Eksekutor (S1); bila bot belum yakin -> kartu PERLU KEPUTUSAN */
+  const kartuSaldo=x=>{const ids=[...new Set((DATA.eksekutor?.butir||[]).filter(e=>e.kode==='S1'&&e.keputusan_id&&e.toko===x.toko&&String(e.tanggal||'')>=x.dari&&String(e.tanggal||'')<=x.sampai).map(e=>e.keputusan_id))];
+    return ids.map(id=>` <a class="ke-kartu" href="${esc(linkPutusan(id))}">Buka keputusan ›</a>`).join('');};
   const rows=d.map(x=>{
     const sel=selisih(x.accurate,x.shopee),t=x.toko==='OKE'?'OK':x.toko;
     const status=x.tahan?'Ditahan':(Number.isFinite(sel)&&Math.abs(sel)>=1||x.beda_baris>0)?'Periksa':x.beda_baris===0?'Sesuai':'Periksa berkas';
-    return `<tr><th scope="row">${esc(t)}</th><td>${waktu(x.dari)} – ${waktu(x.sampai)}</td><td>${rpKontrol(x.accurate)}</td><td>${rpKontrol(x.shopee)}</td><td>${rpKontrol(sel)}</td><td>${angka(x.beda_baris,jml)}</td><td>${esc(status)} · ${angka(x.tahan,jml)} ditahan</td><td class="uraian">${(x.alasan||[]).map(esc).join('<br>')||'—'}</td><td>${unduh(x)}</td></tr>`;
+    return `<tr><th scope="row">${esc(t)}</th><td>${waktu(x.dari)} – ${waktu(x.sampai)}</td><td>${rpKontrol(x.accurate)}</td><td>${rpKontrol(x.shopee)}</td><td>${rpKontrol(sel)}</td><td>${angka(x.beda_baris,jml)}</td><td>${esc(status)} · ${angka(x.tahan,jml)} ditahan${kartuSaldo(x)}</td><td class="uraian">${(x.alasan||[]).map(esc).join('<br>')||'—'}</td><td>${unduh(x)}</td></tr>`;
   }).join('');
   return ringkasEk([['Accurate NDS',rpKontrol(a),angka(jumlahValid(d,'n_accurate'),jml)+' transaksi'],['Saldo Shopee',rpKontrol(s),angka(jumlahValid(d,'n_shopee'),jml)+' transaksi'],['Selisih',rpKontrol(selisih(a,s)),cakupanShopee(d,b)],['Baris berbeda',angka(beda,jml),angka(jumlahValid(d,'tahan'),jml)+' transaksi ditahan']])+
     bungkusTabel('Per toko dan rentang laporan','<table>'+kepala(['Toko','Periode','Accurate NDS','Shopee','Selisih','Baris berbeda','Status','Alasan','Berkas'])+'<tbody>'+rows+'</tbody></table>',
@@ -1439,9 +1459,10 @@ const HALAMAN = {
       const rowsT=stores.map(t=>'<tr><th scope="row">'+esc(t)+'</th><td>'+jml(J.terima[t]?.[masa]?.n)+'</td><td>'+rp(J.terima[t]?.[masa]?.total)+'</td></tr>').join('');
       const jual=sum('jual',masa), beli=sum('beli',masa);
       return kepalaBulan('accurate',bulan,masa)+
+        tindakLanjutBulan(masa,k=>/^A(0[1-9]|11)$/.test(k)||k==='S1')+
         ringkasEk([['Penjualan NDS',rp(jual),jml(sum('jual',masa,'n'))+' faktur'],['Pembelian dari Svarna',rp(beli),jml(sum('beli',masa,'n'))+' faktur'],
-          ['Selisih (penjualan - pembelian)',rp(jual-beli),jual?'pembelian = '+(beli/jual*100).toFixed(1).replace('.',',')+'% dari penjualan':''],['Penerimaan penjualan',rp(sum('terima',masa)),jml(sum('terima',masa,'n'))+' penerimaan']])+
-        gabung('jual','beli','Faktur penjualan NDS dan faktur pembelian dari Svarna · per toko','Penjualan','Pembelian','Jumlah = jumlah faktur penjualan (bila jumlah faktur pembelian berbeda, tampil "jual / beli"). Selisih = penjualan NDS dikurangi pembelian dari Svarna.')+
+          ['Margin NDS (bukan selisih)',rp(jual-beli),jual?'pembelian = '+(beli/jual*100).toFixed(1).replace('.',',')+'% dari penjualan (aturan harga jual - 35%)':''],['Penerimaan penjualan',rp(sum('terima',masa)),jml(sum('terima',masa,'n'))+' penerimaan']])+
+        gabung('jual','beli','Faktur penjualan NDS dan faktur pembelian dari Svarna · per toko','Penjualan','Pembelian','Jumlah = jumlah faktur penjualan (bila jumlah faktur pembelian berbeda, tampil "jual / beli"). Selisih = penjualan NDS dikurangi pembelian dari Svarna = margin NDS 35% sesuai aturan harga, bukan salah catat.')+
         bungkusTabel('Penerimaan penjualan · per toko','<table>'+kepala(['Toko','Jumlah','Nilai'])+'<tbody>'+rowsT+'</tbody><tfoot><tr><th scope="row">Total toko</th><td>'+jml(sum('terima',masa,'n'))+'</td><td>'+rp(sum('terima',masa))+'</td></tr></tfoot></table>')+
         gabung('retur','retur_beli','Retur penjualan NDS dan retur pembelian ke Svarna · per toko','Retur penjualan','Retur pembelian','Jumlah = jumlah retur penjualan (bila jumlah retur pembelian berbeda, tampil "jual / beli"). Selisih = retur penjualan dikurangi retur pembelian ke Svarna.');
     }
