@@ -397,6 +397,61 @@ ul.audit-ringkas li{padding:6px 10px;border-radius:10px;background:var(--sub);bo
 @media(max-width:900px){.tabel-audit{table-layout:auto;min-width:760px}.audit-bot>h3 .pil{margin-left:0}}
 @media(max-width:640px){.audit-bot{padding:16px}.audit-ket{font-size:12.5px}ul.audit-ringkas{grid-template-columns:1fr}}
 </style>
+<meta name="nds-modul" content="kartu-accurate-20261212">
+<style id="gaya-modul-kartu">
+/* ===== Modul + kartu sub modul gaya Accurate (BEN 12 Des 2026) ===== */
+nav#menu button[data-g]{gap:11px}
+nav#menu button[data-g] .mod-nama{flex:1}
+nav#menu button[data-g] .mod-panah{width:14px;height:14px;opacity:.55;transform:rotate(-90deg);transition:transform .2s}
+nav#menu button[data-g][aria-expanded=true] .mod-panah{transform:rotate(0);opacity:1}
+nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,207,.10)}
+#panelModul{position:fixed;z-index:60;width:min(612px,calc(100vw - 260px));padding:20px 22px 22px;border-radius:18px;
+ background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 24px 60px -18px rgb(3 23 28/.55),0 2px 6px rgb(3 23 28/.12)}
+#panelModul[hidden]{display:none}
+#panelModul.pm-masuk{animation:pmMasuk .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes pmMasuk{from{opacity:0;transform:translateX(-10px) scale(.98)}to{opacity:1;transform:none}}
+#panelModul::before{content:"";position:absolute;left:-7px;top:30px;width:12px;height:12px;background:var(--panel);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.pm-kepala{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pm-kepala h2{margin:0;font-size:20px;font-weight:600;letter-spacing:.01em;color:var(--ink)}
+.pm-tutup{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.pm-tutup:hover{color:var(--ink);background:var(--sub)}
+.pm-garis{height:2px;margin:12px 0 16px;border-radius:2px;background:linear-gradient(90deg,var(--act),var(--cahaya,#3fe0cf) 60%,transparent)}
+.pm-kisi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pm-kartu{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:126px;padding:16px 10px 14px;
+ border-radius:12px;border:1px solid;cursor:pointer;font:inherit;font-size:13.5px;line-height:1.3;text-align:center;transition:transform .15s,box-shadow .15s,background .15s}
+.pm-kartu .ico{width:40px;height:40px;stroke-width:1.5}
+.pm-kartu span{max-width:13ch}
+.pm-kartu.hijau{background:#e3f8df;border-color:#8fcf85;color:#1f5a17}.pm-kartu.hijau .ico{color:#3a8a2b}
+.pm-kartu.biru{background:#ddeefe;border-color:#86b8ea;color:#143f6b}.pm-kartu.biru .ico{color:#1e6fbf}
+.pm-kartu.oranye{background:#fde9dc;border-color:#f0a77a;color:#6b2f10}.pm-kartu.oranye .ico{color:#d4632a}
+:root[data-tema=dark] .pm-kartu.hijau{background:#1b3a22;border-color:#3f7a42;color:#d7f5d2}:root[data-tema=dark] .pm-kartu.hijau .ico{color:#8fdc84}
+:root[data-tema=dark] .pm-kartu.biru{background:#16304a;border-color:#3b6a98;color:#d6e9fc}:root[data-tema=dark] .pm-kartu.biru .ico{color:#8cc3f7}
+:root[data-tema=dark] .pm-kartu.oranye{background:#3d2516;border-color:#8a5130;color:#fbe1d0}:root[data-tema=dark] .pm-kartu.oranye .ico{color:#f5a06e}
+.pm-kartu:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgb(3 23 28/.5)}
+.pm-kartu:focus-visible{outline:3px solid var(--cahaya,#3fe0cf);outline-offset:2px}
+.pm-kartu.aktif{box-shadow:inset 0 0 0 2px currentColor}
+.pm-kartu.aktif::after{content:"DIBUKA";position:absolute;top:7px;right:8px;font-size:8.5px;font-weight:800;letter-spacing:.12em;opacity:.7}
+.pm-lencana{position:absolute;top:8px;left:8px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--bad);color:#fff;font-size:11px;line-height:20px}
+@media(max-width:1060px){.pm-kisi{grid-template-columns:repeat(3,minmax(0,1fr))}#panelModul{width:min(470px,calc(100vw - 210px))}}
+@media(max-width:790px){#panelModul{left:10px!important;right:10px;top:auto!important;bottom:10px;width:auto;max-height:78vh;overflow:auto;padding:16px}
+ #panelModul::before{display:none}.pm-kisi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pm-kartu{min-height:104px}
+ #panelModul.pm-masuk{animation-name:pmNaik}@keyframes pmNaik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){#panelModul.pm-masuk{animation:none}.pm-kartu{transition:none}}
+/* halaman PAJAK */
+.pil.netral{background:color-mix(in srgb,var(--muted) 16%,transparent);color:var(--muted)}
+.pj-masa{margin-bottom:26px}
+.pj-angka{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 14px}
+.pj-angka>div{padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.pj-angka span{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pj-angka b{display:block;margin:6px 0 2px;font-size:20px}
+.pj-angka small{color:var(--muted);font-size:12px}
+.pj-angka .pj-setor b{color:var(--bad)}.pj-angka .pj-lebih b{color:var(--good)}
+.pj-catatan{margin:10px 0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+.pj-catatan summary{cursor:pointer;font-weight:700}
+.pj-langkah{margin:6px 0 0;padding-left:20px;line-height:1.7}
+.pj-xml{margin-right:8px;white-space:nowrap}
+@media(max-width:790px){.pj-angka{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></symbol>
@@ -427,6 +482,15 @@ ul.audit-ringkas li{padding:6px 10px;border-radius:10px;background:var(--sub);bo
     <button id="tombolMasuk" type="button">Masuk</button><div class="pesan" id="pesanMasuk" role="status"></div>
   </div></div>
 </section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/></symbol>
+<symbol id="i-sheet" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></symbol>
+<symbol id="i-list-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+<symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
+</defs></svg>
 <section id="isi" hidden>
   <aside class="rail">
     <div class="brand"><span class="brand-mark"><svg class="ico" aria-hidden="true"><use href="#i-waves"></use></svg></span><div class="brand-name">Nirwana<small>Daya Samudra</small></div></div>
@@ -506,8 +570,18 @@ async function muat() {
   gambarMenu();
 }
 
-const MENUS = [["keputusan","PERLU KEPUTUSAN"],["audit","AUDIT"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"]];
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity'};
+const MENUS = [["keputusan","PERLU KEPUTUSAN"],["audit","AUDIT"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"],["pajak_status","STATUS LAPOR & BAYAR"],["pajak_kertas","KERTAS KERJA SPT"],["pajak_impor","TEMPLATE IMPOR CORETAX"],["pajak_spt","DAFTAR SPT CORETAX"]];
+// Modul gaya Accurate (developer 12 Des 2026): tombol kiri = modul, kartu = sub modul. Warna kartu: hijau transaksi, biru data, oranye alat.
+const MODUL = [
+  {k:'kendali', n:'KENDALI', ikon:'clock', sub:[['keputusan','hijau'],['audit','hijau']]},
+  {k:'penjualan', n:'PENJUALAN', ikon:'shopping-bag', sub:[['ringkasan','biru'],['accurate','hijau'],['retur','hijau'],['control','hijau']]},
+  {k:'kas', n:'KAS & SHOPEE', ikon:'wallet', sub:[['shopee','hijau'],['ekualisasi','hijau'],['mapping','oranye']]},
+  {k:'pajak', n:'PAJAK', ikon:'landmark', sub:[['pajak_status','hijau'],['pajak_kertas','hijau'],['pajak_impor','oranye'],['pajak_spt','biru']]},
+  {k:'sistem', n:'SISTEM', ikon:'cpu', sub:[['bot','oranye']]},
+];
+const modulDari = m => MODUL.find(g => g.sub.some(([k]) => k === m)) || MODUL[0];
+const judulKartu = k => (MENUS.find(([x]) => x === k)?.[1] || k).toLowerCase().replace(/(^|[\s(&])([a-z])/g, (a, b, c) => b + c.toUpperCase()).replace('Spt','SPT').replace('Coretax','Coretax');
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark', control:'truck'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -550,21 +624,74 @@ byId('lipatRingkasan').onclick=()=>{
   try{localStorage.setItem('nds-ringkas-tertutup',ringkasTertutup?'1':'0');}catch{}
 };
 byId('periode').onchange=e=>{periodePilihan=e.target.value;gambarMenu();};
+// ---- panel sub modul (kartu) gaya Accurate
+let modulTerbuka='';
+function panelModul(){
+  let p=byId('panelModul');
+  if(!p){
+    p=document.createElement('div');p.id='panelModul';p.hidden=true;p.setAttribute('role','dialog');p.setAttribute('aria-modal','false');
+    p.innerHTML='<div class="pm-kepala"><h2 id="pmJudul"></h2><button type="button" class="pm-tutup" aria-label="Tutup panel">\u00d7</button></div><div class="pm-garis"></div><div class="pm-kisi" id="pmKisi"></div>';
+    document.body.append(p);
+    p.addEventListener('click',e=>{
+      if(e.target.closest('.pm-tutup')){tutupModul(true);return;}
+      const k=e.target.closest('button[data-m]');if(!k)return;
+      tutupModul(false);
+      byId('menuToggle').setAttribute('aria-expanded','false');
+      if(location.hash.slice(1)===k.dataset.m)gambarMenu();else location.hash=k.dataset.m;
+    });
+  }
+  return p;
+}
+function letakPanel(tombol){
+  const p=byId('panelModul');if(!p||p.hidden)return;
+  if(matchMedia('(max-width:790px)').matches){p.style.left=p.style.top='';return;}
+  const r=tombol.getBoundingClientRect(),rail=document.querySelector('.rail').getBoundingClientRect();
+  p.style.left=(rail.right+10)+'px';
+  const tinggi=p.offsetHeight;
+  p.style.top=Math.max(12,Math.min(r.top-18,innerHeight-tinggi-12))+'px';
+}
+function bukaModul(k,tombol){
+  const p=panelModul();
+  if(modulTerbuka===k&&!p.hidden){tutupModul(true);return;}
+  const g=MODUL.find(x=>x.k===k);
+  modulTerbuka=k;
+  byId('pmJudul').textContent=g.n;
+  p.setAttribute('aria-labelledby','pmJudul');
+  byId('pmKisi').innerHTML=g.sub.map(([m,w])=>`<button type="button" class="pm-kartu ${w}${m===MENU?' aktif':''}" data-m="${m}"${m===MENU?' aria-current="page"':''}>${icon(ikonMenu[m]||'receipt')}<span>${esc(judulKartu(m))}</span>${m==='keputusan'&&(DATA?.keputusan?.menunggu||0)?'<b class="pm-lencana">'+DATA.keputusan.menunggu+'</b>':''}</button>`).join('');
+  for(const b of document.querySelectorAll('nav#menu button[data-g]'))b.setAttribute('aria-expanded',String(b.dataset.g===k));
+  p.hidden=false;p.classList.remove('pm-masuk');void p.offsetWidth;p.classList.add('pm-masuk');
+  letakPanel(tombol);
+  p.querySelector('.pm-kartu')?.focus({preventScroll:true});
+}
+function tutupModul(kembalikanFokus){
+  const p=byId('panelModul');if(!p||p.hidden)return;
+  p.hidden=true;
+  const b=document.querySelector(`nav#menu button[data-g="${modulTerbuka}"]`);
+  for(const x of document.querySelectorAll('nav#menu button[data-g]'))x.setAttribute('aria-expanded','false');
+  if(kembalikanFokus&&b)b.focus({preventScroll:true});
+  modulTerbuka='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tutupModul(true);});
+document.addEventListener('pointerdown',e=>{
+  const p=byId('panelModul');
+  if(p&&!p.hidden&&!p.contains(e.target)&&!e.target.closest('nav#menu button[data-g]'))tutupModul(false);
+});
+addEventListener('resize',()=>{const b=document.querySelector(`nav#menu button[data-g="${modulTerbuka}"]`);if(b)letakPanel(b);});
+addEventListener('scroll',()=>{if(!matchMedia('(max-width:790px)').matches)tutupModul(false);},{passive:true});
+
 function gambarMenu() {
   MENU=menuAktif();
   const nav=byId('menu');
   if (!nav.childElementCount) {
-    nav.innerHTML=MENUS.map(([k,n])=>`<button type="button" data-m="${k}">${icon(ikonMenu[k])}${n}${k==='keputusan'?'<span class="lencana" id="lencanaKeputusan"></span>':''}</button>`).join('');
+    nav.innerHTML=MODUL.map(g=>`<button type="button" data-g="${g.k}" aria-haspopup="true" aria-expanded="false" aria-controls="panelModul">${icon(g.ikon)}<span class="mod-nama">${g.n}</span>${g.k==='kendali'?'<span class="lencana" id="lencanaKeputusan"></span>':''}<svg class="ico mod-panah" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>`).join('');
     nav.addEventListener('click', e=>{
-      const b=e.target.closest('button[data-m]');
+      const b=e.target.closest('button[data-g]');
       if (!b) return;
-      if (getComputedStyle(byId('menuToggle')).display!=='none') byId('menuToggle').focus();
-      byId('menuToggle').setAttribute('aria-expanded','false');
-      location.hash=b.dataset.m;
+      bukaModul(b.dataset.g, b);
     });
   }
-  for(const b of nav.querySelectorAll('button')){
-    const aktif=b.dataset.m===MENU;
+  for(const b of nav.querySelectorAll('button[data-g]')){
+    const aktif=b.dataset.g===modulDari(MENU).k;
     b.classList.toggle('aktif',aktif);
     if(aktif)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   }
@@ -833,6 +960,43 @@ const HALAMAN = {
       }).join('');
     }).join('');
   },
+  pajak_status() {
+    const L=DATA.lapor_pajak;
+    if(!L)return kosong('Data BOT LAPOR PAJAK belum tersedia.');
+    const pilStatus=t=>{const k=/TERLAMBAT/.test(t)?'buruk':/BELUM/.test(t)?'peringatan':/BERJALAN/.test(t)?'netral':'';return `<span class="pil ${k}"><i></i>${esc(t)}</span>`;};
+    const masa=[...L.masa].reverse();
+    const blok=masa.map(m=>{
+      const baris=m.status.map(x=>`<tr><th scope="row">${esc(x.jenis)}</th><td>${esc(x.tenggat_setor)}</td><td>${x.perlu_bayar==null?'—':rp(x.perlu_bayar)}</td><td>${rp(x.dibayar)}</td><td>${pilStatus(x.status_bayar)}</td><td>${esc(x.tenggat_lapor)}</td><td>${pilStatus(x.status_lapor)}</td><td>${m.berjalan?'—':(x.sisa_hari_lapor>=0?jml(x.sisa_hari_lapor)+' hari lagi':'lewat '+jml(-x.sisa_hari_lapor)+' hari')}</td></tr>`).join('');
+      const ppn=`<div class="pj-angka"><div><span>PPN keluaran</span><b>${rp(m.ppn_keluaran)}</b><small>${jml(m.jumlah_faktur)} faktur digunggung</small></div><div><span>PPN masukan</span><b>${rp(m.ppn_masukan)}</b><small>${jml(m.jumlah_masukan)} faktur Coretax</small></div><div class="${m.kurang_bayar>0?'pj-setor':'pj-lebih'}"><span>${m.kurang_bayar>0?'Kurang bayar':'Lebih bayar'}</span><b>${rp(Math.abs(m.kurang_bayar))}</b><small>${m.berjalan?'masa berjalan, angka sementara':'keluaran dikurangi masukan'}</small></div></div>`;
+      return `<section class="pj-masa"><div class="bag-head"><h2>Masa ${esc(m.nama.toLowerCase().replace(/^./,c=>c.toUpperCase()))}</h2>${m.berjalan?'<span class="pil netral"><i></i>MASA BERJALAN</span>':''}</div>${ppn}`+
+        bungkusTabel('Status setor & lapor',`<table>${kepala(['Jenis pajak','Tenggat setor','Harus disetor','Sudah disetor','Status setor','Tenggat lapor','Status lapor','Sisa waktu lapor'])}<tbody>${baris}</tbody></table>`)+'</section>';
+    }).join('');
+    const info=(L.galat||[]).length?'<section class="tabelwadah sumber-gagal"><h3>Catatan sumber</h3>'+L.galat.map(g=>'<p>'+esc(g)+'</p>').join('')+'</section>':'';
+    return `<p class="kecil">Disusun BOT LAPOR PAJAK NDS tiap 60 menit dari Accurate NDS + Coretax NDS (hanya-baca, bot tidak melapor). NPWP ${esc(L.npwp)} · Coretax ditarik ${esc((L.coretax_tarik_terakhir||'-').replace('T',' ').slice(0,16))}. Status lapor dibaca dari daftar SPT Coretax; selama daftar itu belum terbaca, status lapor adalah perkiraan.</p>`+blok+info;
+  },
+  pajak_kertas() {
+    const L=DATA.lapor_pajak;
+    if(!L)return kosong('Data BOT LAPOR PAJAK belum tersedia.');
+    const baris=[...L.masa].reverse().map(m=>`<tr><th scope="row">${esc(m.nama)}</th><td>${jml(m.jumlah_faktur)}</td><td>${rp(m.dpp_keluaran)}</td><td>${rp(m.ppn_keluaran)}</td><td>${rp(m.ppn_masukan)}</td><td>${rp(m.kurang_bayar)}</td><td><a class="unduh" href="#" data-f="${esc(m.berkas.excel)}">Unduh Excel</a></td></tr>`).join('');
+    const catatan=[...L.masa].reverse().map(m=>`<details class="pj-catatan"><summary>Catatan masa ${esc(m.nama)}</summary><ul>${m.catatan.map(c=>'<li>'+esc(c)+'</li>').join('')}</ul></details>`).join('');
+    return '<p class="kecil">Kertas kerja SPT Masa PPN berumus (Ringkasan, PPN Keluaran Digunggung, PPN Masukan, Faktur PPN Lepas). Diperiksa BUJANG sebelum dilaporkan.</p>'+
+      bungkusTabel('Kertas kerja per masa',`<table>${kepala(['Masa','Faktur digunggung','DPP','PPN keluaran','PPN masukan','Kurang / (lebih) bayar','Berkas'])}<tbody>${baris}</tbody></table>`)+catatan;
+  },
+  pajak_impor() {
+    const L=DATA.lapor_pajak;
+    if(!L)return kosong('Data BOT LAPOR PAJAK belum tersedia.');
+    const baris=[...L.masa].reverse().map(m=>`<tr><th scope="row">${esc(m.nama)}</th><td>${jml(m.jumlah_faktur)}</td><td>${jml(m.berkas.xml.length)}</td><td><a class="unduh" href="#" data-f="${esc(m.berkas.zip)}">Unduh ZIP</a></td><td>${m.berkas.xml.map((x,i)=>`<a class="unduh pj-xml" href="#" data-f="${esc(x)}">XML ${i+1}</a>`).join(' ')}</td></tr>`).join('');
+    return '<p class="kecil">Lampiran penyerahan digunggung (I.A.5) format XML RetailInvoiceBulk, sama dengan lampiran Svarna yang sudah diterima Coretax; maksimal 1.000 faktur per berkas. Hanya faktur ber-PPN (DPP 11/12); faktur yang diretur tidak ikut.</p>'+
+      bungkusTabel('Template impor per masa',`<table>${kepala(['Masa','Faktur','Berkas XML','Semua berkas','Per berkas'])}<tbody>${baris}</tbody></table>`)+
+      '<section class="tabelwadah"><h3>Cara impor di Coretax</h3><ol class="pj-langkah"><li>Unduh ZIP masa yang akan dilaporkan, lalu ekstrak.</li><li>Coretax › Surat Pemberitahuan (SPT) › Konsep SPT › buat / buka SPT Masa PPN masa itu.</li><li>Buka lampiran penyerahan digunggung, pilih Impor, unggah XML satu per satu.</li><li>Cocokkan jumlah PPN di Coretax dengan Kertas Kerja (sheet Ringkasan) sebelum lapor.</li></ol></section>';
+  },
+  pajak_spt() {
+    const L=DATA.lapor_pajak;
+    if(!L)return kosong('Data BOT LAPOR PAJAK belum tersedia.');
+    if(!L.spt_terbaca||!L.spt.length)return kosong('Daftar SPT NDS di Coretax belum bisa ditarik: halaman SPT Dilaporkan akun NDS belum memanggil API daftar. BEN sedang memetakan ulang; sementara status lapor dibaca dari tenggat.');
+    const kunci=[...new Set(L.spt.flatMap(x=>Object.keys(x)))].slice(0,8);
+    return bungkusTabel('SPT dilaporkan di Coretax',`<table>${kepala(kunci)}<tbody>${L.spt.map(x=>'<tr>'+kunci.map(k=>'<td>'+esc(x[k]??'')+'</td>').join('')+'</tr>').join('')}</tbody></table>`);
+  },
   bot() {
     const bots=(DATA.bot||[]).map(b=>{
       const t=b.terakhir?new Date(b.terakhir):null,menit=t?(Date.now()-t)/60000:Infinity;
@@ -854,7 +1018,7 @@ document.addEventListener("click", async e => {
   const r = await api("/api/unduh?berkas=" + encodeURIComponent(a.dataset.f));
   if (!r.ok) return;
   const u = URL.createObjectURL(await r.blob());
-  const l = document.createElement("a"); l.href = u; l.download = a.dataset.f; l.click(); URL.revokeObjectURL(u);
+  const l = document.createElement("a"); l.href = u; l.download = a.dataset.f.split("/").pop(); l.click(); URL.revokeObjectURL(u);
 });
 
 MENU = (location.hash || "#ringkasan").slice(1);
