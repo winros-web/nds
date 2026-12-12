@@ -931,7 +931,7 @@ const HALAMAN = {
         return bisa?`<li><button type="button" class="pil-kep" data-id="${esc(b.id)}" data-pilih="${i}" aria-label="Putuskan pilihan ${esc(huruf)}: ${esc(teks)}">${isi}<i class="pil-tanda">Pilih</i></button></li>`
           :`<li class="${b.keputusan===p?'terpilih':''}">${isi}</li>`;}).join('')}</ol>`:'';
       return `<article class="kartu kep ${kelas}" id="kep-${esc(b.id)}"><div class="kep-kepala"><span class="titik ${warna}"></span><b>${lbl}</b><span class="kecil">${esc(b.toko||'')} · ${esc(b.tanggal||'')} · dari ${esc(b.pengaju||'')}</span></div>`+
-        `<h3>${esc(b.judul||'')}</h3>${batang(b)}${b.contoh?'<p class="kep-contoh"><b>Contoh nyata:</b> '+esc(b.contoh)+'</p>':''}${pilihan}`+
+        `<h3>${esc(b.judul||'')}</h3>${batang(b)}${Object.keys(b.temuan_terkait||{}).length?'<p class="kecil kep-terkait"><b>Temuan audit terkait:</b> '+Object.entries(b.temuan_terkait).map(([k,v])=>'<a href="#audit">'+esc(k)+'</a> '+jml(v)).join(' · ')+(b.temuan_diperbarui?' · diperbarui Bot Eksekutor '+esc(b.temuan_diperbarui):'')+'</p>':''}${b.contoh?'<p class="kep-contoh"><b>Contoh nyata:</b> '+esc(b.contoh)+'</p>':''}${pilihan}`+
         (b.saran?'<p class="kecil kep-saran"><b>Saran:</b> '+esc(b.saran)+'</p>':'')+
         (b.keputusan?'<p class="kep-hasil"><b>Keputusan'+(b.diputuskan_tgl?' '+esc(b.diputuskan_tgl)+(b.diputuskan_jam?' '+esc(b.diputuskan_jam):''):'')+(b.diputuskan_lewat==='dashboard'?' (lewat dashboard)':'')+':</b> '+esc(b.keputusan)+'</p>':'')+
         (s==='diputuskan'?'<p class="kecil kep-proses">Sedang dijalankan agen. Kartu pindah ke lembar Sudah Dijalankan setelah langkahnya terpasang.</p>':'')+
@@ -1231,8 +1231,8 @@ const HALAMAN = {
     const ringkas=Object.entries(E.ringkas||{}).map(([k,v])=>`<span class="pil ${kelas(k)}"><i></i>${esc(k)} · ${jml(v)}</span>`).join(' ');
     const urut={GAGAL:0,DIEKSEKUSI:1,'MENUNGGU PUTARAN BERIKUT':2,RENCANA:3,KEPUTUSAN:4,'BUKAN SELISIH':5};
     const butir=[...(E.butir||[])].sort((a,b)=>(urut[a.status]??9)-(urut[b.status]??9));
-    const baris=butir.map(b=>`<tr><td>${pil(b.status)}</td><td class="utuh"><b>${esc(b.kode)} ${esc(b.jenis||'')}</b></td><td>${esc(b.nomor||'')}</td><td>${esc(b.toko||'')}</td><td>${esc(b.rencana||'')}</td><td>${esc(b.hasil||'')}</td></tr>`).join('');
-    return `<p class="kecil">BOT EKSEKUTOR AUDIT membaca hasil semua bot audit, lalu menyelesaikan temuan yang aturannya sudah jelas (cadangan dulu, baca ulang, DPP 11/12 dijaga). Temuan di luar aturan tidak diubah dan menunggu keputusan. Putaran terakhir ${esc((E.dibuat||'').replace('T',' ').slice(0,16))} (mode ${esc(E.mode||'')}), audit ${esc((E.audit_selesai||'').replace('T',' ').slice(0,16))}.</p><div class="pj-ringkas">${ringkas}</div>`+
+    const baris=butir.map(b=>`<tr><td>${pil(b.status)}</td><td class="utuh"><b>${esc(b.kode)} ${esc(b.jenis||'')}</b></td><td>${esc(b.nomor||'')}</td><td>${esc(b.toko||'')}</td><td>${esc(b.rencana||'')}${b.keputusan_id?' <a class="ke-kartu" href="#keputusan">Buka di Perlu Keputusan ›</a>':''}</td><td>${esc(b.hasil||'')}</td></tr>`).join('');
+    return `<p class="kecil">BOT EKSEKUTOR AUDIT membaca hasil semua bot audit, lalu menyelesaikan temuan yang aturannya sudah jelas (cadangan dulu, baca ulang, DPP 11/12 dijaga). Temuan yang belum ada aturannya (dan temuan yang dinilai wajar) otomatis dibuatkan kartu di PERLU KEPUTUSAN, jadi tidak ada temuan yang didiamkan. Putaran terakhir ${esc((E.dibuat||'').replace('T',' ').slice(0,16))} (mode ${esc(E.mode||'')}), audit ${esc((E.audit_selesai||'').replace('T',' ').slice(0,16))}.</p><div class="pj-ringkas">${ringkas}</div>`+
       bungkusTabel('Temuan dan tindakan',`<table>${kepala(['Status','Temuan','Nomor','Toko','Tindakan','Hasil'])}<tbody>${baris}</tbody></table>`);
   },
   pajak_status() {
@@ -2002,6 +2002,8 @@ tr.baris-jumlah>th,tr.baris-jumlah>td{font-weight:800;background:var(--sub)}
 .kep-langkah li::before{content:"";position:absolute;left:8px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;border:1.5px solid currentColor}
 .kep-langkah li.sudah{border-style:solid;color:var(--good);background:color-mix(in srgb,var(--good) 9%,transparent)}
 .kep-langkah li.sudah::before{background:currentColor}
+.kep-terkait{text-transform:none;letter-spacing:0;margin:0 0 10px}.kep-terkait a{font-weight:800;color:var(--act)}
+.ke-kartu{display:inline-block;margin-left:4px;font-weight:800;color:var(--act);white-space:nowrap}
 </style>
 <script id="hidup-dasbor">
 (()=>{"use strict";
