@@ -581,18 +581,18 @@ async function muat() {
   gambarMenu();
 }
 
-const MENUS = [["keputusan","PERLU KEPUTUSAN"],["audit","AUDIT"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"],["pajak_status","STATUS LAPOR & BAYAR"],["pajak_kertas","KERTAS KERJA SPT"],["pajak_impor","TEMPLATE IMPOR CORETAX"],["pajak_spt","DAFTAR SPT CORETAX"],["eksekutor","BOT EKSEKUTOR AUDIT"]];
+const MENUS = [["keputusan","PERLU KEPUTUSAN"],["audit","AUDIT"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"],["pajak_status","STATUS LAPOR & BAYAR"],["pajak_kertas","KERTAS KERJA SPT"],["pajak_impor","TEMPLATE IMPOR CORETAX"],["pajak_spt","DAFTAR SPT CORETAX"],["eksekutor","BOT EKSEKUTOR AUDIT"],["pajak_ekualisasi","EKUALISASI CORETAX DAN ACCURATE"]];
 // Modul gaya Accurate (developer 12 Des 2026): tombol kiri = modul, kartu = sub modul. Warna kartu: hijau transaksi, biru data, oranye alat.
 const MODUL = [
   {k:'kendali', n:'KENDALI', ikon:'clock', sub:[['keputusan','hijau'],['audit','hijau'],['eksekutor','oranye']]},
   {k:'penjualan', n:'PENJUALAN', ikon:'shopping-bag', sub:[['ringkasan','biru'],['accurate','hijau'],['retur','hijau'],['control','hijau']]},
   {k:'kas', n:'KAS & SHOPEE', ikon:'wallet', sub:[['shopee','hijau'],['ekualisasi','hijau'],['mapping','oranye']]},
-  {k:'pajak', n:'PAJAK', ikon:'landmark', sub:[['pajak_status','hijau'],['pajak_kertas','hijau'],['pajak_impor','oranye'],['pajak_spt','biru']]},
+  {k:'pajak', n:'PAJAK', ikon:'landmark', sub:[['pajak_status','hijau'],['pajak_kertas','hijau'],['pajak_ekualisasi','hijau'],['pajak_impor','oranye'],['pajak_spt','biru']]},
   {k:'sistem', n:'SISTEM', ikon:'cpu', sub:[['bot','oranye']]},
 ];
 const modulDari = m => MODUL.find(g => g.sub.some(([k]) => k === m)) || MODUL[0];
 const judulKartu = k => (MENUS.find(([x]) => x === k)?.[1] || k).toLowerCase().replace(/(^|[\s(&])([a-z])/g, (a, b, c) => b + c.toUpperCase()).replace('Spt','SPT').replace('Coretax','Coretax');
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark', control:'truck', eksekutor:'cpu'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -839,7 +839,7 @@ const HALAMAN = {
       if(x.galat)return '<tr><td colspan="8">'+esc(x.berkas)+' · '+esc(x.galat)+'</td></tr>';
       const ok=Math.abs(x.selisih)<1, label=ok?'Sesuai':x.tahan?'Ditahan':'Selisih';
       return `<tr><th scope="row">${esc(x.toko==='OKE'?'OK':x.toko)}</th><td>${esc(x.dari)} s.d. ${esc(x.sampai)}</td><td>${rp(x.shopee)}</td><td>${rp(x.accurate)}</td><td><span class="titik ${ok?'ok':x.tahan?'peringatan':'buruk'}"></span>${label} · ${rp(x.selisih)}</td><td>${jml(x.tahan)}</td><td class="uraian">${(x.alasan||[]).map(esc).join('<br>')}</td><td><a class="unduh" href="#" data-f="${esc(x.berkas)}" aria-label="Unduh Excel ${esc(x.toko)} ${esc(x.sampai)}">Excel</a></td></tr>`;}).join('');
-    const kartu1=bungkusTabel('1. Ekualisasi Shopee dan Accurate',rows?'<table>'+kepala(['Toko','Periode','Shopee','Accurate','Selisih','Ditahan','Alasan','Berkas'])+'<tbody>'+rows+'</tbody></table>':kosong(entries?'Belum ada hasil ekualisasi.':'Data ekualisasi belum tersedia.'),'Saldo Shopee tiap toko dibandingkan dengan catatan Accurate NDS.');
+    const kartu1=bungkusTabel('Ekualisasi Shopee dan Accurate',rows?'<table>'+kepala(['Toko','Periode','Shopee','Accurate','Selisih','Ditahan','Alasan','Berkas'])+'<tbody>'+rows+'</tbody></table>':kosong(entries?'Belum ada hasil ekualisasi.':'Data ekualisasi belum tersedia.'),'Saldo Shopee tiap toko dibandingkan dengan catatan Accurate NDS.');
     const ct=DATA.coretax, beli=perTokoBulan('beli'), jual=perTokoBulan('jual');
     const sumBulan=(d,b)=>(DATA.toko||[]).reduce((s,t)=>({n:s.n+(d[t]?.[b]?.n||0),total:s.total+(d[t]?.[b]?.total||0)}),{n:0,total:0});
     const pajak=total=>{const dpp=total/1.11*11/12;return {dpp,ppn:Math.round(dpp*0.12)};};  // DPP nilai lain 11/12, PPN 12%
@@ -860,7 +860,7 @@ const HALAMAN = {
     const menunggu=apa=>kosong('Menunggu Bot Coretax NDS (user login Coretax NDS dari developer). '+apa);
     const ppnMasukan=sub('Ekualisasi PPN Masukan (Pembelian Barang) dan PPN Masukan (Coretax)',
         ct&&barisBeli?'<div class="scroll" tabindex="0">'+'<table>'+kepalaPPN('faktur pembelian')+'<tbody>'+barisBeli+'</tbody></table></div>':kosong('Data belum tersedia.'),
-        'Accurate: faktur pembelian NDS dari PT Svarna Dipa. Coretax: faktur pajak PT Svarna Dipa ke NDS (sementara dari Coretax Svarna sampai Bot Coretax NDS jalan).'+(ct?.diambil?' Coretax dibaca '+ct.diambil.slice(0,16).replace('T',' ')+'.':''))
+        'Accurate: faktur pembelian NDS dari PT Svarna Dipa. Coretax: faktur pajak masukan NDS dari PT Svarna Dipa ('+esc(ct?.sumber||'Coretax Svarna')+').'+(ct?.diambil?' Coretax dibaca '+ct.diambil.slice(0,16).replace('T',' ')+'.':''))
       +subBeban('layanan','Ekualisasi PPN Masukan (Biaya Layanan) dan PPN Masukan (Coretax)','Accurate: biaya layanan, administrasi, komisi afiliasi, program promosi, dan layanan tambahan Shopee 4 toko (akun ber-PPN), dari potongan Penerimaan Penjualan dan kas bank. Coretax: faktur pajak Shopee atas biaya layanan - terisi setelah Bot Coretax NDS jalan.')
       +subBeban('iklan','Ekualisasi PPN Masukan (Biaya Iklan) dan PPN Masukan (Coretax)','Accurate: akun Beban Iklan Marketplace (Ppn). Coretax: faktur pajak Shopee atas biaya iklan - terisi setelah Bot Coretax NDS jalan.');
     const barisJual=bulanAda().map(b=>{const a=sumBulan(jual,b),p=pajak(a.total);
@@ -868,9 +868,10 @@ const HALAMAN = {
     const ppnKeluaran=sub('Ekualisasi PPN Keluaran (Penjualan) dan PPN Keluaran (Coretax)',
         barisJual?'<div class="scroll" tabindex="0"><table>'+kepalaPPN('faktur penjualan')+'<tbody>'+barisJual+'</tbody></table></div>':kosong('Data belum tersedia.'),
         'Accurate: faktur penjualan NDS 4 toko. Coretax: faktur pajak keluaran NDS (diinput admin pajak) - kolom Coretax terisi setelah Bot Coretax NDS jalan.');
-    const kartu2=`<section class="tabelwadah kartu-ct"><h3>2. Ekualisasi Coretax dan Accurate</h3><div class="grup-ppn"><h4 class="grup">Ekualisasi PPN Masukan</h4>${ppnMasukan}</div><div class="grup-ppn"><h4 class="grup">Ekualisasi PPN Keluaran</h4>${ppnKeluaran}</div></section>`;
-    return kartu1+kartu2;
+    const kartu2=`<section class="tabelwadah kartu-ct"><h3>Ekualisasi Coretax dan Accurate</h3><div class="grup-ppn"><h4 class="grup">Ekualisasi PPN Masukan</h4>${ppnMasukan}</div><div class="grup-ppn"><h4 class="grup">Ekualisasi PPN Keluaran</h4>${ppnKeluaran}</div></section>`;
+    return MENU==='pajak_ekualisasi'?kartu2:kartu1;
   },
+  pajak_ekualisasi() { return HALAMAN.ekualisasi(); },
   mapping() {
     const m=DATA.mapping_akun;
     if(!m)return kosong('Data mapping akun belum tersedia.');
