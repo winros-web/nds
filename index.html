@@ -1138,8 +1138,41 @@ addEventListener("scroll",()=>atas.classList.toggle("tampil",scrollY>600&&!docum
 #masuk.m3d .m3d-bab h2{font-size:clamp(38px,4.1vw,70px)}
 #masuk.m3d .m3d-garis{display:block;color:transparent;-webkit-text-stroke:1.4px #bdeee6}
 #masuk.m3d .m3d-bab p{margin:26px 0 0;max-width:30ch;font-size:13px;line-height:1.75;letter-spacing:.06em;color:rgba(222,240,236,.7)}
-#masuk.m3d .m3d-bab .m3d-isi>*{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--u,0)*90ms)}
-#masuk.m3d .m3d-bab.tampak .m3d-isi>*{opacity:1;transform:none}
+#masuk.m3d .m3d-bab h2 b,#masuk.m3d .m3d-bab p[data-an] b{font-weight:inherit;color:#7fd9cc}
+#masuk.m3d .m3d-bab h1,#masuk.m3d .m3d-bab h2{will-change:filter}
+
+/* GERAK TEKS (pola Meraia): tiap bab punya gaya masuk sendiri, diputar ulang tiap kali bab masuk layar */
+#masuk.m3d .tw{display:inline-block;white-space:nowrap}
+#masuk.m3d .ti,#masuk.m3d .tl{display:inline-block}
+#masuk.m3d [data-an="striscia"],#masuk.m3d [data-an="cifre"]{opacity:0}
+#masuk.m3d .vai [data-an="striscia"]{animation:t-striscia .9s cubic-bezier(.6,0,.2,1) var(--d,0ms) both}
+#masuk.m3d .m3d-label i{transform:scaleX(0);transform-origin:0 50%}
+#masuk.m3d .vai .m3d-label i{transition:transform .9s cubic-bezier(.6,0,.2,1) .35s;transform:none}
+#masuk.m3d .vai [data-an="cifre"]{animation:t-cifre .3s ease both}
+#masuk.m3d [data-an="sale"] .tw{overflow:hidden;padding:.1em .06em .16em;margin:-.1em -.06em -.16em;vertical-align:top}
+#masuk.m3d [data-an="sale"] .ti{transform:translateY(112%) rotate(5deg)}
+#masuk.m3d .vai [data-an="sale"] .ti{animation:t-sale .95s cubic-bezier(.2,.8,.2,1) calc(var(--d,0ms) + var(--i)*85ms) both}
+#masuk.m3d [data-an="righe"] .ti{opacity:0}
+#masuk.m3d .vai [data-an="righe"] .ti{animation:t-righe .7s cubic-bezier(.2,.7,.2,1) calc(var(--d,0ms) + var(--i)*16ms) both}
+#masuk.m3d [data-an="righe"] b{background:linear-gradient(currentColor,currentColor) no-repeat 0 96%/0% 1.5px;transition:background-size .8s cubic-bezier(.6,0,.2,1)}
+#masuk.m3d .vai [data-an="righe"] b{background-size:100% 1.5px;transition-delay:calc(var(--d,0ms) + 700ms)}
+#masuk.m3d [data-an="lettere"] .tl,#masuk.m3d [data-an="spazio"] .tl,#masuk.m3d [data-an="bozzetto"] .tl,#masuk.m3d [data-an="metodo"] .tp-b .tl,#masuk.m3d [data-an="metodo"] .tp-a .ti{opacity:0}
+#masuk.m3d .vai [data-an="lettere"] .tl{animation:t-lettere .7s cubic-bezier(.3,1.5,.5,1) calc(var(--d,0ms) + var(--j)*24ms) both}
+#masuk.m3d .vai [data-an="spazio"] .tl{animation:t-spazio 1.3s cubic-bezier(.2,.7,.2,1) calc(var(--d,0ms) + var(--j)*38ms) both}
+#masuk.m3d .vai [data-an="bozzetto"] .tl{animation:t-bozzetto 1.5s ease calc(var(--d,0ms) + var(--j)*30ms) both}
+#masuk.m3d .vai [data-an="bozzetto"] b .tl{animation-name:t-bozzetto-b}
+#masuk.m3d .vai [data-an="metodo"] .tp-a .ti{animation:t-piano 1.2s ease calc(var(--d,0ms) + var(--i)*300ms) both}
+#masuk.m3d .vai [data-an="metodo"] .tp-b .tl{animation:t-mattoni .62s cubic-bezier(.3,1.6,.5,1) calc(var(--d,0ms) + 700ms + var(--j)*55ms) both}
+@keyframes t-sale{from{opacity:1;transform:translateY(112%) rotate(5deg)}to{opacity:1;transform:none}}
+@keyframes t-righe{from{opacity:0;transform:translateY(.55em)}to{opacity:1;transform:none}}
+@keyframes t-lettere{from{opacity:0;transform:translateY(.5em) rotate(14deg) scale(.6)}to{opacity:1;transform:none}}
+@keyframes t-spazio{from{opacity:0;transform:translateX(calc((var(--j) - var(--m)/2)*.34em)) scale(1.25);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes t-bozzetto{0%{opacity:0;color:transparent;-webkit-text-stroke:1px #7fd9cc;transform:translateY(.12em) rotate(-3deg)}22%{opacity:1;color:transparent;-webkit-text-stroke:1px #7fd9cc;transform:rotate(1.5deg)}62%{opacity:1;color:transparent;-webkit-text-stroke:1px #7fd9cc;transform:none}100%{opacity:1;color:#f3fbf9;-webkit-text-stroke:0 transparent;transform:none}}
+@keyframes t-bozzetto-b{0%{opacity:0;color:transparent;-webkit-text-stroke:1px #f3fbf9;transform:translateY(.12em) rotate(-3deg)}22%{opacity:1;color:transparent;-webkit-text-stroke:1px #f3fbf9;transform:rotate(1.5deg)}62%{opacity:1;color:transparent;-webkit-text-stroke:1px #f3fbf9;transform:none}100%{opacity:1;color:#7fd9cc;-webkit-text-stroke:0 transparent;transform:none}}
+@keyframes t-striscia{from{opacity:1;clip-path:inset(0 100% 0 0);letter-spacing:.6em}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes t-cifre{from{opacity:0}to{opacity:1}}
+@keyframes t-piano{from{opacity:0;filter:blur(6px);letter-spacing:.08em}to{opacity:1;filter:none}}
+@keyframes t-mattoni{0%{opacity:0;transform:translateY(-1.3em) rotate(-8deg)}60%{opacity:1}100%{opacity:1;transform:none}}
 
 /* merek dan penanda posisi */
 #masuk.m3d .m3d-merek{position:fixed;z-index:3;top:clamp(22px,3.2vw,40px);left:clamp(28px,5.2vw,84px);display:flex;align-items:center;gap:12px;color:#e8f4f1}
@@ -1165,7 +1198,7 @@ addEventListener("scroll",()=>atas.classList.toggle("tampil",scrollY>600&&!docum
  #masuk.m3d .m3d-merek{position:absolute;top:22px;left:24px}
  #masuk.m3d .m3d-jejak{display:none}
 }
-@media (prefers-reduced-motion:reduce){#masuk.m3d .m3d-bab .m3d-isi>*{transition:none;opacity:1;transform:none}#masuk.m3d .m3d-kanvas{transition:none}}
+@media (prefers-reduced-motion:reduce){#masuk.m3d [data-an],#masuk.m3d [data-an] .ti,#masuk.m3d [data-an] .tl{opacity:1!important;transform:none!important;animation:none!important;filter:none!important}#masuk.m3d .m3d-label i{transform:none}#masuk.m3d [data-an="righe"] b{background-size:100% 1.5px}#masuk.m3d .m3d-kanvas{transition:none}}
 </style>
 <script id="masuk-3d-gulir">
 (()=>{"use strict";
@@ -1174,15 +1207,18 @@ const wrap=masuk.querySelector(".masuk-wrap");if(!wrap)return;
 const kalem=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- susun halaman ---------- */
+/* gaya masuk judul per bab: sale = kata naik dari balik garis, spazio = huruf merapat dari kabur,
+   metodo = kata pertama muncul dari kabur lalu huruf jatuh seperti bata, lettere = huruf meloncat,
+   bozzetto = huruf digambar garis dulu lalu diwarnai */
 const BAB=[
- {label:"Dashboard operasional",h:'<h1>PT Nirwana<span class="m3d-garis">Daya Samudra</span></h1>',p:"Kondisi usaha setiap hari, dibaca dari sumbernya langsung."},
- {no:"01",label:"Accurate",h:"<h2>Penjualan<br>&amp; pembelian</h2>",p:"Faktur, penerimaan, dan pembelian diambil dari pembukuan Accurate NDS."},
- {no:"02",label:"Shopee",h:"<h2>Saldo<br>&amp; ekualisasi</h2>",p:"Mutasi saldo tiap toko dicocokkan dengan pembukuan."},
- {no:"03",label:"Gudang",h:"<h2>Pengiriman<br>&amp; retur</h2>",p:"Pesanan dipantau sampai diterima. Retur dan gagal kirim tercatat."},
- {no:"04",label:"NDS",h:"<h2>Satu<br>layar</h2>",p:"Audit harian dan keputusan yang perlu diambil, menyatu di sini."}];
+ {label:"Dashboard operasional",h:'<h1><span data-an="sale" style="--d:150ms">PT Nirwana</span><span class="m3d-garis" data-an="spazio" style="--d:560ms">Daya Samudra</span></h1>',p:"Kondisi usaha <b>setiap hari</b>, dibaca dari sumbernya langsung."},
+ {no:"01",label:"Accurate",h:'<h2 data-an="sale" style="--d:160ms">Penjualan<br>&amp; pembelian</h2>',p:"Faktur, penerimaan, dan pembelian diambil dari pembukuan <b>Accurate NDS</b>."},
+ {no:"02",label:"Shopee",h:'<h2 data-an="metodo" style="--d:120ms"><span class="tp tp-a">Saldo</span><br><span class="tp tp-b">&amp; ekualisasi</span></h2>',p:"Mutasi saldo tiap toko <b>dicocokkan</b> dengan pembukuan."},
+ {no:"03",label:"Gudang",h:'<h2 data-an="lettere" style="--d:140ms">Pengiriman<br>&amp; retur</h2>',p:"Pesanan dipantau <b>sampai diterima</b>. Retur dan gagal kirim tercatat."},
+ {no:"04",label:"NDS",h:'<h2 data-an="bozzetto" style="--d:120ms">Satu<br><b>layar</b></h2>',p:"Audit harian dan keputusan yang perlu diambil, <b>menyatu</b> di sini."}];
 const kan=document.createElement("canvas");kan.className="m3d-kanvas";kan.setAttribute("aria-hidden","true");
 const cerita=document.createElement("div");cerita.className="m3d-cerita";
-cerita.innerHTML=BAB.map((b,i)=>`<section class="m3d-bab" data-i="${i}"><div class="m3d-isi"><p class="m3d-label" style="--u:0">${b.no?`<b>${b.no}</b><i></i>`:""}${b.label}</p><div style="--u:1">${b.h}</div><p style="--u:2">${b.p}</p></div></section>`).join("");
+cerita.innerHTML=BAB.map((b,i)=>`<section class="m3d-bab" data-i="${i}"><div class="m3d-isi"><p class="m3d-label">${b.no?`<b data-an="cifre">${b.no}</b><i></i>`:""}<span data-an="striscia" style="--d:60ms">${b.label}</span></p>${b.h}<p data-an="righe" style="--d:${i?900:1250}ms">${b.p}</p></div></section>`).join("");
 const ruang=document.createElement("div");ruang.className="m3d-ruang";ruang.setAttribute("aria-hidden","true");
 const merek=document.createElement("div");merek.className="m3d-merek";
 const brandAsli=masuk.querySelector(".sampul .brand");if(brandAsli)merek.appendChild(brandAsli.cloneNode(true));
@@ -1191,11 +1227,38 @@ jejak.innerHTML='<span class="m3d-no">00</span><ol>'+BAB.map(()=>"<li></li>").jo
 masuk.classList.add("m3d");masuk.prepend(kan);masuk.insertBefore(cerita,wrap);masuk.insertBefore(ruang,wrap);masuk.append(merek,jejak);
 const babEl=[...cerita.querySelectorAll(".m3d-bab")],titik=[...jejak.querySelectorAll("li")],noEl=jejak.querySelector(".m3d-no");
 
-/* teks muncul saat masuk layar */
+/* ---------- pecah teks jadi kata (.tw>.ti) atau huruf (.tl) ---------- */
+const PER_HURUF=new Set(["lettere","spazio","bozzetto"]);
+function pecah(el,huruf){let i=0,j=0;
+ const jalan=node=>{for(const n of [...node.childNodes]){
+  if(n.nodeType===3){const frag=document.createDocumentFragment();
+   for(const w of n.nodeValue.split(/(\s+)/)){if(!w)continue;if(/^\s+$/.test(w)){frag.append(" ");continue;}
+    const tw=document.createElement("span");tw.className="tw";const ti=document.createElement("span");ti.className="ti";ti.style.setProperty("--i",i++);
+    if(huruf(n)){for(const ch of w){const tl=document.createElement("span");tl.className="tl";tl.style.setProperty("--j",j++);tl.textContent=ch;ti.appendChild(tl);}}else ti.textContent=w;
+    tw.appendChild(ti);frag.appendChild(tw);}
+   n.replaceWith(frag);}
+  else if(n.nodeType===1&&n.tagName!=="BR")jalan(n);}};
+ {const k=el.cloneNode(true);k.querySelectorAll("br").forEach(x=>x.replaceWith(" "));el.setAttribute("aria-label",k.textContent.replace(/\s+/g," ").trim());}jalan(el);el.style.setProperty("--m",j);}
+for(const el of cerita.querySelectorAll('[data-an]')){const an=el.dataset.an;
+ if(an==="sale"||an==="righe")pecah(el,()=>false);
+ else if(PER_HURUF.has(an))pecah(el,()=>true);
+ else if(an==="metodo")pecah(el,n=>!!(n.parentElement&&n.parentElement.closest(".tp-b")));}
+/* angka diacak lalu terbaca, seperti papan stasiun */
+const ACAK="0123456789#%&";
+function acak(el,ms=700){const asli=el.dataset.asli||(el.dataset.asli=el.textContent);if(kalem){el.textContent=asli;return;}const t0=performance.now();
+ const f=t=>{const p=Math.min(1,(t-t0)/ms),n=Math.floor(asli.length*p);let s=asli.slice(0,n);for(let k=n;k<asli.length;k++)s+=/[\s\/]/.test(asli[k])?asli[k]:ACAK[Math.random()*ACAK.length|0];el.textContent=p>=1?asli:s;if(p<1)requestAnimationFrame(f);};requestAnimationFrame(f);}
+
+/* putar gerak teks tiap kali bab masuk layar, reset saat bab benar-benar keluar */
+const mainkan=b=>{if(b.classList.contains("vai"))return;b.classList.add("vai");b.querySelectorAll('[data-an="cifre"]').forEach(e=>acak(e));};
+const pembukaAda=()=>!!document.getElementById("pembuka");
 if("IntersectionObserver" in window&&!kalem){
- const io=new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle("tampak",e.isIntersecting);},{rootMargin:matchMedia("(max-width:900px)").matches?"-42% 0px 0px 0px":"-18% 0px -18% 0px"});
- babEl.forEach(b=>io.observe(b));
-}else babEl.forEach(b=>b.classList.add("tampak"));
+ const sempitIO=matchMedia("(max-width:900px)").matches;
+ const masukIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const b=e.target;
+   if(b.dataset.i==="0"&&pembukaAda()){const tunggu=()=>pembukaAda()?setTimeout(tunggu,150):mainkan(b);tunggu();}else mainkan(b);}},
+  {rootMargin:sempitIO?"-42% 0px 0px 0px":"-22% 0px -22% 0px"});
+ const keluarIO=new IntersectionObserver(es=>{for(const e of es)if(!e.isIntersecting)e.target.classList.remove("vai");},{rootMargin:"0px"});
+ babEl.forEach(b=>{masukIO.observe(b);keluarIO.observe(b);});
+}else babEl.forEach(b=>b.classList.add("vai"));
 
 /* ---------- posisi gulir -> nilai cerita 0..4 ---------- */
 let jangkar=[];
@@ -1203,7 +1266,7 @@ const ukurJangkar=()=>{jangkar=babEl.map(b=>{const r=b.getBoundingClientRect();r
 const nilaiGulir=()=>{const y=scrollY+innerHeight*.5;if(!jangkar.length)return 0;if(y<=jangkar[0])return 0;
  for(let i=0;i<jangkar.length-1;i++)if(y<jangkar[i+1])return i+(y-jangkar[i])/(jangkar[i+1]-jangkar[i]);return jangkar.length-1;};
 let babAktif=-1;
-const tandai=s=>{const a=Math.round(s);if(a===babAktif)return;babAktif=a;titik.forEach((t,i)=>t.classList.toggle("aktif",i===a));noEl.textContent=String(a).padStart(2,"0")+" / 04";};
+const tandai=s=>{const a=Math.round(s);if(a===babAktif)return;babAktif=a;titik.forEach((t,i)=>t.classList.toggle("aktif",i===a));noEl.dataset.asli=String(a).padStart(2,"0")+" / 04";acak(noEl,450);};
 
 /* setelah masuk dashboard: kembali ke atas */
 new MutationObserver(()=>{if(masuk.hidden)scrollTo(0,0);else{ukurJangkar();mulai();}}).observe(masuk,{attributes:true,attributeFilter:["hidden"]});
@@ -1338,8 +1401,11 @@ function susun(s,T){
  gl.uniform3fv(uP,Pbuf);gl.uniformMatrix3fv(uQ,false,Qbuf);gl.uniform4f(uB,mxp,myp,mzp,rad+.9);gl.uniform1f(uT,T);
 }
 let jalan=false,akhir=0,jmlBingkai=0,jmlWaktu=0,muncul=false;
+let yLalu=scrollY,laju=0,blurLalu=-1;const judul=[...cerita.querySelectorAll("h1,h2")];
+function kaburGulir(dt){if(kalem||!dt)return;const v=Math.abs(scrollY-yLalu)/dt;yLalu=scrollY;laju+=(Math.min(1,v/5200)-laju)*Math.min(1,dt*9);
+ const b=laju>.004?+(7*laju).toFixed(1):0;if(b!==blurLalu){blurLalu=b;const f=b?`blur(${b}px)`:"";for(const h of judul)h.style.filter=f;}}
 function gambar(ms,dt){
- const target=nilaiGulir();tandai(target);
+ const target=nilaiGulir();tandai(target);kaburGulir(dt);
  if(kalem){sNow=target;}else{const k=60,dmp=13;sVel+=((target-sNow)*k-sVel*dmp)*dt;sNow+=sVel*dt;mxN+=(mx-mxN)*Math.min(1,dt*3);myN+=(my-myN)*Math.min(1,dt*3);}
  susun(jepit(sNow,0,4),kalem?6:ms/1000);gl.drawArrays(gl.TRIANGLES,0,3);
  if(!muncul){muncul=true;kan.classList.add("siap");}
