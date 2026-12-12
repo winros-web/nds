@@ -1110,7 +1110,7 @@ addEventListener("scroll",()=>atas.classList.toggle("tampil",scrollY>600&&!docum
 </script>
 <style id="gaya-masuk-3d">
 /* MASUK 3D GULIR (12 Des 2026): halaman masuk bercerita saat digulir.
-   Empat keping puzzle 3D (Accurate, Shopee, Gudang, NDS) melayang, maju satu per satu, lalu menyatu.
+   Hologram samudra: ubur-ubur cahaya berdenyut, gelembung naik, cincin data (bab 01-03), bola jaring (bab 04), lantai ombak; kamera mengitari sesuai gulir.
    Formulir tetap terlihat di kanan (laptop) atau tepat di bawah judul (HP). */
 #masuk.m3d{display:grid;grid-template-columns:minmax(360px,37%) minmax(0,1fr) minmax(340px,400px);min-height:0;background:#04161a;color:#e8f4f1;position:relative;isolation:isolate}
 #masuk.m3d>.sampul{display:none!important}
@@ -1275,103 +1275,88 @@ new MutationObserver(()=>{if(masuk.hidden)scrollTo(0,0);else{ukurJangkar();mulai
 const gl=kan.getContext("webgl",{antialias:false,alpha:false,premultipliedAlpha:false,powerPreference:"high-performance"});
 const VS="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 const FS=`precision highp float;
-uniform vec2 R;uniform float T;uniform vec2 C;uniform float S;uniform vec3 P[4];uniform mat3 Q[4];uniform vec3 K[4];uniform vec4 B;uniform float U;
-float sdRB(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
-float sdCy(vec3 p,float ra,float h,float rb){vec2 d=vec2(length(p.xy)-ra+rb,abs(p.z)-h+rb);return min(max(d.x,d.y),0.)+length(max(d,0.))-rb;}
-float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
-float keping(vec3 q){
- float d=sdRB(q,vec3(.46,.46,.105),.07);
- d=smin(d,sdCy(q-vec3(.5,0.,0.),.165,.105,.05),.07);
- d=-smin(-d,sdCy(q-vec3(0.,-.5,0.),.185,.3,0.),.035);
- return d;}
-vec2 peta(vec3 p){float d=1e5,id=0.;
- for(int i=0;i<4;i++){vec3 c=P[i];if(length(p-c)-.86<d){float k=keping(Q[i]*(p-c));if(k<d){d=k;id=float(i);}}}
- return vec2(d,id);}
-vec3 normal(vec3 p){vec2 e=vec2(.0012,-.0012);
- return normalize(e.xyy*peta(p+e.xyy).x+e.yyx*peta(p+e.yyx).x+e.yxy*peta(p+e.yxy).x+e.xxx*peta(p+e.xxx).x);}
-float bayang(vec3 ro,vec3 rd){float r=1.,t=.02;for(int i=0;i<28;i++){float h=peta(ro+rd*t).x;r=min(r,9.*h/t);t+=clamp(h,.02,.22);if(r<.003||t>3.5)break;}return clamp(r,0.,1.);}
-float oklusi(vec3 p,vec3 n){float o=0.,w=1.;for(int i=1;i<6;i++){float h=.035*float(i);o+=(h-peta(p+n*h).x)*w;w*=.62;}return clamp(1.-2.4*o,0.,1.);}
-vec3 studio(vec3 d){
- vec3 c=mix(vec3(.012,.05,.056),vec3(.36,.47,.46),smoothstep(-.25,.9,d.y));
- c+=vec3(1.,.98,.94)*1.6*smoothstep(.55,.9,d.y)*smoothstep(.62,.2,abs(d.x+.3));
- c+=vec3(.55,.86,.8)*.45*smoothstep(.55,.95,d.x)*smoothstep(-.5,.3,d.y);
- c+=vec3(.86,.76,.58)*.18*smoothstep(-.1,-.7,d.y);
- return c;}
-vec3 warna(float id){if(id<.5)return K[0];if(id<1.5)return K[1];if(id<2.5)return K[2];return K[3];}
+uniform vec2 R;uniform float T;uniform vec2 C;uniform float S;uniform float U;uniform mat3 V;
+/* HOLOGRAM SAMUDRA: ubur-ubur cahaya berdenyut, gelembung naik, cincin data, bola jaring (bab akhir),
+   lantai ombak berkisi dan sorot proyektor. Semua aditif seperti proyeksi cahaya. */
+const vec3 HW=vec3(.07,.58,.5);const vec3 HC=vec3(.55,1.,.92);const float LY=-2.1;
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-vec3 latar(vec2 f){
- vec2 u=(f-C)/R.y;float r=length(u*vec2(.85,1.));
- vec3 c=mix(vec3(.0045,.032,.036),vec3(.0011,.0068,.0089),smoothstep(0.,.9,r));
- vec2 v=f/R.y;
- float k=sin(v.x*6.+T*.21+sin(v.y*4.3-T*.17)*1.6)*sin(v.y*5.2-T*.19+sin(v.x*3.7+T*.13)*1.4);
- c+=vec3(.04,.16,.15)*pow(abs(k),10.)*.06;
- c*=1.-.35*smoothstep(.55,1.25,length((f/R-.5)*vec2(1.25,1.)));
- return c;}
-/* HOLOGRAM: bola jaring berputar (garis lintang-bujur, pita pindai, titik data berkedip),
-   lantai ombak berkisi dengan riak melingkar, dan sorot cahaya dari lantai ke bola */
-const vec3 HW=vec3(.08,.6,.5);const vec3 HP=vec3(0.,0.,-.2);const float HR=1.62;const float LY=-1.85;
 float garis(float x,float w){return smoothstep(.5-w,.5,abs(fract(x)-.5));}
-vec3 holoBola(vec3 p,vec3 rd,float sisi){
- vec3 q=(p-HP)/HR;float a=T*.16+U*.8,ca=cos(a),sa=sin(a);q.xz=vec2(ca*q.x-sa*q.z,sa*q.x+ca*q.z);
- float k=.38,ck=cos(k),sk=sin(k);q.yz=vec2(ck*q.y-sk*q.z,sk*q.y+ck*q.z);
+vec3 JP(){return vec3(0.,.22+.1*sin(T*.7),0.);}
+float ubur(vec3 q){
+ float c=cos(.07*sin(T*.6)),s=sin(.07*sin(T*.6));q.xy=vec2(c*q.x-s*q.y,s*q.x+c*q.y);
+ float pul=sin(T*1.9),rx=1.+.07*pul,ry=.72-.07*pul;
+ vec3 r3=vec3(rx,ry,rx);float k0=length(q/r3),k1=length(q/(r3*r3));float e=k0*(k0-1.)/max(k1,1e-4);
+ float ang=atan(q.z,q.x);
+ float bel=max(abs(e)-.03,(-.04+.05*abs(sin(ang*8.)))-q.y);
+ float dalam=max(abs(length(q/vec3(rx*.55,ry*.5,rx*.55))-1.)*.3-.015,-.02-q.y);
+ float sec=.6283185,id=floor(ang/sec+.5),aa=id*sec;
+ vec2 xz=vec2(cos(aa)*q.x+sin(aa)*q.z,-sin(aa)*q.x+cos(aa)*q.z);
+ float y=-q.y,L=1.95,tt=clamp(y,0.,L),u=tt/L;
+ vec2 g=vec2(.82*rx-.3*u+.16*sin(tt*2.4-T*2.1+id*1.3)*u,.14*cos(tt*2.-T*1.7+id)*u);
+ float ten=length(vec2(length(xz-g),max(-y,0.)+max(y-L,0.)))-.022*(1.-u*.75);
+ float sec4=1.5707963,id4=floor(ang/sec4+.5),a4=id4*sec4+.78;
+ vec2 xz4=vec2(cos(a4)*q.x+sin(a4)*q.z,-sin(a4)*q.x+cos(a4)*q.z);
+ float L4=1.35,t4=clamp(y,0.,L4),u4=t4/L4;
+ vec2 g4=vec2(.12+.1*sin(t4*3.-T*1.5+id4)*u4,.03*sin(t4*14.-T*3.));
+ float lengan=length(vec2(length(xz4-g4),max(-y,0.)+max(y-L4,0.)))-.05*(1.-u4*.6);
+ return min(min(bel,dalam),min(ten,lengan));}
+vec3 holoBola(vec3 p,vec3 rd,vec3 c,float rr){
+ vec3 q=(p-c)/rr;float a=T*.16+U*.8,ca=cos(a),sa=sin(a);q.xz=vec2(ca*q.x-sa*q.z,sa*q.x+ca*q.z);
  float lon=atan(q.z,q.x)*3.8197,lat=asin(clamp(q.y,-1.,1.))*3.8197;
  float gr=max(garis(lon,.045)*smoothstep(.97,.82,abs(q.y)),garis(lat,.055));
  float pita=exp(-pow((q.y-sin(T*.55)*.85)*7.,2.));
  vec2 sel=vec2(lon,lat),id=floor(sel+.5);float kd=hash(id);
  float titik=smoothstep(.2,.06,length(fract(sel+.5)-.5))*step(.8,kd)*(.55+.45*sin(T*3.+kd*40.));
- float rim=pow(1.-abs(dot(normalize(p-HP),rd)),2.2);
- return HW*(gr*.34+rim*.2+pita*(.1+gr*.55)+titik*1.5)*sisi;}
-vec3 holoLantai(vec3 ro,vec3 rd,out float tp){tp=1e9;if(rd.y>-.001)return vec3(0.);
- tp=(LY-ro.y)/rd.y;vec3 p=ro+rd*tp;vec2 xz=p.xz-HP.xz;float r=length(xz),pudar=smoothstep(2.05,.35,r);
- if(pudar<=0.)return vec3(0.);
- float gel=.18*sin(xz.x*2.2+T*1.1)+.14*sin(xz.y*2.9-T*.8+xz.x);
- float gr=max(garis(xz.x*2.4,.05),garis((xz.y+gel)*2.4,.05));
- float riak=garis(r*1.7-T*.45,.07);
- return HW*(gr*.24+riak*.3+exp(-r*r*3.)*.55)*pudar;}
-vec3 holoSinar(vec3 ro,vec3 rd,out float tb){
- float den=max(dot(rd.xz,rd.xz),1e-4);tb=dot(HP.xz-ro.xz,rd.xz)/den;vec3 p=ro+rd*tb;
- float y=(p.y-LY)/3.5;if(y<0.||y>1.)return vec3(0.);
- float w=mix(.16,1.25,y),d=length(p.xz-HP.xz);
- return HW*exp(-pow(d/w,2.)*2.5)*(1.-y)*(1.-y)*.17*(.7+.3*sin(p.y*28.-T*5.));}
+ float rim=pow(1.-abs(dot(normalize(p-c),rd)),2.2);
+ return HW*(gr*.3+rim*.18+pita*(.08+gr*.5)+titik*1.3);}
 void main(){
- vec2 f=gl_FragCoord.xy;vec3 col=latar(f);
- vec2 uv=(f-C)/S;vec3 ro=vec3(0.,0.,6.);vec3 rd=normalize(vec3(uv,-2.6));
- float tKena=1e9,liput=0.;vec3 warnaKeping=vec3(0.);
- vec3 oc=ro-B.xyz;float b=dot(oc,rd),c=dot(oc,oc)-B.w*B.w,h=b*b-c;
- if(h>0.){
-  float t=max(-b-sqrt(h),0.),t1=-b+sqrt(h),px=1./(2.6*S),dekat=1e5,tk=0.;bool kena=false;
-  for(int i=0;i<110;i++){
-   float d=peta(ro+rd*t).x;float rasio=d/(t*px);
-   if(rasio<dekat){dekat=rasio;tk=t;}
-   if(d<.0007*t){kena=true;break;}
-   t+=d*.92;if(t>t1)break;}
-  liput=kena?1.:clamp(1.-dekat,0.,1.);tKena=kena?t:tk;
-  if(liput>0.){
-   vec3 p=ro+rd*(kena?t:tk);vec2 m=peta(p);vec3 n=normal(p);
-   vec3 L=normalize(vec3(-.5,.78,.62));vec3 base=warna(m.y);
-   float sh=bayang(p+n*.006,L),ao=oklusi(p,n);
-   float nl=dot(n,L),dif=clamp(nl,0.,1.)*sh,lilit=clamp(nl*.5+.5,0.,1.);
-   vec3 hv=normalize(L-rd);float nv=clamp(dot(n,-rd),0.,1.);
-   float spe=pow(clamp(dot(n,hv),0.,1.),90.)*sh;
-   float fr=.04+.96*pow(1.-nv,5.);
-   vec3 s=base*(vec3(.16,.2,.21)*ao+vec3(1.,.97,.92)*.95*dif+base*.22*lilit*ao);
-   s+=base*vec3(.12,.3,.29)*clamp(-n.y,0.,1.)*ao;
-   s+=studio(reflect(rd,n))*fr*ao*.85;
-   s+=vec3(1.)*spe*.55;
-   s+=vec3(.3,.72,.66)*pow(1.-nv,3.)*.14*ao;
-   s=1.-exp(-s*1.35);
-   warnaKeping=s;}
- }
- /* hologram: bagian di belakang keping tertutup, bagian di depan tembus tipis */
- vec3 hb=vec3(0.),hf=vec3(0.);
- vec3 o2=ro-HP;float b2=dot(o2,rd),h2=b2*b2-(dot(o2,o2)-HR*HR);
- if(h2>0.){float s2=sqrt(h2),ta=-b2-s2,tz=-b2+s2;hb+=holoBola(ro+rd*tz,rd,.42);vec3 dp=holoBola(ro+rd*ta,rd,1.);if(ta<tKena)hf+=dp;else hb+=dp;}
- float tp,tb;vec3 la=holoLantai(ro,rd,tp),si=holoSinar(ro,rd,tb);
- if(tp<tKena)hf+=la;else hb+=la;if(tb<tKena)hf+=si;else hb+=si;
- float kedip=(.9+.1*sin(T*21.)*sin(T*6.7))*(.74+.26*sin(f.y*1.6-T*7.))*mix(1.,1.3,smoothstep(3.,4.,U));
- col+=hb*kedip*(1.-liput);
- col=mix(col,warnaKeping,liput);
- col+=hf*kedip*mix(1.,.5,liput);
+ vec2 f=gl_FragCoord.xy;vec2 uv=(f-C)/S;
+ vec3 ro=V*vec3(0.,0.,6.5)+vec3(0.,-.25,0.);vec3 rd=V*normalize(vec3(uv,-2.6));
+ /* latar laut dalam */
+ vec2 w=(f-C)/R.y;float rr=length(w*vec2(.85,1.));
+ vec3 col=mix(vec3(.0045,.032,.036),vec3(.0011,.0068,.0089),smoothstep(0.,.9,rr));
+ vec2 v=f/R.y;float kk=sin(v.x*6.+T*.21+sin(v.y*4.3-T*.17)*1.6)*sin(v.y*5.2-T*.19+sin(v.x*3.7+T*.13)*1.4);
+ col+=vec3(.04,.16,.15)*pow(abs(kk),10.)*.06;
+ col*=1.-.35*smoothstep(.55,1.25,length((f/R-.5)*vec2(1.25,1.)));
+ vec3 h=vec3(0.);
+ /* ubur-ubur: cahaya dikumpulkan di sepanjang sinar (tembus pandang) */
+ vec3 jp=JP(),bc=jp+vec3(0.,-.55,0.);vec3 oc=ro-bc;float b=dot(oc,rd),c=dot(oc,oc)-2.3*2.3,dd=b*b-c;
+ if(dd>0.){float t=max(-b-sqrt(dd),0.),t1=-b+sqrt(dd),acc=0.,kon=0.;
+  for(int i=0;i<96;i++){vec3 q=ro+rd*t-jp;float d=ubur(q);float st=max(abs(d)*.55,.018);
+   float sh=exp(-abs(d)*62.);acc+=sh*st;kon+=sh*st*garis(q.y*9.-T*1.3,.16);
+   acc+=exp(-length(q-vec3(0.,.15,0.))*3.2)*st*.05;
+   t+=st;if(t>t1)break;}
+  h+=HW*acc*7.+HC*kon*5.+HC*pow(acc*2.2,2.)*.5;}
+ /* gelembung naik */
+ for(int i=0;i<14;i++){float fi=float(i);float h1=hash(vec2(fi,1.3)),h2=hash(vec2(fi,7.1)),h3=hash(vec2(fi,3.7));
+  float yy=mod(T*(.18+.22*h2)+h3*7.,4.6)+LY;vec3 bp=vec3((h1-.5)*3.4,yy,(h3-.5)*2.2);float br=.035+.055*h2;
+  vec3 dpos=bp-ro;float tb=dot(dpos,rd);if(tb<0.)continue;float dist=length(dpos-rd*tb);
+  float pudar=smoothstep(LY,LY+.4,yy)*smoothstep(LY+4.6,LY+3.4,yy);
+  h+=HC*(exp(-pow((dist-br)/.012,2.))*.5+exp(-pow(dist/br,2.))*.06)*pudar;}
+ /* cincin data (bab 01-03) */
+ float aR=smoothstep(.35,1.,U)*(1.-smoothstep(3.,3.8,U));
+ if(aR>0.){float tl=U*.7+.35;vec3 n=normalize(vec3(sin(tl)*.45,1.,cos(tl)*.35));float dn=dot(rd,n);
+  if(abs(dn)>1e-3){float tp=dot(jp-ro,n)/dn;if(tp>0.){vec3 p=ro+rd*tp-jp;float r=length(p);
+   vec3 e1=normalize(cross(n,vec3(0.,0.,1.))),e2=cross(n,e1);float an=atan(dot(p,e2),dot(p,e1));
+   float c1=exp(-pow((r-1.55)/.011,2.));
+   float c2=exp(-pow((r-1.38)/.008,2.))*step(.45,fract(an*9.55+T*.4));
+   float tik=step(.82,fract(an*9.55))*step(1.6,r)*step(r,1.7);
+   float busur=exp(-pow((r-1.55)/.03,2.))*smoothstep(.5,0.,abs(mod(an-T*.9,6.2832)-3.1416)/3.1416*3.);
+   h+=(HW*(c1*.9+c2*.7+tik*.6)+HC*busur*.8)*aR;}}}
+ /* bola jaring (bab 04) */
+ float aG=smoothstep(2.9,3.9,U);
+ if(aG>0.){vec3 gc=jp+vec3(0.,-.45,0.);float gr=mix(2.2,1.62,aG);vec3 o2=ro-gc;float b2=dot(o2,rd),h2=b2*b2-(dot(o2,o2)-gr*gr);
+  if(h2>0.){float s2=sqrt(h2);h+=(holoBola(ro+rd*(-b2-s2),rd,gc,gr)+holoBola(ro+rd*(-b2+s2),rd,gc,gr)*.42)*aG;}}
+ /* lantai ombak dan sorot proyektor */
+ if(rd.y<-.001){float tp=(LY-ro.y)/rd.y;vec3 p=ro+rd*tp;vec2 xz=p.xz;float r=length(xz),pudar=smoothstep(2.3,.35,r);
+  if(pudar>0.){float gel=.18*sin(xz.x*2.2+T*1.1)+.14*sin(xz.y*2.9-T*.8+xz.x);
+   float gr=max(garis(xz.x*2.4,.05),garis((xz.y+gel)*2.4,.05));float riak=garis(r*1.7-T*.45,.07);
+   h+=HW*(gr*.22+riak*.3+exp(-r*r*3.)*.5)*pudar;}}
+ {float den=max(dot(rd.xz,rd.xz),1e-4);float tb=dot(-ro.xz,rd.xz)/den;vec3 p=ro+rd*tb;float y=(p.y-LY)/3.8;
+  if(y>0.&&y<1.){float wd=mix(.16,1.3,y),d=length(p.xz);h+=HW*exp(-pow(d/wd,2.)*2.5)*(1.-y)*(1.-y)*.15*(.7+.3*sin(p.y*28.-T*5.));}}
+ float kedip=(.92+.08*sin(T*21.)*sin(T*6.7))*(.76+.24*sin(f.y*1.6-T*7.));
+ col+=h*kedip;
+ col=1.-exp(-col*1.25);
  col=pow(max(col,0.),vec3(1./2.2));
  col+=(hash(f+fract(T))-.5)*.012;
  gl_FragColor=vec4(col,1.);}`;
@@ -1381,28 +1366,17 @@ try{if(!gl)throw new Error("WebGL tidak tersedia");prog=gl.createProgram();gl.at
  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog)||"link gagal");}
 catch(e){console.warn("Masuk 3D dilewati:",e.message);masuk.classList.add("m3d-tanpa-gl");kan.remove();prog=null;}
 
-/* ---------- matematika kecil ---------- */
+/* ---------- kamera mengitari hologram mengikuti gulir dan tetikus ---------- */
 const rX=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,c,-s,0,s,c];};
 const rY=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,1,0,-s,0,c];};
-const rZ=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,s,c,0,0,0,1];};
 const kali=(a,b)=>{const r=new Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++)r[i*3+j]=a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j];return r;};
-const pakai=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
-const SEBAR=.86;const lerp=(a,b,t)=>a+(b-a)*t;const halus=t=>t*t*t*(t*(t*6-15)+10);const jepit=(x,a,b)=>Math.min(b,Math.max(a,x));
-const PI=Math.PI;
-/* kunci gerak tiap keping per bab: [posisi], [putaran] ; urutan keping: Accurate, Shopee, Gudang, NDS */
-const KUNCI=[
- [[[-1.05,.78,.2],[.5,-.6,.3]],   [[0,.05,1.3],[-.28,.5,.08]],   [[-1.3,.95,-.9],[.3,-.4,.4]],   [[-1.25,1.0,-1.0],[.4,-.3,.2]],  [[-.5,.5,0],[0,0,0]]],
- [[[1.0,.95,-.5],[-.5,.7,-1.9]],  [[1.3,1.1,-1.2],[-.3,.9,-1.6]],[[0,.05,1.3],[-.22,-.5,-1.45]],[[1.25,1.0,-1.0],[-.3,.4,-1.7]], [[.5,.5,0],[0,0,-PI/2]]],
- [[[-.88,-.95,-.3],[.9,.4,1.2]],  [[-1.25,-1.0,-1.0],[.7,.3,1.4]],[[-1.15,-1.1,-1.0],[.8,.5,1.7]],[[0,.05,1.3],[-.3,.48,1.62]],  [[-.5,-.5,0],[0,0,PI/2]]],
- [[[1.05,-.72,.4],[-.6,-.8,2.6]], [[1.25,-1.0,-.8],[-.4,-.6,2.9]],[[1.3,-.95,-.9],[-.5,-.4,3.0]], [[1.2,-1.05,-.6],[-.3,-.5,2.9]], [[.5,-.5,0],[0,0,PI]]]];
-const WARNA=["#e7eae3","#c9b48a","#11535b","#3aa99b"].map(h=>[1,3,5].map(i=>Math.pow(parseInt(h.substr(i,2),16)/255,2.2)));
-
-let uR,uT,uC,uS,uP,uQ,uK,uB,uU,dpr=1,lebar=0,tinggi=0,cx=0,cy=0,skala=1;
+const kolom=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]];
+const jepit=(x,a,b)=>Math.min(b,Math.max(a,x));
+let uR,uT,uC,uS,uU,uV,dpr=1,lebar=0,tinggi=0,cx=0,cy=0,skala=1;
 if(prog){
  gl.useProgram(prog);const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  const la=gl.getAttribLocation(prog,"a");gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,0,0);
- const u=n=>gl.getUniformLocation(prog,n);uR=u("R");uT=u("T");uC=u("C");uS=u("S");uP=u("P");uQ=u("Q");uK=u("K");uB=u("B");uU=u("U");
- gl.uniform3fv(uK,new Float32Array(WARNA.flat()));
+ const u=n=>gl.getUniformLocation(prog,n);uR=u("R");uT=u("T");uC=u("C");uS=u("S");uU=u("U");uV=u("V");
 }
 let dprMaks=Math.min(devicePixelRatio||1,1.75);
 const ukur=()=>{
@@ -1410,32 +1384,17 @@ const ukur=()=>{
  dpr=dprMaks;lebar=innerWidth;tinggi=innerHeight;
  kan.width=Math.round(lebar*dpr);kan.height=Math.round(tinggi*dpr);
  const sempit=lebar<=900;
- if(sempit){cx=lebar*.5;cy=tinggi*.26;skala=Math.min(lebar*.56,tinggi*.27);}
- else{const r=ruang.getBoundingClientRect();cx=r.left+r.width*.5;cy=tinggi*.5;skala=Math.min(r.width*.68,tinggi*.5);}
+ if(sempit){cx=lebar*.5;cy=tinggi*.25;skala=Math.min(lebar*.62,tinggi*.3);}
+ else{const r=ruang.getBoundingClientRect();cx=r.left+r.width*.5;cy=tinggi*.47;skala=Math.min(r.width*.72,tinggi*.54);}
  gl.viewport(0,0,kan.width,kan.height);gl.uniform2f(uR,kan.width,kan.height);
  gl.uniform2f(uC,cx*dpr,(tinggi-cy)*dpr);gl.uniform1f(uS,skala*dpr);
 };
-
-/* ---------- gerak: pegas untuk gulir & tetikus ---------- */
 let sNow=0,sVel=0,mx=0,my=0,mxN=0,myN=0;
 masuk.addEventListener("pointermove",e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;},{passive:true});
-const Pbuf=new Float32Array(12),Qbuf=new Float32Array(36);
 function susun(s,T){
- const i0=Math.min(Math.floor(s),3),fr=s-i0,f4=halus(jepit(s-3,0,1));
- const gx=lerp(0,-.52,f4)+myN*.12, gy=lerp(.1*Math.sin(T*.2),.5+.32*Math.sin(T*.25),f4)+mxN*.2;
- const G=kali(rY(gy),rX(gx));
- let mxp=0,myp=0,mzp=0;const pusat=[];
- for(let k=0;k<4;k++){
-  const a=KUNCI[k][i0],b=KUNCI[k][Math.min(i0+1,4)];
-  let t=halus(fr);if(k===3&&i0===3)t=halus(jepit((fr-.25)/.75,0,1)); /* keping NDS menyusul terakhir */
-  const lepas=1-f4, bob=kalem?0:lepas;
-  const ax=i0<4?a[0][0]*SEBAR:a[0][0],bx=i0+1<4?b[0][0]*SEBAR:b[0][0];
-  const p=[lerp(ax,bx,t),lerp(a[0][1],b[0][1],t)+.07*Math.sin(T*.8+k*1.7)*bob,lerp(a[0][2],b[0][2],t)];
-  const r=[lerp(a[1][0],b[1][0],t)+.12*Math.sin(T*.5+k)*bob,lerp(a[1][1],b[1][1],t)+.14*Math.sin(T*.43+k*2.1)*bob,lerp(a[1][2],b[1][2],t)];
-  const M=kali(G,kali(rZ(r[2]),kali(rY(r[1]),rX(r[0]))));
-  const c=pakai(G,p);pusat.push(c);Pbuf.set(c,k*3);Qbuf.set(M,k*9);mxp+=c[0]/4;myp+=c[1]/4;mzp+=c[2]/4;}
- let rad=0;for(const c of pusat)rad=Math.max(rad,Math.hypot(c[0]-mxp,c[1]-myp,c[2]-mzp));
- gl.uniform3fv(uP,Pbuf);gl.uniformMatrix3fv(uQ,false,Qbuf);gl.uniform4f(uB,mxp,myp,mzp,rad+.9);gl.uniform1f(uT,T);gl.uniform1f(uU,s);
+ const yaw=.3*Math.sin(T*.12)+s*.55+mxN*.35,pitch=.12-.035*s+myN*.1;
+ gl.uniformMatrix3fv(uV,false,new Float32Array(kolom(kali(rY(yaw),rX(-pitch)))));
+ gl.uniform1f(uT,T);gl.uniform1f(uU,s);
 }
 let jalan=false,akhir=0,jmlBingkai=0,jmlWaktu=0,muncul=false;
 let yLalu=scrollY,laju=0,blurLalu=-1;const judul=[...cerita.querySelectorAll("h1,h2")];
