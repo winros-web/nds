@@ -962,21 +962,23 @@ const HALAMAN = {
     const bagian=(judul,jenis)=>{
       const d=perTokoBulan(jenis);
       if(!bulan.length || !a.per_toko_bulan?.[jenis])return bungkusTabel(judul,kosong('Data periode belum tersedia.'));
-      const judulKolom=['Toko',...bulan.flatMap(b=>[bln(b)+' · jumlah',bln(b)+' · nilai'])];
-      const rows=stores.map(t=>'<tr><th scope="row">'+esc(t)+'</th>'+bulan.map(b=>{const v=d[t]?.[b];return '<td>'+jml(v?.n)+'</td><td>'+rp(v?.total)+'</td>';}).join('')+'</tr>').join('');
-      const totals=bulan.map(b=>'<td>'+jml(stores.reduce((s,t)=>s+(d[t]?.[b]?.n||0),0))+'</td><td>'+rp(stores.reduce((s,t)=>s+(d[t]?.[b]?.total||0),0))+'</td>').join('');
-      return bungkusTabel(judul,'<table>'+kepala(judulKolom)+'<tbody>'+rows+'</tbody><tfoot><tr><th scope="row">Total toko</th>'+totals+'</tr></tfoot></table>');
+      /* satu tabel per bulan (developer 13 Des 2026: "pisahkan per bulan") */
+      return bulan.map(b=>{
+        const rows=stores.map(t=>{const v=d[t]?.[b];return '<tr><th scope="row">'+esc(t)+'</th><td>'+jml(v?.n)+'</td><td>'+rp(v?.total)+'</td></tr>';}).join('');
+        const tot='<td>'+jml(stores.reduce((s,t)=>s+(d[t]?.[b]?.n||0),0))+'</td><td>'+rp(stores.reduce((s,t)=>s+(d[t]?.[b]?.total||0),0))+'</td>';
+        return bungkusTabel(bln(b)+' · '+judul,'<table>'+kepala(['Toko','Jumlah','Nilai'])+'<tbody>'+rows+'</tbody><tfoot><tr><th scope="row">Total toko</th>'+tot+'</tr></tfoot></table>');}).join('');
     };
     const gabung=(jj,jb,judul,lj,lb,catatan)=>{
       const dj=perTokoBulan(jj), db=perTokoBulan(jb);
       if(!bulan.length || !a.per_toko_bulan?.[jj] || !a.per_toko_bulan?.[jb])return bungkusTabel(judul,kosong('Data periode belum tersedia.'));
-      const judulKolom=['Toko',...bulan.flatMap(b=>[bln(b)+' · jumlah',bln(b)+' · '+lj,bln(b)+' · '+lb,bln(b)+' · selisih'])];
       const sel=(t,b)=>[dj[t]?.[b]?.n,dj[t]?.[b]?.total,db[t]?.[b]?.n,db[t]?.[b]?.total];
       // jumlah faktur jual & beli biasanya sama (1 pesanan = 1 faktur jual + 1 faktur beli); bila beda tampil "jual / beli"
       const sel5=v=>'<td>'+((v[0]||0)===(v[2]||0)?jml(v[0]):jml(v[0])+' / '+jml(v[2]))+'</td><td>'+rp(v[1])+'</td><td>'+rp(v[3])+'</td><td>'+rp((v[1]||0)-(v[3]||0))+'</td>';
-      const rows=stores.map(t=>'<tr><th scope="row">'+esc(t)+'</th>'+bulan.map(b=>sel5(sel(t,b))).join('')+'</tr>').join('');
-      const totals=bulan.map(b=>sel5([0,1,2,3].map(i=>stores.reduce((s,t)=>s+(sel(t,b)[i]||0),0)))).join('');
-      return bungkusTabel(judul,'<table>'+kepala(judulKolom)+'<tbody>'+rows+'</tbody><tfoot><tr><th scope="row">Total toko</th>'+totals+'</tr></tfoot></table>',catatan);
+      const K=['Toko','Jumlah',lj[0].toUpperCase()+lj.slice(1),lb[0].toUpperCase()+lb.slice(1),'Selisih'];
+      return bulan.map(b=>{
+        const rows=stores.map(t=>'<tr><th scope="row">'+esc(t)+'</th>'+sel5(sel(t,b))+'</tr>').join('');
+        const tot=sel5([0,1,2,3].map(i=>stores.reduce((s,t)=>s+(sel(t,b)[i]||0),0)));
+        return bungkusTabel(bln(b)+' · '+judul,'<table>'+kepala(K)+'<tbody>'+rows+'</tbody><tfoot><tr><th scope="row">Total toko</th>'+tot+'</tr></tfoot></table>',catatan);}).join('');
     };
     return gabung('jual','beli','Faktur penjualan NDS dan faktur pembelian dari Svarna','penjualan','pembelian','Jumlah = jumlah faktur penjualan (bila jumlah faktur pembelian berbeda, tampil "jual / beli"). Selisih = penjualan NDS dikurangi pembelian dari Svarna.')+bagian('Penerimaan penjualan','terima')+gabung('retur','retur_beli','Retur penjualan NDS dan retur pembelian ke Svarna','retur penjualan','retur pembelian','Jumlah = jumlah retur penjualan (bila jumlah retur pembelian berbeda, tampil "jual / beli"). Selisih = retur penjualan dikurangi retur pembelian ke Svarna.')+
       `<div class="kartu kartu-tunggal"><h3>Hutang ke Svarna</h3><div class="angka">${angka(a.hutang?.sisa)}</div><div class="kecil">${angka(a.hutang?.n,jml)} faktur pembelian belum dibayar</div></div>`;
@@ -1004,9 +1006,11 @@ const HALAMAN = {
     const sumBulan=(d,b)=>(DATA.toko||[]).reduce((s,t)=>({n:s.n+(d[t]?.[b]?.n||0),total:s.total+(d[t]?.[b]?.total||0)}),{n:0,total:0});
     const pajak=total=>{const dpp=total/1.11*11/12;return {dpp,ppn:Math.round(dpp*0.12)};};  // DPP nilai lain 11/12, PPN 12%
     const bulanCt=[...new Set([...Object.keys(ct?.masukan||{}),...bulanAda()])].sort();
+    const REK={};const catat=(k,b,sel,ada)=>{(REK[k]=REK[k]||[]).push({b,sel,ada});};
     const status=(sel,adaCt)=>{const ok=Math.abs(sel)<1;return `<span class="titik ${ok?'ok':adaCt?'peringatan':'buruk'}"></span>${ok?'Sesuai':adaCt?'Selisih':'Faktur pajak belum ada di Coretax'} · ${rp(sel)}`;};
     const barisBeli=bulanCt.map(b=>{
       const a=sumBulan(beli,b), p=pajak(a.total), c=ct?.masukan?.[b]||{n:0,dpp_nl:0,ppn:0,batal:0};
+      catat('persediaan',b,p.ppn-c.ppn,c.n>0);
       return `<tr class="baris-rinci" data-rinci="persediaan" data-masa="${b}" tabindex="0" aria-expanded="false" title="Klik untuk melihat rincian"><th scope="row">${esc(bln(b))}</th><td>${jml(a.n)}</td><td>${rp(p.dpp)}</td><td>${rp(p.ppn)}</td><td>${jml(c.n)}${c.batal?' <span class="kecil">('+jml(c.batal)+' batal)</span>':''}</td><td>${rp(c.dpp_nl)}</td><td>${rp(c.ppn)}</td><td>${status(p.ppn-c.ppn,c.n>0)}</td></tr>`;}).join('');
     const kepalaPPN=(sumber)=>kepala(['Masa','Jumlah '+sumber,'DPP Accurate','PPN Accurate','Jumlah faktur pajak','DPP Coretax','PPN Coretax','Selisih PPN']);
     const sub=(judul,isi,catatan)=>`<section class="subkartu"><h4>${esc(judul)}</h4>${isi}${catatan?'<p class="kecil">'+esc(catatan)+'</p>':''}</section>`;
@@ -1015,6 +1019,7 @@ const HALAMAN = {
       const per=DATA.beban_ppn?.[jenis]||{}, cj=ct?.[jenis]||{}, bulanB=[...new Set([...Object.keys(per),...Object.keys(cj),...bulanAda()])].sort();
       const baris=bulanB.map(b=>{const akun=per[b]||{}, total=Object.values(akun).reduce((a,v)=>a+v,0), p=pajak(total), c=cj[b];
         const rinci=Object.entries(akun).map(([n,v])=>esc(n)+' '+rp(v)).join('<br>')||'—';
+        catat(jenis,b,p.ppn-(c?.ppn||0),!!c);
         return `<tr class="baris-rinci" data-rinci="${jenis}" data-masa="${b}" tabindex="0" aria-expanded="false" title="Klik untuk melihat rincian"><th scope="row">${esc(bln(b))}</th><td class="uraian">${rinci}</td><td>${rp(total)}</td><td>${rp(p.dpp)}</td><td>${rp(p.ppn)}</td><td>${c?jml(c.n):'—'}</td><td>${c?rp(c.dpp_nl):'—'}</td><td>${c?rp(c.ppn):'—'}</td><td>${statusSel(p.ppn-(c?.ppn||0),!!c)}</td></tr>`;}).join('');
       return sub(judul,DATA.beban_ppn?(baris?'<div class="scroll" tabindex="0"><table>'+kepala(['Masa','Rincian akun Accurate','Beban Accurate','DPP Accurate','PPN Accurate','Jumlah faktur pajak','DPP Coretax','PPN Coretax','Selisih PPN'])+'<tbody>'+baris+'</tbody></table></div>':kosong('Belum ada beban ber-PPN di Accurate NDS.')):kosong('Data Accurate belum tersedia.'),catatan+' DPP = beban / 1,11 x 11/12; PPN = 12% x DPP.');
     };
@@ -1025,23 +1030,34 @@ const HALAMAN = {
       const acc={persediaan:pajak(sumBulan(beli,b).total).ppn,layanan:ppnBeban('layanan',b),iklan:ppnBeban('iklan',b)};
       const cor={persediaan:ct?.masukan?.[b]?.ppn||0,layanan:ct?.layanan?.[b]?.ppn||0,iklan:ct?.iklan?.[b]?.ppn||0};
       const ta=acc.persediaan+acc.layanan+acc.iklan, tc=cor.persediaan+cor.layanan+cor.iklan;
+      catat('gabungan',b,ta-tc,tc>0);
       return `<tr class="baris-rinci" data-rinci="gabungan" data-masa="${b}" tabindex="0" aria-expanded="false" title="Klik untuk melihat rincian"><th scope="row">${esc(bln(b))}</th><td>${rp(acc.persediaan)}</td><td>${rp(acc.layanan)}</td><td>${rp(acc.iklan)}</td><td><b>${rp(ta)}</b></td><td>${rp(cor.persediaan)}</td><td>${rp(cor.layanan)}</td><td>${rp(cor.iklan)}</td><td><b>${rp(tc)}</b></td><td>${statusSel(ta-tc,tc>0)}</td></tr>`;}).join('');
     const gabungan=sub('Ekualisasi Gabungan PPN Masukan (Persediaan, Biaya Layanan, dan Biaya Iklan)',
         barisGab?'<div class="scroll" tabindex="0"><table>'+kepala(['Masa','Accurate persediaan','Accurate biaya layanan','Accurate biaya iklan','Jumlah Accurate','Coretax persediaan','Coretax biaya layanan','Coretax biaya iklan','Jumlah Coretax','Selisih PPN'])+'<tbody>'+barisGab+'</tbody></table></div>':kosong('Data belum tersedia.'),
         'Jumlah ketiga ekualisasi di atas per masa. Coretax = faktur pajak masukan NDS (Svarna untuk persediaan; Shopee untuk biaya layanan dan iklan).');
-    const ppnMasukan=sub('Ekualisasi PPN Masukan (Persediaan) dan PPN Masukan (Coretax)',
+    const isiPersediaan=sub('Ekualisasi PPN Masukan (Persediaan) dan PPN Masukan (Coretax)',
         ct&&barisBeli?'<div class="scroll" tabindex="0">'+'<table>'+kepalaPPN('faktur pembelian')+'<tbody>'+barisBeli+'</tbody></table></div>':kosong('Data belum tersedia.'),
         'Accurate: faktur pembelian persediaan NDS dari PT Svarna Dipa. Coretax: faktur pajak masukan NDS dari PT Svarna Dipa ('+esc(ct?.sumber||'Coretax Svarna')+').'+(ct?.diambil?' Coretax dibaca '+ct.diambil.slice(0,16).replace('T',' ')+'.':''))
-      +subBeban('layanan','Ekualisasi PPN Masukan (Biaya Layanan) dan PPN Masukan (Coretax)','Accurate: biaya layanan, administrasi, komisi afiliasi, program promosi, dan layanan tambahan Shopee 4 toko (akun ber-PPN), dari potongan Penerimaan Penjualan dan kas bank. Coretax: faktur pajak Shopee selain iklan (referensi SPEI13 biaya toko, SPEI08 afiliasi).')
-      +subBeban('iklan','Ekualisasi PPN Masukan (Biaya Iklan) dan PPN Masukan (Coretax)','Accurate: akun Beban Iklan Marketplace (Ppn). Coretax: faktur pajak Shopee atas iklan (referensi SPEI09).')
-      +gabungan;
+    const isiLayanan=subBeban('layanan','Ekualisasi PPN Masukan (Biaya Layanan) dan PPN Masukan (Coretax)','Accurate: biaya layanan, administrasi, komisi afiliasi, program promosi, dan layanan tambahan Shopee 4 toko (akun ber-PPN), dari potongan Penerimaan Penjualan dan kas bank. Coretax: faktur pajak Shopee selain iklan (referensi SPEI13 biaya toko, SPEI08 afiliasi).');
+    const isiIklan=subBeban('iklan','Ekualisasi PPN Masukan (Biaya Iklan) dan PPN Masukan (Coretax)','Accurate: akun Beban Iklan Marketplace (Ppn). Coretax: faktur pajak Shopee atas iklan (referensi SPEI09).');
     const LP=DATA.lapor_pajak, lpMasa=Object.fromEntries((LP?.masa||[]).map(m=>[m.masa,m]));
     const barisJual=bulanAda().map(b=>{const a=sumBulan(jual,b),p=pajak(a.total),c=lpMasa[b];
+      catat('keluaran',b,p.ppn-(c?.ppn_keluaran||0),!!c);
       return `<tr class="baris-rinci" data-rinci="keluaran" data-masa="${b}" tabindex="0" aria-expanded="false" title="Klik untuk melihat rincian"><th scope="row">${esc(bln(b))}</th><td>${jml(a.n)}</td><td>${rp(p.dpp)}</td><td>${rp(p.ppn)}</td><td>${c?jml(c.jumlah_faktur):'—'}</td><td>${c?rp(Math.round(c.dpp_keluaran*11/12)):'—'}</td><td>${c?rp(c.ppn_keluaran):'—'}</td><td>${statusSel(p.ppn-(c?.ppn_keluaran||0),!!c)}</td></tr>`;}).join('');
     const ppnKeluaran=sub('Ekualisasi PPN Keluaran (Penjualan) dan PPN Keluaran (Coretax)',
         barisJual?'<div class="scroll" tabindex="0"><table>'+kepalaPPN('faktur penjualan')+'<tbody>'+barisJual+'</tbody></table></div>':kosong('Data belum tersedia.'),
         'Accurate: semua faktur penjualan NDS 4 toko. Coretax: lampiran penyerahan digunggung (I.A.5) yang diimpor ke SPT Masa PPN - disusun BOT LAPOR PAJAK, hanya faktur ber-PPN (faktur yang diretur PPN-nya lepas). Selisih = faktur PPN lepas + pembulatan.');
-    const kartu2=`<section class="tabelwadah kartu-ct"><h3>Ekualisasi Coretax dan Accurate</h3><p class="kecil rinci-petunjuk">Klik baris masa untuk melihat rincian per dokumen.</p><div class="grup-ppn"><h4 class="grup">Ekualisasi PPN Masukan</h4>${ppnMasukan}</div><div class="grup-ppn"><h4 class="grup">Ekualisasi PPN Keluaran</h4>${ppnKeluaran}</div></section>`;
+    /* kartu ringkas: selisih PPN masa terakhir yang faktur pajaknya sudah ada; klik -> tabel per masa di dalam kartu */
+    const ubin=(k,judul,isi)=>{const r=REK[k]||[], ada=r.filter(x=>x.ada), akhir=ada[ada.length-1], belum=r.filter(x=>!x.ada&&x.b>(akhir?.b||''));
+      const nSel=ada.filter(x=>Math.abs(x.sel)>=1).length, ok=akhir&&Math.abs(akhir.sel)<1;
+      const st=!akhir?'<span class="titik peringatan"></span>Faktur pajak belum ada':`<span class="titik ${ok?'ok':'buruk'}"></span>${ok?'Sesuai':'Selisih'} · ${esc(bln(akhir.b))}`;
+      return `<div class="kartu kartu-klik kartu-ekual" id="ekual-${k}"><h3>${esc(judul)}</h3><div class="angka">${akhir?rp(akhir.sel):'—'}</div><p class="kecil">${st}</p>`+
+        `<p class="ekual-info">${jml(ada.length)} masa dibandingkan${nSel?' · '+jml(nSel)+' masa selisih':''}${belum.length?' · '+belum.map(x=>esc(bln(x.b))).join(', ')+' faktur pajak belum ada':''}</p>`+
+        `<button type="button" class="buka-audit" aria-expanded="false" aria-controls="isi-ekual-${k}">Lihat rincian ›</button><div class="isi-audit" id="isi-ekual-${k}" hidden>${isi}</div></div>`;};
+    const kartu2=`<p class="kecil">Angka besar = selisih PPN (Accurate - Coretax) masa terakhir yang faktur pajaknya sudah ada. Klik kartu untuk melihat tabel per masa, lalu klik baris masa untuk rincian per dokumen.</p>`+
+      `<div class="kisi kisi-audit kisi-ekual">`+
+      ubin('persediaan','PPN Masukan · Persediaan',isiPersediaan)+ubin('layanan','PPN Masukan · Biaya Layanan',isiLayanan)+
+      ubin('iklan','PPN Masukan · Biaya Iklan',isiIklan)+ubin('gabungan','PPN Masukan · Gabungan',gabungan)+ubin('keluaran','PPN Keluaran · Penjualan',ppnKeluaran)+'</div>';
     return MENU==='pajak_ekualisasi'?kartu2:kartu1;
   },
   pajak_ekualisasi() { return HALAMAN.ekualisasi(); },
@@ -1893,6 +1909,12 @@ nav#menu.hd-pil-aktif button.aktif::after{display:none}
 .page-head h1{font-size:clamp(20px,1.9vw,28px);line-height:1.1}
 .page-head h1 .garis{-webkit-text-stroke:1px #bff7ee}
 @media(max-width:640px){.page-head{min-height:0;padding:10px 14px;margin-bottom:12px;border-radius:14px}.page-head h1{font-size:clamp(18px,5.4vw,24px)}.page-head .bab{font-size:8.5px}}
+/* kartu Ekualisasi NDS & Coretax (13 Des 2026) */
+.kisi-ekual{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))}
+.kartu-ekual .angka{font-size:clamp(22px,1.8vw,30px)!important;overflow-wrap:anywhere}
+.ekual-info{margin-top:6px;font-size:11.5px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:500;line-height:1.45}
+.kartu-ekual .isi-audit .subkartu{box-shadow:none;border:0;padding:0;background:none;margin:0}
+.kartu-ekual .isi-audit .subkartu>h4{display:none}
 </style>
 <script id="hidup-dasbor">
 (()=>{"use strict";
