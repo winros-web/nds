@@ -72,6 +72,28 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 .rinci-lagi{margin-top:8px}
 .tabel-rinci td.kode-r{font-variant-numeric:tabular-nums;white-space:nowrap}
 .rinci-petunjuk{margin:-4px 0 6px}
+.kep-lembar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--panel);width:fit-content;max-width:100%}
+.kep-tab{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:9px 14px;border-radius:10px;cursor:pointer}
+.kep-tab b{min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:var(--line);display:inline-grid;place-items:center;font-size:11px}
+.kep-tab[aria-selected=true]{background:#0f5f58;color:#fff}.kep-tab[aria-selected=true] b{background:rgba(255,255,255,.22);color:#fff}
+.kep-tab:focus-visible,.pil-kep:focus-visible{outline:2px solid #3fe0cf;outline-offset:2px}
+.pilihan.bisa-pilih li{padding:0;border:0;background:none}
+.pil-kep{display:flex;gap:12px;align-items:flex-start;width:100%;height:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-size:13.5px;line-height:1.5;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.pil-kep span{flex:1;text-transform:none;letter-spacing:0;font-weight:500}
+.pil-kep .pil-tanda{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:1px solid currentColor;opacity:.45;white-space:nowrap;align-self:center}
+.pil-kep:hover{border-color:#3fe0cf;box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-1px)}
+.pil-kep:hover .pil-tanda{opacity:1;color:#0f8f83}
+.pil-kep:disabled{cursor:wait;opacity:.6;transform:none}
+.pil-kep.memproses{opacity:1;border-color:#3fe0cf}
+.pilihan li.terpilih{border-color:#3fe0cf;box-shadow:inset 0 0 0 1px #3fe0cf}
+.kep-putus{border-left:4px solid #4b9fe1}
+.titik.biru{background:#4b9fe1}
+.kep-proses{color:#4b9fe1}
+.kep-jalan{color:var(--good);margin:8px 0;line-height:1.5}
+.kep-petunjuk{margin:-6px 0 14px}
+@keyframes kepBaru{0%,50%{box-shadow:0 0 0 3px #3fe0cf}100%{box-shadow:none}}
+.kep-baru{animation:kepBaru 2s ease-out}
+@media(max-width:790px){.kep-lembar{width:100%}.kep-tab{flex:1;justify-content:center;padding:9px 8px;font-size:11px}}
 </style>
 <meta name="nds-desain" content="meraia-samudra-20261212">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -346,7 +368,7 @@ td.uraian{font-weight:500;font-size:12.5px;line-height:1.5;min-width:16em}
 @media(max-width:640px){
  .kep{padding:16px}.kep h3{font-size:16px}.pilihan{grid-template-columns:1fr}
  .bag-head{flex-wrap:wrap;gap:8px}.bag-head .kecil{min-height:24px;font-size:9.5px}
- .lede{font-size:12.5px;padding:12px 14px}
+ .lede{font-size:12.5px;padding:12px 14px 12px 42px}.lede::before{left:14px;top:13px}
  #keAtas{right:14px;bottom:14px;width:42px;height:42px}
  .geser{display:none}
 }
@@ -710,6 +732,29 @@ function tutupModul(kembalikanFokus){
   modulTerbuka='';
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tutupModul(true);});
+/* PERLU KEPUTUSAN: pindah lembar + klik pilihan = putuskan (developer 12 Des 2026) */
+let kepLembar='menunggu';
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('.kep-tab');
+  if(t){kepLembar=t.dataset.lembar;gambarMenu();document.querySelector(`.kep-tab[data-lembar="${kepLembar}"]`)?.focus({preventScroll:true});return;}
+  const b=e.target.closest('.pil-kep');if(!b||b.disabled)return;
+  const butir=DATA?.keputusan?.butir?.find(x=>x.id===b.dataset.id), i=+b.dataset.pilih, teks=butir?.pilihan?.[i];
+  if(!butir||teks===undefined)return;
+  if(!confirm('Putuskan:\n\n'+butir.judul+'\n\n'+teks+'\n\nKeputusan ini langsung tersimpan dan dijalankan agen.'))return;
+  const kartu=b.closest('.kep');kartu.querySelectorAll('.pil-kep').forEach(x=>{x.disabled=true;});b.classList.add('memproses');
+  try{
+    const r=await api('/api/keputusan',{method:'POST',body:JSON.stringify({id:butir.id,pilih:i})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.galat||('gagal '+r.status));
+    Object.assign(butir,j.butir||{status:'diputuskan',keputusan:teks});
+    DATA.keputusan.menunggu=DATA.keputusan.butir.filter(x=>(x.status||'menunggu')==='menunggu').length;
+    kepLembar='diputuskan';gambarMenu();
+    document.getElementById('kep-'+butir.id)?.classList.add('kep-baru');
+  }catch(err){alert('Keputusan belum tersimpan: '+err.message);kartu.querySelectorAll('.pil-kep').forEach(x=>{x.disabled=false;});b.classList.remove('memproses');}
+});
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('.kep-tab');if(!t||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  const s=[...document.querySelectorAll('.kep-tab')],n=s[(s.indexOf(t)+(e.key==='ArrowRight'?1:s.length-1))%s.length];kepLembar=n.dataset.lembar;gambarMenu();document.querySelector(`.kep-tab[data-lembar="${kepLembar}"]`)?.focus();});
+
 /* RINCIAN EKUALISASI NDS & CORETAX (developer 12 Des 2026 "ini bisa di klik rinciannya"):
    baris masa diklik -> rincian per dokumen dari /api/rincian (dimuat saat diklik, dashboard.json tetap ringan). */
 const RINCI_CACHE=new Map(), RINCI_TABEL={};
@@ -852,20 +897,34 @@ const kepala=labels=>'<thead><tr>'+labels.map(l=>'<th scope="col">'+esc(l)+'</th
 
 const HALAMAN = {
   keputusan() {
+    /* KEPUTUSAN TIGA LEMBAR (developer 12 Des 2026): Menunggu / Sudah diputuskan / Sudah dijalankan; pilihan bisa diklik */
     const k=DATA.keputusan;
     if(!k)return kosong('Daftar keputusan belum tersedia.');
+    const st=b=>b.status||'menunggu';
+    const LABEL={menunggu:['MENUNGGU KEPUTUSAN','peringatan','kep-tunggu'],diputuskan:['SUDAH DIPUTUSKAN','biru','kep-putus'],dijalankan:['SUDAH DIJALANKAN','ok','kep-selesai']};
     const kartu=b=>{
-      const tunggu=b.status!=='diputuskan';
-      const pilihan=(b.pilihan||[]).length?`<ol class="pilihan">${b.pilihan.map(p=>'<li>'+esc(p)+'</li>').join('')}</ol>`:'';
-      return `<article class="kartu kep ${tunggu?'kep-tunggu':'kep-selesai'}"><div class="kep-kepala"><span class="titik ${tunggu?'peringatan':'ok'}"></span><b>${tunggu?'MENUNGGU KEPUTUSAN':'SUDAH DIPUTUSKAN'}</b><span class="kecil">${esc(b.toko||'')} · ${esc(b.tanggal||'')} · dari ${esc(b.pengaju||'')}</span></div>`+
+      const s=st(b), [lbl,warna,kelas]=LABEL[s]||LABEL.menunggu, bisa=s==='menunggu';
+      const pilihan=(b.pilihan||[]).length?`<ol class="pilihan${bisa?' bisa-pilih':''}">${b.pilihan.map((p,i)=>{const m=String(p).match(/^([A-Z])\.\s+(.*)$/s), huruf=m?m[1]:String.fromCharCode(65+i), teks=m?m[2]:p;
+        const isi=`<b class="huruf-pil">${esc(huruf)}</b><span>${esc(teks)}</span>`;
+        return bisa?`<li><button type="button" class="pil-kep" data-id="${esc(b.id)}" data-pilih="${i}" aria-label="Putuskan pilihan ${esc(huruf)}: ${esc(teks)}">${isi}<i class="pil-tanda">Pilih</i></button></li>`
+          :`<li class="${b.keputusan===p?'terpilih':''}">${isi}</li>`;}).join('')}</ol>`:'';
+      return `<article class="kartu kep ${kelas}" id="kep-${esc(b.id)}"><div class="kep-kepala"><span class="titik ${warna}"></span><b>${lbl}</b><span class="kecil">${esc(b.toko||'')} · ${esc(b.tanggal||'')} · dari ${esc(b.pengaju||'')}</span></div>`+
         `<h3>${esc(b.judul||'')}</h3>${b.contoh?'<p class="kep-contoh"><b>Contoh nyata:</b> '+esc(b.contoh)+'</p>':''}${pilihan}`+
         (b.saran?'<p class="kecil kep-saran"><b>Saran:</b> '+esc(b.saran)+'</p>':'')+
-        (b.keputusan?'<p class="kep-hasil"><b>Keputusan'+(b.diputuskan_tgl?' '+esc(b.diputuskan_tgl):'')+':</b> '+esc(b.keputusan)+'</p>':'')+`</article>`;
+        (b.keputusan?'<p class="kep-hasil"><b>Keputusan'+(b.diputuskan_tgl?' '+esc(b.diputuskan_tgl)+(b.diputuskan_jam?' '+esc(b.diputuskan_jam):''):'')+(b.diputuskan_lewat==='dashboard'?' (lewat dashboard)':'')+':</b> '+esc(b.keputusan)+'</p>':'')+
+        (s==='diputuskan'?'<p class="kecil kep-proses">Sedang dijalankan agen. Kartu pindah ke lembar Sudah Dijalankan setelah selesai.</p>':'')+
+        (b.hasil?'<p class="kep-jalan"><b>Dijalankan'+(b.dijalankan_tgl?' '+esc(b.dijalankan_tgl):'')+':</b> '+esc(b.hasil)+'</p>':'')+`</article>`;
     };
-    const tunggu=k.butir.filter(b=>b.status!=='diputuskan'), selesai=k.butir.filter(b=>b.status==='diputuskan');
-    return `<div class="bag-head"><h2>Menunggu keputusan</h2><span class="kecil">${jml(tunggu.length)} butir · jawab lewat WA atau panel agen</span></div>`+
-      (tunggu.length?'<div class="kep-daftar">'+tunggu.map(kartu).join('')+'</div>':kosong('Tidak ada yang menunggu keputusan.'))+
-      (selesai.length?`<div class="bag-head"><h2>Sudah diputuskan</h2><span class="kecil">${jml(selesai.length)} butir</span></div><div class="kep-daftar">${selesai.map(kartu).join('')}</div>`:'');
+    const grup={menunggu:[],diputuskan:[],dijalankan:[]};
+    for(const b of k.butir)(grup[st(b)]||grup.menunggu).push(b);
+    if(!grup[kepLembar])kepLembar='menunggu';
+    const tab=[['menunggu','Menunggu keputusan'],['diputuskan','Sudah diputuskan'],['dijalankan','Sudah dijalankan']]
+      .map(([x,l])=>`<button type="button" role="tab" class="kep-tab" data-lembar="${x}" aria-selected="${x===kepLembar}"${x===kepLembar?'':' tabindex="-1"'}>${l}<b>${jml(grup[x].length)}</b></button>`).join('');
+    const KOSONG={menunggu:'Tidak ada yang menunggu keputusan.',diputuskan:'Belum ada keputusan yang sedang dijalankan.',dijalankan:'Belum ada keputusan yang selesai dijalankan.'};
+    const daftar=grup[kepLembar];
+    return `<div class="kep-lembar" role="tablist" aria-label="Lembar keputusan">${tab}</div>`+
+      (kepLembar==='menunggu'&&daftar.some(b=>(b.pilihan||[]).length)?'<p class="kecil kep-petunjuk">Klik salah satu pilihan untuk memutuskan. Keputusan langsung tersimpan dan dijalankan agen.</p>':'')+
+      `<div role="tabpanel">${daftar.length?'<div class="kep-daftar">'+daftar.map(kartu).join('')+'</div>':kosong(KOSONG[kepLembar])}</div>`;
   },
   ringkasan() {
     const bulan=periodePilihan||bulanAda().at(-1), acc=DATA.accurate;
