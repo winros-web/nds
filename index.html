@@ -918,6 +918,12 @@ const HALAMAN = {
     if(!k)return kosong('Daftar keputusan belum tersedia.');
     const st=b=>b.status||'menunggu';
     const LABEL={menunggu:['MENUNGGU KEPUTUSAN','peringatan','kep-tunggu'],diputuskan:['SUDAH DIPUTUSKAN','biru','kep-putus'],dijalankan:['SUDAH DIJALANKAN','ok','kep-selesai'],selesai:['SUDAH SELESAI','ok','kep-selesai kep-tuntas']};
+    /* persentase pengerjaan (developer 13 Des 2026): dari daftar langkah; langkah pertama = keputusan, otomatis selesai bila sudah diputuskan */
+    const progres=b=>{const s=st(b),L=(b.langkah||[]).map((x,i)=>({...x,selesai:s==='selesai'||x.selesai||(i===0&&s!=='menunggu')}));
+      const pct=L.length?Math.round(L.filter(x=>x.selesai).length/L.length*100):({menunggu:0,diputuskan:20,dijalankan:75,selesai:100}[s]??0);return {L,pct};};
+    const batang=b=>{const {L,pct}=progres(b);
+      return `<div class="kep-progres" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Pengerjaan ${pct}%"><span class="kep-bar"><i style="width:${pct}%"></i></span><b>${pct}%</b><span class="kecil">${L.length?jml(L.filter(x=>x.selesai).length)+' dari '+jml(L.length)+' langkah':''}</span></div>`+
+        (L.length?`<ol class="kep-langkah">${L.map(x=>`<li class="${x.selesai?'sudah':''}">${esc(x.teks)}</li>`).join('')}</ol>`:'');};
     const kartu=b=>{
       const s=st(b), [lbl,warna,kelas]=LABEL[s]||LABEL.menunggu, bisa=s==='menunggu';
       const pilihan=(b.pilihan||[]).length?`<ol class="pilihan${bisa?' bisa-pilih':''}">${b.pilihan.map((p,i)=>{const m=String(p).match(/^([A-Z])\.\s+(.*)$/s), huruf=m?m[1]:String.fromCharCode(65+i), teks=m?m[2]:p;
@@ -925,7 +931,7 @@ const HALAMAN = {
         return bisa?`<li><button type="button" class="pil-kep" data-id="${esc(b.id)}" data-pilih="${i}" aria-label="Putuskan pilihan ${esc(huruf)}: ${esc(teks)}">${isi}<i class="pil-tanda">Pilih</i></button></li>`
           :`<li class="${b.keputusan===p?'terpilih':''}">${isi}</li>`;}).join('')}</ol>`:'';
       return `<article class="kartu kep ${kelas}" id="kep-${esc(b.id)}"><div class="kep-kepala"><span class="titik ${warna}"></span><b>${lbl}</b><span class="kecil">${esc(b.toko||'')} · ${esc(b.tanggal||'')} · dari ${esc(b.pengaju||'')}</span></div>`+
-        `<h3>${esc(b.judul||'')}</h3>${b.contoh?'<p class="kep-contoh"><b>Contoh nyata:</b> '+esc(b.contoh)+'</p>':''}${pilihan}`+
+        `<h3>${esc(b.judul||'')}</h3>${batang(b)}${b.contoh?'<p class="kep-contoh"><b>Contoh nyata:</b> '+esc(b.contoh)+'</p>':''}${pilihan}`+
         (b.saran?'<p class="kecil kep-saran"><b>Saran:</b> '+esc(b.saran)+'</p>':'')+
         (b.keputusan?'<p class="kep-hasil"><b>Keputusan'+(b.diputuskan_tgl?' '+esc(b.diputuskan_tgl)+(b.diputuskan_jam?' '+esc(b.diputuskan_jam):''):'')+(b.diputuskan_lewat==='dashboard'?' (lewat dashboard)':'')+':</b> '+esc(b.keputusan)+'</p>':'')+
         (s==='diputuskan'?'<p class="kecil kep-proses">Sedang dijalankan agen. Kartu pindah ke lembar Sudah Dijalankan setelah langkahnya terpasang.</p>':'')+
@@ -1986,6 +1992,16 @@ tr.baris-bulan>th::after{content:' ›';opacity:.5}
 tr.baris-jumlah>th,tr.baris-jumlah>td{font-weight:800;background:var(--sub)}
 .tabel-sebab td.uraian{min-width:340px;text-transform:none;letter-spacing:0}
 @media(max-width:640px){.ringkas-ek{grid-template-columns:1fr 1fr;gap:8px}.ringkas-ek .kartu{padding:12px 13px}.ringkas-ek .kartu h3{font-size:9.5px!important;letter-spacing:.1em!important}.ringkas-ek .kartu .angka{font-size:clamp(16px,4.6vw,20px)!important}.ek-sub{font-size:10.5px}}
+.kep-progres{display:flex;align-items:center;gap:10px;margin:2px 0 10px;flex-wrap:wrap}
+.kep-bar{flex:1 1 220px;max-width:420px;height:10px;border-radius:999px;background:var(--sub);border:1px solid var(--line);overflow:hidden}
+.kep-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--act),var(--accent,#3fe0cf));transition:width .6s}
+.kep-progres>b{font-size:15px;font-variant-numeric:tabular-nums;min-width:3.2em}
+.kep-progres .kecil{text-transform:none;letter-spacing:0}
+.kep-langkah{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px}
+.kep-langkah li{font-size:11.5px;padding:4px 10px 4px 24px;border-radius:999px;border:1px dashed var(--line);color:var(--muted);position:relative;text-transform:none;letter-spacing:0}
+.kep-langkah li::before{content:"";position:absolute;left:8px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;border:1.5px solid currentColor}
+.kep-langkah li.sudah{border-style:solid;color:var(--good);background:color-mix(in srgb,var(--good) 9%,transparent)}
+.kep-langkah li.sudah::before{background:currentColor}
 </style>
 <script id="hidup-dasbor">
 (()=>{"use strict";
