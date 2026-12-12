@@ -1487,7 +1487,13 @@ const HALAMAN = {
           `<td>${jl(k)===undefined?'—':rp(jl(k))}</td><td>${ss(k)===undefined?'—':rp(ss(k))}</td></tr>`;}).join('');
       const GOL={EKSEKUSI:'ok',KEPUTUSAN:'peringatan','BUKAN SELISIH':'netral'};
       const sebab=botE.flatMap(x=>(x.temuan||[]).filter(t=>String(t.tanggal||'').startsWith(masa)).map(t=>({...t,bag:x.nama.replace(/^BOT AUDIT EKUALISASI /,'')})));
-      const barisSebab=sebab.map(t=>`<tr><th scope="row">${esc(t.bag)}</th><td>${esc(t.jenis)}</td><td>${esc(t.toko||'')}</td><td class="kode">${esc(t.nomor||'')}</td><td class="uraian">${esc(t.keterangan||'')}</td><td>${t.nilai===null||t.nilai===undefined?'—':rp(t.nilai)}</td><td><span class="pil ${GOL[t.golongan]||'netral'}"><i></i>${esc(t.golongan||'')}</span></td></tr>`).join('');
+      /* TOMBOL KE KARTU KEPUTUSAN (developer 13 Des 2026): temuan yang sudah punya kartu di PERLU KEPUTUSAN bisa diklik langsung ke kartunya */
+      const kartuDari=new Map(),kartuJenis=new Map();
+      for(const e of DATA.eksekutor?.butir||[])if(e.keputusan_id){kartuDari.set(e.jenis+'|'+(e.nomor||''),e.keputusan_id);if(!kartuJenis.has(e.jenis))kartuJenis.set(e.jenis,e.keputusan_id);}
+      const idKartu=t=>kartuDari.get(t.jenis+'|'+(t.nomor||''))||kartuJenis.get(t.jenis);
+      const tindak=t=>{const id=idKartu(t),pl=`<span class="pil ${GOL[t.golongan]||'netral'}"><i></i>${esc(t.golongan||'')}</span>`;
+        return id?`<a class="tombol-kep" href="${esc(linkPutusan(id))}" title="Buka kartu keputusan">${pl}<span>Buka keputusan ›</span></a>`:pl;};
+      const barisSebab=sebab.map(t=>`<tr><th scope="row">${esc(t.bag)}</th><td>${esc(t.jenis)}</td><td>${esc(t.toko||'')}</td><td class="kode">${esc(t.nomor||'')}</td><td class="uraian">${esc(t.keterangan||'')}</td><td>${t.nilai===null||t.nilai===undefined?'—':rp(t.nilai)}</td><td>${tindak(t)}</td></tr>`).join('');
       return kepalaBulan('pajak_ekualisasi',bulan,masa)+
         ringkasEk([['Selisih PPN masukan',r.masukan.ada?rp(sel('masukan')):'—','Accurate '+rp(r.masukan.ppnA).replace('RP ','Rp')+' · Coretax '+rp(r.masukan.ppnC).replace('RP ','Rp')],
           ['Selisih PPN keluaran',r.keluaran.ada?rp(sel('keluaran')):'—','Accurate '+rp(r.keluaran.ppnA).replace('RP ','Rp')+' · Coretax '+rp(r.keluaran.ppnC).replace('RP ','Rp')],
@@ -1497,7 +1503,7 @@ const HALAMAN = {
         bungkusTabel('Per jenis PPN','<table class="tabel-ek">'+kepala(['Jenis','Dokumen Accurate','PPN Accurate','Faktur pajak Coretax','PPN Coretax','Selisih PPN','Terjelaskan','Sisa'])+'<tbody>'+baris+'</tbody></table>',
           'PPN Accurate = 12% x DPP nilai lain (nilai / 1,11 x 11/12). Coretax: faktur pajak masukan dari Svarna (persediaan) dan Shopee (layanan SPEI13/SPEI08, iklan SPEI09); keluaran = lampiran digunggung SPT Masa PPN.')+
         (sebab.length?bungkusTabel('Penyebab selisih (BOT AUDIT EKUALISASI)','<table class="tabel-sebab">'+kepala(['Bagian','Penyebab','Toko','Nomor','Keterangan','Nilai PPN','Tindak lanjut'])+'<tbody>'+barisSebab+'</tbody></table>',
-          'EKSEKUSI = diperbaiki BOT EKSEKUTOR AUDIT; KEPUTUSAN = menunggu pilihan di menu PERLU KEPUTUSAN; BUKAN SELISIH = penyebab wajar.'):'');
+          'EKSEKUSI = diperbaiki BOT EKSEKUTOR AUDIT; KEPUTUSAN = menunggu pilihan di menu PERLU KEPUTUSAN (klik Buka keputusan); BUKAN SELISIH = penyebab wajar.'):'');
     }
     if(!bulan.length)return kosong('Data belum tersedia.');
     const R=Object.fromEntries(bulan.map(b=>[b,hit(b)]));
@@ -2367,6 +2373,9 @@ tr.baris-jumlah>th,tr.baris-jumlah>td{font-weight:800;background:var(--sub)}
 .kep-langkah li.sudah::before{background:currentColor}
 .kep-terkait{text-transform:none;letter-spacing:0;margin:0 0 10px}.kep-terkait a{font-weight:800;color:var(--act)}
 .ke-kartu{display:inline-block;margin-left:4px;font-weight:800;color:var(--act);white-space:nowrap}
+.tombol-kep{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;text-decoration:none}
+.tombol-kep>span:last-child{font-weight:800;color:var(--act);white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.tombol-kep:hover>span:last-child{text-decoration-thickness:2px}
 </style>
 <script id="hidup-dasbor">
 (()=>{"use strict";
