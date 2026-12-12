@@ -1886,6 +1886,13 @@ nav#menu.hd-pil-aktif button.aktif::after{display:none}
 .tabel-audit.k7 .c-tanggal{width:10%}.tabel-audit.k7 .c-nilai{width:11%}.tabel-audit.k7 .c-golongan{width:13%}
 .tabel-audit.k7 .c-keterangan{width:auto}
 .tabel-audit td .pil{white-space:nowrap}
+/* JUDUL HALAMAN RINGKAS (developer 13 Des 2026: "terlalu makan tempat, isinya tidak terlihat") */
+.page-head{min-height:0;padding:12px 22px;margin-bottom:14px;border-radius:16px;align-items:center}
+.page-head .judul-blok{gap:3px}
+.page-head .bab{font-size:9px;letter-spacing:.26em}
+.page-head h1{font-size:clamp(20px,1.9vw,28px);line-height:1.1}
+.page-head h1 .garis{-webkit-text-stroke:1px #bff7ee}
+@media(max-width:640px){.page-head{min-height:0;padding:10px 14px;margin-bottom:12px;border-radius:14px}.page-head h1{font-size:clamp(18px,5.4vw,24px)}.page-head .bab{font-size:8.5px}}
 </style>
 <script id="hidup-dasbor">
 (()=>{"use strict";
