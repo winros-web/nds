@@ -581,14 +581,14 @@ async function muat() {
   gambarMenu();
 }
 
-const MENUS = [["keputusan","PERLU KEPUTUSAN"],["audit","AUDIT"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"],["pajak_status","STATUS LAPOR & BAYAR"],["pajak_kertas","KERTAS KERJA SPT"],["pajak_impor","TEMPLATE IMPOR CORETAX"],["pajak_spt","DAFTAR SPT CORETAX"],["eksekutor","BOT EKSEKUTOR AUDIT"],["pajak_ekualisasi","EKUALISASI CORETAX DAN ACCURATE"]];
+const MENUS = [["keputusan","PERLU KEPUTUSAN"],["audit","AUDIT"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI SHOPEE"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"],["pajak_status","STATUS LAPOR & BAYAR"],["pajak_kertas","KERTAS KERJA SPT"],["pajak_impor","TEMPLATE IMPOR CORETAX"],["pajak_spt","DAFTAR SPT CORETAX"],["eksekutor","BOT EKSEKUTOR AUDIT"],["pajak_ekualisasi","EKUALISASI CORETAX"]];
 // Modul gaya Accurate (developer 12 Des 2026): tombol kiri = modul, kartu = sub modul. Warna kartu: hijau transaksi, biru data, oranye alat.
 const MODUL = [
   {k:'kendali', n:'KENDALI', ikon:'clock', sub:[['keputusan','hijau'],['audit','hijau'],['eksekutor','oranye']]},
   {k:'penjualan', n:'PENJUALAN', ikon:'shopping-bag', sub:[['ringkasan','biru'],['accurate','hijau'],['retur','hijau'],['control','hijau']]},
-  {k:'kas', n:'KAS & SHOPEE', ikon:'wallet', sub:[['shopee','hijau'],['ekualisasi','hijau'],['mapping','oranye']]},
+  {k:'kas', n:'KAS & SHOPEE', ikon:'wallet', sub:[['shopee','hijau'],['mapping','oranye']]},
   {k:'pajak', n:'PAJAK', ikon:'landmark', sub:[['pajak_status','hijau'],['pajak_kertas','hijau'],['pajak_impor','oranye'],['pajak_spt','biru']]},
-  {k:'ekualisasi_ct', n:'EKUALISASI CORETAX', ikon:'scale', sub:[['pajak_ekualisasi','hijau']]},
+  {k:'ekualisasi_ct', n:'EKUALISASI', ikon:'scale', sub:[['pajak_ekualisasi','hijau'],['ekualisasi','hijau']]},
   {k:'sistem', n:'SISTEM', ikon:'cpu', sub:[['bot','oranye']]},
 ];
 const modulDari = m => MODUL.find(g => g.sub.some(([k]) => k === m)) || MODUL[0];
