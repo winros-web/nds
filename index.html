@@ -1108,5 +1108,92 @@ document.body.appendChild(atas);
 addEventListener("scroll",()=>atas.classList.toggle("tampil",scrollY>600&&!document.getElementById("isi").hidden),{passive:true});
 })();
 </script>
+<style id="gaya-objek-3d">
+/* === OBJEK 3D LAYAR MASUK (BEN 12 Des 2026, developer: "login dibuat 3D gerak seperti Meraia, tetap tema kita") ===
+   Mutiara air cair (raymarching WebGL) dengan dua tetes yang menyatu-berpisah + cincin cahaya; mengikuti gerak tetikus. */
+.sampul{position:relative;isolation:isolate}
+.sampul>:not(canvas){position:relative;z-index:1}
+.sampul canvas.objek3d{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+.sampul canvas.objek3d.siap{opacity:1}
+</style>
+<script id="objek-3d-masuk">
+/* OBJEK 3D LAYAR MASUK - tanpa pustaka luar. Berhenti saat layar masuk tersembunyi / tab tidak aktif.
+   prefers-reduced-motion: satu gambar diam. Tanpa WebGL: tidak tampil (layar masuk tetap seperti biasa). */
+(()=>{
+const wadah=document.querySelector("#masuk .sampul");if(!wadah)return;
+const kalem=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cv=document.createElement("canvas");cv.className="objek3d";cv.setAttribute("aria-hidden","true");
+const gl=cv.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:"low-power"});if(!gl)return;
+const FS=`precision highp float;
+uniform vec2 R;uniform float T;uniform vec2 M;uniform vec2 C;uniform float S;
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+vec3 tr(vec3 p){p.yz*=rot(.28-M.y*.45);p.xz*=rot(M.x*.7+T*.13);return p;}
+float blob(vec3 p){
+ float w=.065*sin(3.1*p.x+T*1.3)*sin(2.7*p.y-T*1.1)*sin(2.9*p.z+T*.9);
+ float d=length(p)-1.+w;
+ vec3 a=vec3(1.5*cos(T*.55),.35*sin(T*.8),1.5*sin(T*.55));
+ vec3 b=vec3(1.32*cos(T*.42+2.4),-.48*cos(T*.6),1.32*sin(T*.42+2.4));
+ d=smin(d,length(p-a)-.3,.55);
+ return smin(d,length(p-b)-.21,.5);}
+float ring(vec3 p){p.xy*=rot(.42);p.yz*=rot(.3);return length(vec2(length(p.xz)-1.95,p.y))-.01;}
+float map(vec3 p){return blob(tr(p));}
+vec3 nor(vec3 p){vec2 e=vec2(.0015,0.);return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));}
+vec3 env(vec3 d){
+ vec3 dalam=vec3(.016,.10,.12),laut=vec3(.03,.40,.40),pasir=vec3(.60,.46,.27);
+ vec3 c=mix(laut,dalam,smoothstep(-.1,.9,d.y));c=mix(c,pasir*.75,smoothstep(-.05,-.7,d.y));
+ float k=sin(d.x*9.+T*.8)+sin(d.z*8.-T*1.1)+sin((d.x+d.y)*7.+T*.6);c+=vec3(.25,.88,.81)*.07*k*k*smoothstep(-.3,.6,d.y);
+ c+=vec3(.8,1.,.95)*pow(max(dot(d,normalize(vec3(-.55,.75,.55))),0.),48.)*1.6;
+ c+=vec3(.25,.88,.81)*pow(max(dot(d,normalize(vec3(.7,-.1,.7))),0.),10.)*.35;
+ return c;}
+void main(){
+ vec2 uv=(gl_FragCoord.xy-C)/S;
+ vec3 ro=vec3(0.,0.,4.6),rd=normalize(vec3(uv,-1.9));
+ float t=0.,glow=0.,hit=0.;vec3 p=ro;
+ for(int i=0;i<80;i++){
+  p=ro+rd*t;vec3 q=tr(p);float d=blob(q),r=ring(q);
+  glow+=.00045/(.0003+r*r);
+  if(d<.001){hit=1.;break;}
+  t+=min(d,max(r,.04))*.9;if(t>9.)break;}
+ vec3 col=vec3(0.);float al=0.;
+ if(hit>.5){
+  vec3 n=nor(p),v=-rd;float fr=pow(1.-max(dot(n,v),0.),3.);
+  vec3 refl=env(reflect(rd,n)),refr=env(refract(rd,n,.76))*vec3(.32,.86,.84);
+  col=mix(refr*.95,refl,.22+.78*fr);
+  col+=vec3(.25,.88,.81)*fr*.55;
+  col+=vec3(1.)*pow(max(dot(reflect(rd,n),normalize(vec3(-.55,.75,.55))),0.),90.)*1.2;
+  al=1.;}
+ vec3 g=vec3(.25,.88,.81)*min(glow*.55,.9);
+ col+=g;al=clamp(al+glow*.45,0.,.85);
+ vec2 h=uv;float halo=exp(-dot(h,h)*1.6)*.16*(1.-al);
+ col+=vec3(.2,.75,.7)*halo;al=max(al,halo);
+ gl_FragColor=vec4(col,al);}`;
+const sh=(tp,src)=>{const s=gl.createShader(tp);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;};
+let pr;try{pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
+ gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));}
+catch(e){console.warn("objek 3D masuk tidak dipasang:",e.message);return;}
+wadah.prepend(cv);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const a=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pr,n),uR=U("R"),uT=U("T"),uM=U("M"),uC=U("C"),uS=U("S");
+const dpr=()=>Math.min(window.devicePixelRatio||1,1.5);
+const ukur=()=>{const k=dpr(),w=Math.max(1,Math.round(cv.clientWidth*k)),h=Math.max(1,Math.round(cv.clientHeight*k));
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h);}
+ /* panel tegak (laptop): objek di tengah-atas; pita lebar (HP): objek di kanan */
+ const lebar=w>h*1.15;const cx=lebar?w*.82:w*.75,cy=lebar?h*.5:h*.28,s=Math.min(w,h)*(lebar?.34:.25);
+ gl.uniform2f(uR,w,h);gl.uniform2f(uC,cx,cy);gl.uniform1f(uS,s);};
+let mx=0,my=0,tx=0,ty=0;
+document.getElementById("masuk").addEventListener("pointermove",e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;});
+const gambar=ms=>{ukur();mx+=(tx-mx)*.06;my+=(ty-my)*.06;gl.uniform2f(uM,mx,my);gl.uniform1f(uT,ms/1000);
+ gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);cv.classList.add("siap");};
+let jalan=false;
+const putar=ms=>{if(document.hidden||!cv.clientWidth||wadah.closest("[hidden]")){jalan=false;return;}gambar(ms);requestAnimationFrame(putar);};
+const mulai=()=>{if(kalem){requestAnimationFrame(()=>gambar(6000));return;}if(!jalan){jalan=true;requestAnimationFrame(putar);}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)mulai();});
+new MutationObserver(()=>{if(!document.hidden&&cv.clientWidth)mulai();}).observe(document.getElementById("masuk"),{attributes:true,attributeFilter:["hidden"]});
+addEventListener("resize",()=>{if(kalem)mulai();});
+mulai();
+})();
+</script>
 </body>
 </html>
