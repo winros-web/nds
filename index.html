@@ -326,6 +326,34 @@ td.uraian{font-weight:500;font-size:12.5px;line-height:1.5;min-width:16em}
  #keAtas{right:14px;bottom:14px;width:42px;height:42px}
  .geser{display:none}
 }
+/* === RAPI SEMUA MENU (BEN 12 Des 2026, developer "cek keseluruhan tata letak, teks, tombol, efek - presisi") === */
+/* Tabel di layar lebar: muat di kartu tanpa geser bila bisa - judul kolom boleh dua baris, teks panjang membungkus */
+@media(min-width:1101px){
+ .scroll>table{width:100%}
+ #isi thead th{white-space:normal;min-width:0;max-width:16em}
+ #isi td,#isi tbody th{padding-left:10px;padding-right:10px}
+ #isi td.uraian{min-width:11em;max-width:26em}
+ #isi td.teks{min-width:0;max-width:13em}
+ #isi tbody th[scope=row]{min-width:0}
+ #isi .status-teks{white-space:normal;min-width:11em;max-width:22em}
+ #isi td .pil{white-space:normal;height:auto;min-height:26px;padding:4px 11px;line-height:1.3;text-align:left}
+}
+/* Tabel yang tetap lebih lebar dari kartu: kolom pertama ikut diam saat digeser */
+.scroll.seret tbody tr>:first-child,.scroll.seret tfoot tr>:first-child{position:sticky;left:0;z-index:1;background:var(--panel);
+ box-shadow:1px 0 0 var(--line)}
+.scroll.seret thead tr>:first-child{position:sticky;left:0;z-index:3}
+.scroll.seret tbody tr:nth-child(even)>:first-child{background:color-mix(in srgb,var(--sub) 55%,var(--panel))}
+.scroll.seret tbody tr:hover>:first-child{background:color-mix(in srgb,var(--pale) 55%,var(--panel))}
+#isi td.utuh,#isi th.utuh{white-space:nowrap}
+/* Kartu keputusan: semua kotak isi rata kanan-kiri sama lebar dengan pilihan A/B */
+.kep .kep-contoh,.kep .kep-saran,.kep .kep-hasil{max-width:none}
+/* Kotak angka tunggal (Hutang ke Svarna) memakai judul bergaris seperti kartu lain */
+.kartu-tunggal>h3{font-size:15px;margin-bottom:10px}
+.kartu-tunggal>h3::before{content:"";width:18px;height:2px;border-radius:2px;background:var(--cahaya);box-shadow:0 0 8px var(--cahaya);flex:none}
+/* Sel status panjang di tabel tetap sel tabel (bukan flex) supaya garis & warna baris utuh */
+td.status-teks{display:table-cell}td.status-teks>.titik{display:inline-block;margin:0 7px 0 0;vertical-align:1px}
+/* Keterangan status bot: baris kedua kecil, huruf biasa */
+.st-ket{display:block;margin-top:3px;font-size:11.5px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;line-height:1.4}
 /* === RAPI AUDIT (BEN 12 Des 2026): kartu hasil Bot Audit NDS === */
 .audit-bot{padding:20px 22px}
 .audit-bot>h3{gap:10px;margin-bottom:10px}
@@ -595,7 +623,7 @@ const HALAMAN = {
       const pilihan=(b.pilihan||[]).length?`<ol class="pilihan">${b.pilihan.map(p=>'<li>'+esc(p)+'</li>').join('')}</ol>`:'';
       return `<article class="kartu kep ${tunggu?'kep-tunggu':'kep-selesai'}"><div class="kep-kepala"><span class="titik ${tunggu?'peringatan':'ok'}"></span><b>${tunggu?'MENUNGGU KEPUTUSAN':'SUDAH DIPUTUSKAN'}</b><span class="kecil">${esc(b.toko||'')} · ${esc(b.tanggal||'')} · dari ${esc(b.pengaju||'')}</span></div>`+
         `<h3>${esc(b.judul||'')}</h3>${b.contoh?'<p class="kep-contoh"><b>Contoh nyata:</b> '+esc(b.contoh)+'</p>':''}${pilihan}`+
-        (b.saran?'<p class="kecil"><b>Saran:</b> '+esc(b.saran)+'</p>':'')+
+        (b.saran?'<p class="kecil kep-saran"><b>Saran:</b> '+esc(b.saran)+'</p>':'')+
         (b.keputusan?'<p class="kep-hasil"><b>Keputusan'+(b.diputuskan_tgl?' '+esc(b.diputuskan_tgl):'')+':</b> '+esc(b.keputusan)+'</p>':'')+`</article>`;
     };
     const tunggu=k.butir.filter(b=>b.status!=='diputuskan'), selesai=k.butir.filter(b=>b.status==='diputuskan');
@@ -620,7 +648,7 @@ const HALAMAN = {
     const banding=total>0 && rows.every(x=>x.jual>=0);
     const share=rows.map(x=>{
       const p=banding?x.jual/total*100:null;
-      return `<div class="share"><span>${esc(x.t)}</span><span class="track" aria-hidden="true"><i style="--width:${p??0}%"></i></span><strong>${p===null?'—':p.toLocaleString('id-ID',{maximumFractionDigits:1})+'%'}</strong></div>`;
+      return `<div class="share"><span>${esc(x.t)}</span><span class="track" aria-hidden="true"><i style="--width:${p??0}%"></i></span><strong>${p===null?'—':p.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%'}</strong></div>`;
     }).join('');
     const cells=cols.map(([k,l])=>`<th scope="col">${esc(l)}</th>`).join('');
     const web=`<div class="tabelwadah toko-web"><div class="scroll" tabindex="0" role="region" aria-label="Perbandingan toko"><table class="banding"><thead><tr><th scope="col">Toko</th>${cells}</tr></thead><tbody>`+
@@ -653,7 +681,7 @@ const HALAMAN = {
       return bungkusTabel(judul,'<table>'+kepala(judulKolom)+'<tbody>'+rows+'</tbody><tfoot><tr><th scope="row">Total toko</th>'+totals+'</tr></tfoot></table>',catatan);
     };
     return gabung('jual','beli','Faktur penjualan NDS dan faktur pembelian dari Svarna','penjualan','pembelian','Jumlah = jumlah faktur penjualan (bila jumlah faktur pembelian berbeda, tampil "jual / beli"). Selisih = penjualan NDS dikurangi pembelian dari Svarna.')+bagian('Penerimaan penjualan','terima')+gabung('retur','retur_beli','Retur penjualan NDS dan retur pembelian ke Svarna','retur penjualan','retur pembelian','Jumlah = jumlah retur penjualan (bila jumlah retur pembelian berbeda, tampil "jual / beli"). Selisih = retur penjualan dikurangi retur pembelian ke Svarna.')+
-      `<div class="kartu"><h3>Hutang ke Svarna</h3><div class="angka">${angka(a.hutang?.sisa)}</div><div class="kecil">${angka(a.hutang?.n,jml)} faktur pembelian belum dibayar</div></div>`;
+      `<div class="kartu kartu-tunggal"><h3>Hutang ke Svarna</h3><div class="angka">${angka(a.hutang?.sisa)}</div><div class="kecil">${angka(a.hutang?.n,jml)} faktur pembelian belum dibayar</div></div>`;
   },
   shopee() {
     return (DATA.toko||[]).map(t=>{
@@ -672,7 +700,7 @@ const HALAMAN = {
     const rows=(entries||[]).map(x=>{
       if(x.galat)return '<tr><td colspan="8">'+esc(x.berkas)+' · '+esc(x.galat)+'</td></tr>';
       const ok=Math.abs(x.selisih)<1, label=ok?'Sesuai':x.tahan?'Ditahan':'Selisih';
-      return `<tr><th scope="row">${esc(x.toko)}</th><td>${esc(x.dari)} s.d. ${esc(x.sampai)}</td><td>${rp(x.shopee)}</td><td>${rp(x.accurate)}</td><td><span class="titik ${ok?'ok':x.tahan?'peringatan':'buruk'}"></span>${label} · ${rp(x.selisih)}</td><td>${jml(x.tahan)}</td><td class="uraian">${(x.alasan||[]).map(esc).join('<br>')}</td><td><a class="unduh" href="#" data-f="${esc(x.berkas)}" aria-label="Unduh Excel ${esc(x.toko)} ${esc(x.sampai)}">Excel</a></td></tr>`;}).join('');
+      return `<tr><th scope="row">${esc(x.toko==='OKE'?'OK':x.toko)}</th><td>${esc(x.dari)} s.d. ${esc(x.sampai)}</td><td>${rp(x.shopee)}</td><td>${rp(x.accurate)}</td><td><span class="titik ${ok?'ok':x.tahan?'peringatan':'buruk'}"></span>${label} · ${rp(x.selisih)}</td><td>${jml(x.tahan)}</td><td class="uraian">${(x.alasan||[]).map(esc).join('<br>')}</td><td><a class="unduh" href="#" data-f="${esc(x.berkas)}" aria-label="Unduh Excel ${esc(x.toko)} ${esc(x.sampai)}">Excel</a></td></tr>`;}).join('');
     const kartu1=bungkusTabel('1. Ekualisasi Shopee dan Accurate',rows?'<table>'+kepala(['Toko','Periode','Shopee','Accurate','Selisih','Ditahan','Alasan','Berkas'])+'<tbody>'+rows+'</tbody></table>':kosong(entries?'Belum ada hasil ekualisasi.':'Data ekualisasi belum tersedia.'),'Saldo Shopee tiap toko dibandingkan dengan catatan Accurate NDS.');
     const ct=DATA.coretax, beli=perTokoBulan('beli'), jual=perTokoBulan('jual');
     const sumBulan=(d,b)=>(DATA.toko||[]).reduce((s,t)=>({n:s.n+(d[t]?.[b]?.n||0),total:s.total+(d[t]?.[b]?.total||0)}),{n:0,total:0});
@@ -800,7 +828,7 @@ const HALAMAN = {
       return [['Retur',s?.retur],['Gagal kirim',s?.gagal_kirim]].map(([judul,r])=>{
         const nomor=d=>(d||[]).map(v=>esc(v.nomor)).join('<br>')||'<span class="kecil">belum ada</span>';
         const dana=d=>(d||[]).map(v=>esc(v.tipe)).join('<br>')||'—';
-        const rows=(r?.daftar||[]).map(x=>`<tr><th scope="row">${esc(x.order_sn)}</th><td>${esc(x.status)}</td><td>${esc(x.solusi)}</td><td class="uraian">${esc(x.alasan)}</td><td>${nomor(x.accurate?.retur_jual)}</td><td>${nomor(x.accurate?.retur_beli)}</td><td>${x.dana!==null&&x.dana!==undefined&&x.dana!==""&&Number.isFinite(Number(x.dana))?rp(Number(x.dana)):esc(x.dana)}</td><td>${dana(x.accurate?.dana)}</td><td>${nomor(x.accurate?.dana)}</td></tr>`).join('');
+        const rows=(r?.daftar||[]).map(x=>`<tr><th scope="row">${esc(x.order_sn)}</th><td>${esc(x.status)}</td><td>${esc(x.solusi)}</td><td class="uraian">${esc(x.alasan)}</td><td class="teks utuh">${nomor(x.accurate?.retur_jual)}</td><td class="teks utuh">${nomor(x.accurate?.retur_beli)}</td><td>${x.dana!==null&&x.dana!==undefined&&x.dana!==""&&Number.isFinite(Number(x.dana))?rp(Number(x.dana)):esc(x.dana)}</td><td class="teks">${dana(x.accurate?.dana)}</td><td class="teks utuh">${nomor(x.accurate?.dana)}</td></tr>`).join('');
         return bungkusTabel(t+' · '+judul+(r?' ('+jml(r.jumlah)+' dalam '+r.hari+' hari)':''),rows?'<table>'+kepala(['No pesanan','Status','Solusi','Alasan','No. retur penjualan Accurate','No. retur pembelian Accurate','Dana','Tipe transaksi Accurate','No. pengembalian dana Accurate'])+'<tbody>'+rows+'</tbody></table>':kosong(r?'Tidak ada rincian '+judul.toLowerCase()+' pada periode ini.':'Data belum tersedia.'));
       }).join('');
     }).join('');
@@ -808,8 +836,13 @@ const HALAMAN = {
   bot() {
     const bots=(DATA.bot||[]).map(b=>{
       const t=b.terakhir?new Date(b.terakhir):null,menit=t?(Date.now()-t)/60000:Infinity;
-      const label=!t?'Belum terbaca':menit<90?'Kurang dari 90 menit':menit<360?'90 menit–6 jam':'Lebih dari 6 jam';
-      return `<div class="kartu"><h3>Bot ${esc(b.bot)}</h3><p class="kecil"><span class="titik ${menit<90?'ok':menit<360?'peringatan':'buruk'}"></span>${label}</p><dl><div class="baris"><dt>Terakhir</dt><dd>${t?t.toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Jakarta'})+' WIB':'—'}</dd></div><div class="baris"><dt>Status</dt><dd>${esc(b.status)}</dd></div></dl></div>`;
+      /* bot harian (audit 00.00) dinilai per hari; bot yang menunggu login = kuning, bukan merah */
+      const harian=/AUDIT|00\.00/i.test(b.bot), tunggu=/menunggu|disiapkan/i.test(b.status||'');
+      const lalu=m=>m<60?Math.max(1,Math.round(m))+' menit lalu':m<1440?Math.round(m/60)+' jam lalu':Math.round(m/1440)+' hari lalu';
+      const kelas=!t?'buruk':tunggu?'peringatan':harian?(menit<1560?'ok':'buruk'):menit<90?'ok':menit<360?'peringatan':'buruk';
+      const label=!t?'Belum terbaca':tunggu?'Menunggu · '+lalu(menit):harian?(menit<1560?'Jalan harian · ':'Terlambat · ')+lalu(menit):lalu(menit);
+      const st=String(b.status||'').split(/\s+-\s+/);
+      return `<div class="kartu"><h3>Bot ${esc(b.bot)}</h3><p class="kecil"><span class="titik ${kelas}"></span>${label}</p><dl><div class="baris"><dt>Terakhir</dt><dd>${t?t.toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':'—'}</dd></div><div class="baris"><dt>Status</dt><dd>${esc(st[0])}${st[1]?'<small class="st-ket">'+esc(st.slice(1).join(' - '))+'</small>':''}</dd></div></dl></div>`;
     }).join('');
     return '<div class="kisi">'+(bots||kosong('Status bot belum tersedia.'))+'</div>'+(DATA.galat?.length?'<section class="tabelwadah sumber-gagal"><h3>Sumber gagal dibaca</h3>'+DATA.galat.map(g=>'<p>'+esc(g)+'</p>').join('')+'</section>':'');
   }
@@ -974,6 +1007,31 @@ function butir(td){
  const li=a=>'<ul class="butir-daftar">'+a.map(s=>"<li>"+s+"</li>").join("")+"</ul>";
  td.innerHTML=isi.length>3?li(isi.slice(0,3))+'<details class="lipat"><summary>+ '+(isi.length-3)+" lainnya</summary>"+li(isi.slice(3))+"</details>":li(isi);
 }
+/* RAPI TEKS (BEN 12 Des 2026): semua tanggal & rupiah di teks data memakai format Indonesia, di menu mana pun.
+   2026-12-12 09:45+07:00 -> 12 Des 2026, 09.45 · 2026-12-12 -> 12 Des 2026 · 2026-11 -> Nov 2026 · 12/12/26, 09.45 -> 12 Des 2026, 09.45
+   RP 1.234 / -RP 1.234 di tengah kalimat -> Rp1.234 / −Rp1.234. Kode (nomor pesanan, resi) tidak disentuh. */
+const BLN_T=["","Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+function ubahTeks(t){
+ return t
+  .replace(/\b(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)?/g,(_,y,m,d,h,i)=>(+d)+" "+BLN_T[+m]+" "+y+", "+h+"."+i)
+  .replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g,(_,y,m,d)=>(+d)+" "+BLN_T[+m]+" "+y)
+  .replace(/\b(20\d\d)-(0[1-9]|1[0-2])\b(?![-\d])/g,(_,y,m)=>BLN_T[+m]+" "+y)
+  .replace(/\b(\d\d)\/(\d\d) (\d\d):(\d\d)\b/g,(_,d,m,h,i)=>+m>=1&&+m<=12?(+d)+" "+BLN_T[+m]+", "+h+"."+i:_)
+  .replace(/\b(\d\d)\/(\d\d)\/(\d\d), (\d\d)\.(\d\d)/g,(_,d,m,y,h,i)=>(+d)+" "+BLN_T[+m]+" 20"+y+", "+h+"."+i)
+  .replace(/(^|[^\w])(-?)RP ?(\d[\d.]*)/g,(_,a,n,v)=>a+(n?"\u2212":"")+"Rp"+v);
+}
+function rapiTeks(){
+ const w=document.createTreeWalker(konten,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+  const el=n.parentElement;if(!el||el.closest("script,style,input,select,option,textarea,.kode,.nomor-audit,.mu"))return NodeFilter.FILTER_REJECT;
+  return /\d/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+ const ganti=[];let n;while((n=w.nextNode())){const b=ubahTeks(n.nodeValue);if(b!==n.nodeValue)ganti.push([n,b]);}
+ ganti.forEach(([n,b])=>{n.nodeValue=b;});
+ /* sel yang isinya hanya tanggal/jam atau label pendek: jangan dipatah ke beberapa baris */
+ konten.querySelectorAll("tbody td,tbody th[scope=row]").forEach(c=>{
+  if(c.dataset.pendek)return;const t=c.textContent.trim();
+  if(c.tagName==="TD"&&t&&t.length<=26&&!/\s/.test(t)&&/\d/.test(t)&&/[-\/.]/.test(t)||/^\d{1,2} [A-Za-z]{3} \d{4}(, \d\d\.\d\d)?$/.test(t)||/^[A-Za-z]{3} \d{4}$/.test(t)||(c.tagName==="TH"&&t.length<=14&&!c.querySelector("br")))c.classList.add("utuh");
+  c.dataset.pendek=1;});
+}
 function rapikan(){
  const toko=daftarToko();
  /* judul kartu tabel: "KAZERA · Mutasi saldo Shopee (2 dalam 30 hari)" */
@@ -1023,6 +1081,7 @@ function rapikan(){
   k.querySelectorAll(".pilihan li").forEach(li=>{const m=li.textContent.match(/^([A-Z])\.\s+(.*)$/s);if(m)li.innerHTML='<b class="huruf-pil">'+m[1]+"</b><span>"+esc(m[2])+"</span>";});
   k.querySelectorAll("p.kecil").forEach(p=>{if(/^saran/i.test(p.textContent.trim()))p.classList.add("kep-saran");});
  });
+ rapiTeks();
  /* tabel yang lebih lebar dari kartunya: tanda "geser" + bisa diseret dengan tetikus */
  konten.querySelectorAll(".scroll").forEach(s=>{
   const lebih=s.scrollWidth>s.clientWidth+4;s.classList.toggle("seret",lebih);
