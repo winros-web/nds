@@ -74,7 +74,7 @@ body{background:radial-gradient(1200px 600px at 100% -10%,var(--cahaya-lembut),t
 .brand-name{font-weight:800;letter-spacing:.2em}.brand-name small{letter-spacing:.32em;font-weight:600}
 nav{counter-reset:bab}
 nav button{counter-increment:bab;position:relative;border-radius:14px;font-weight:700;letter-spacing:.06em;color:#bcd6d1;padding-left:12px}
-nav button::before{content:counter(bab,upper-roman);font-size:9.5px;letter-spacing:.08em;color:rgba(188,214,209,.45);width:1.9em;flex:none;font-weight:700}
+
 nav button .ico{color:#7fb3ab;transition:color .2s,filter .2s}
 nav button:hover{background:rgba(63,224,207,.08);color:#fff}
 nav button.aktif{background:linear-gradient(90deg,rgba(63,224,207,.22),rgba(63,224,207,.06));color:#f2fffc;border-color:rgba(63,224,207,.35)}
@@ -929,7 +929,7 @@ if(head&&h1){const blok=document.createElement("div");blok.className="judul-blok
  let terakhir="";
  const hias=()=>{if(h1.querySelector(".huruf"))return;const teks=h1.textContent.trim();if(!teks)return;
   const daftar=(typeof MENUS!=="undefined")?MENUS:[];const i=daftar.findIndex(m=>m[1]===teks);
-  bab.textContent=(i>=0?"BAB "+ROMAWI[i]+" / "+ROMAWI[daftar.length-1]:"NDS")+"  ·  NIRWANA DAYA SAMUDRA";
+  bab.textContent="NIRWANA DAYA SAMUDRA";
   const kata=teks.split(" ");const akhir=kata.length>1?kata.pop():null;let d=0;
   const pecah=s=>[...s].map(c=>'<span class="huruf" style="--d:'+(d++)+'">'+(c===" "?" ":c.replace(/&/,"&amp;"))+"</span>").join("");
   const animasi=teks!==terakhir&&!kalem;terakhir=teks;
@@ -1275,7 +1275,7 @@ new MutationObserver(()=>{if(masuk.hidden)scrollTo(0,0);else{ukurJangkar();mulai
 const gl=kan.getContext("webgl",{antialias:false,alpha:false,premultipliedAlpha:false,powerPreference:"high-performance"});
 const VS="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 const FS=`precision highp float;
-uniform vec2 R;uniform float T;uniform vec2 C;uniform float S;uniform vec3 P[4];uniform mat3 Q[4];uniform vec3 K[4];uniform vec4 B;
+uniform vec2 R;uniform float T;uniform vec2 C;uniform float S;uniform vec3 P[4];uniform mat3 Q[4];uniform vec3 K[4];uniform vec4 B;uniform float U;
 float sdRB(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
 float sdCy(vec3 p,float ra,float h,float rb){vec2 d=vec2(length(p.xy)-ra+rb,abs(p.z)-h+rb);return min(max(d.x,d.y),0.)+length(max(d,0.))-rb;}
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
@@ -1307,9 +1307,36 @@ vec3 latar(vec2 f){
  c+=vec3(.04,.16,.15)*pow(abs(k),10.)*.06;
  c*=1.-.35*smoothstep(.55,1.25,length((f/R-.5)*vec2(1.25,1.)));
  return c;}
+/* HOLOGRAM: bola jaring berputar (garis lintang-bujur, pita pindai, titik data berkedip),
+   lantai ombak berkisi dengan riak melingkar, dan sorot cahaya dari lantai ke bola */
+const vec3 HW=vec3(.08,.6,.5);const vec3 HP=vec3(0.,0.,-.2);const float HR=1.62;const float LY=-1.85;
+float garis(float x,float w){return smoothstep(.5-w,.5,abs(fract(x)-.5));}
+vec3 holoBola(vec3 p,vec3 rd,float sisi){
+ vec3 q=(p-HP)/HR;float a=T*.16+U*.8,ca=cos(a),sa=sin(a);q.xz=vec2(ca*q.x-sa*q.z,sa*q.x+ca*q.z);
+ float k=.38,ck=cos(k),sk=sin(k);q.yz=vec2(ck*q.y-sk*q.z,sk*q.y+ck*q.z);
+ float lon=atan(q.z,q.x)*3.8197,lat=asin(clamp(q.y,-1.,1.))*3.8197;
+ float gr=max(garis(lon,.045)*smoothstep(.97,.82,abs(q.y)),garis(lat,.055));
+ float pita=exp(-pow((q.y-sin(T*.55)*.85)*7.,2.));
+ vec2 sel=vec2(lon,lat),id=floor(sel+.5);float kd=hash(id);
+ float titik=smoothstep(.2,.06,length(fract(sel+.5)-.5))*step(.8,kd)*(.55+.45*sin(T*3.+kd*40.));
+ float rim=pow(1.-abs(dot(normalize(p-HP),rd)),2.2);
+ return HW*(gr*.34+rim*.2+pita*(.1+gr*.55)+titik*1.5)*sisi;}
+vec3 holoLantai(vec3 ro,vec3 rd,out float tp){tp=1e9;if(rd.y>-.001)return vec3(0.);
+ tp=(LY-ro.y)/rd.y;vec3 p=ro+rd*tp;vec2 xz=p.xz-HP.xz;float r=length(xz),pudar=smoothstep(2.05,.35,r);
+ if(pudar<=0.)return vec3(0.);
+ float gel=.18*sin(xz.x*2.2+T*1.1)+.14*sin(xz.y*2.9-T*.8+xz.x);
+ float gr=max(garis(xz.x*2.4,.05),garis((xz.y+gel)*2.4,.05));
+ float riak=garis(r*1.7-T*.45,.07);
+ return HW*(gr*.24+riak*.3+exp(-r*r*3.)*.55)*pudar;}
+vec3 holoSinar(vec3 ro,vec3 rd,out float tb){
+ float den=max(dot(rd.xz,rd.xz),1e-4);tb=dot(HP.xz-ro.xz,rd.xz)/den;vec3 p=ro+rd*tb;
+ float y=(p.y-LY)/3.5;if(y<0.||y>1.)return vec3(0.);
+ float w=mix(.16,1.25,y),d=length(p.xz-HP.xz);
+ return HW*exp(-pow(d/w,2.)*2.5)*(1.-y)*(1.-y)*.17*(.7+.3*sin(p.y*28.-T*5.));}
 void main(){
  vec2 f=gl_FragCoord.xy;vec3 col=latar(f);
  vec2 uv=(f-C)/S;vec3 ro=vec3(0.,0.,6.);vec3 rd=normalize(vec3(uv,-2.6));
+ float tKena=1e9,liput=0.;vec3 warnaKeping=vec3(0.);
  vec3 oc=ro-B.xyz;float b=dot(oc,rd),c=dot(oc,oc)-B.w*B.w,h=b*b-c;
  if(h>0.){
   float t=max(-b-sqrt(h),0.),t1=-b+sqrt(h),px=1./(2.6*S),dekat=1e5,tk=0.;bool kena=false;
@@ -1318,7 +1345,7 @@ void main(){
    if(rasio<dekat){dekat=rasio;tk=t;}
    if(d<.0007*t){kena=true;break;}
    t+=d*.92;if(t>t1)break;}
-  float liput=kena?1.:clamp(1.-dekat,0.,1.);
+  liput=kena?1.:clamp(1.-dekat,0.,1.);tKena=kena?t:tk;
   if(liput>0.){
    vec3 p=ro+rd*(kena?t:tk);vec2 m=peta(p);vec3 n=normal(p);
    vec3 L=normalize(vec3(-.5,.78,.62));vec3 base=warna(m.y);
@@ -1333,8 +1360,18 @@ void main(){
    s+=vec3(1.)*spe*.55;
    s+=vec3(.3,.72,.66)*pow(1.-nv,3.)*.14*ao;
    s=1.-exp(-s*1.35);
-   col=mix(col,s,liput);}
+   warnaKeping=s;}
  }
+ /* hologram: bagian di belakang keping tertutup, bagian di depan tembus tipis */
+ vec3 hb=vec3(0.),hf=vec3(0.);
+ vec3 o2=ro-HP;float b2=dot(o2,rd),h2=b2*b2-(dot(o2,o2)-HR*HR);
+ if(h2>0.){float s2=sqrt(h2),ta=-b2-s2,tz=-b2+s2;hb+=holoBola(ro+rd*tz,rd,.42);vec3 dp=holoBola(ro+rd*ta,rd,1.);if(ta<tKena)hf+=dp;else hb+=dp;}
+ float tp,tb;vec3 la=holoLantai(ro,rd,tp),si=holoSinar(ro,rd,tb);
+ if(tp<tKena)hf+=la;else hb+=la;if(tb<tKena)hf+=si;else hb+=si;
+ float kedip=(.9+.1*sin(T*21.)*sin(T*6.7))*(.74+.26*sin(f.y*1.6-T*7.))*mix(1.,1.3,smoothstep(3.,4.,U));
+ col+=hb*kedip*(1.-liput);
+ col=mix(col,warnaKeping,liput);
+ col+=hf*kedip*mix(1.,.5,liput);
  col=pow(max(col,0.),vec3(1./2.2));
  col+=(hash(f+fract(T))-.5)*.012;
  gl_FragColor=vec4(col,1.);}`;
@@ -1360,11 +1397,11 @@ const KUNCI=[
  [[[1.05,-.72,.4],[-.6,-.8,2.6]], [[1.25,-1.0,-.8],[-.4,-.6,2.9]],[[1.3,-.95,-.9],[-.5,-.4,3.0]], [[1.2,-1.05,-.6],[-.3,-.5,2.9]], [[.5,-.5,0],[0,0,PI]]]];
 const WARNA=["#e7eae3","#c9b48a","#11535b","#3aa99b"].map(h=>[1,3,5].map(i=>Math.pow(parseInt(h.substr(i,2),16)/255,2.2)));
 
-let uR,uT,uC,uS,uP,uQ,uK,uB,dpr=1,lebar=0,tinggi=0,cx=0,cy=0,skala=1;
+let uR,uT,uC,uS,uP,uQ,uK,uB,uU,dpr=1,lebar=0,tinggi=0,cx=0,cy=0,skala=1;
 if(prog){
  gl.useProgram(prog);const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  const la=gl.getAttribLocation(prog,"a");gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,0,0);
- const u=n=>gl.getUniformLocation(prog,n);uR=u("R");uT=u("T");uC=u("C");uS=u("S");uP=u("P");uQ=u("Q");uK=u("K");uB=u("B");
+ const u=n=>gl.getUniformLocation(prog,n);uR=u("R");uT=u("T");uC=u("C");uS=u("S");uP=u("P");uQ=u("Q");uK=u("K");uB=u("B");uU=u("U");
  gl.uniform3fv(uK,new Float32Array(WARNA.flat()));
 }
 let dprMaks=Math.min(devicePixelRatio||1,1.75);
@@ -1398,7 +1435,7 @@ function susun(s,T){
   const M=kali(G,kali(rZ(r[2]),kali(rY(r[1]),rX(r[0]))));
   const c=pakai(G,p);pusat.push(c);Pbuf.set(c,k*3);Qbuf.set(M,k*9);mxp+=c[0]/4;myp+=c[1]/4;mzp+=c[2]/4;}
  let rad=0;for(const c of pusat)rad=Math.max(rad,Math.hypot(c[0]-mxp,c[1]-myp,c[2]-mzp));
- gl.uniform3fv(uP,Pbuf);gl.uniformMatrix3fv(uQ,false,Qbuf);gl.uniform4f(uB,mxp,myp,mzp,rad+.9);gl.uniform1f(uT,T);
+ gl.uniform3fv(uP,Pbuf);gl.uniformMatrix3fv(uQ,false,Qbuf);gl.uniform4f(uB,mxp,myp,mzp,rad+.9);gl.uniform1f(uT,T);gl.uniform1f(uU,s);
 }
 let jalan=false,akhir=0,jmlBingkai=0,jmlWaktu=0,muncul=false;
 let yLalu=scrollY,laju=0,blurLalu=-1;const judul=[...cerita.querySelectorAll("h1,h2")];
