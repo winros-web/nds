@@ -699,6 +699,139 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
  #isi .an-jalur tr>th,#isi .an-jalur tr>td:has(details[open]) {grid-column:1/-1}
 }
 </style>
+<style id="nds-tombol-timbul">
+:root {
+  --nds-edge:#68877d; --nds-border:#9caea5; --nds-gloss:rgb(255 255 255 / .8);
+  --nds-shade:rgb(19 65 48 / .08); --nds-cast:rgb(24 49 40 / .12);
+  --nds-face:#f4f9f5; --nds-type:#174b3f; --nds-ring:#00694f;
+  --nds-delta:#ad232c; --nds-depth:2px;
+}
+:root[data-tema=dark], #isi .rail, #masuk {
+  --nds-edge:#060f10; --nds-border:#57766d; --nds-gloss:rgb(201 255 231 / .13);
+  --nds-shade:rgb(0 0 0 / .14); --nds-cast:rgb(0 0 0 / .24);
+  --nds-face:#24403c; --nds-type:#daf5e6; --nds-ring:#92edbd;
+}
+:root[data-tema=dark] { --nds-delta:#ff9f9f; }
+:is(#isi,#masuk) :is(button,a[href],select,summary),#keAtas,.nds-tujuan-baris {
+  border:1px solid var(--nds-border)!important;
+  border-radius:12px;
+  background-image:linear-gradient(180deg,var(--nds-gloss),transparent 45%,var(--nds-shade))!important;
+  box-shadow:inset 0 1px 0 var(--nds-gloss),0 var(--nds-depth) 0 var(--nds-edge),0 3px 5px var(--nds-cast)!important;
+  cursor:pointer;
+}
+#isi #konten a[href],#isi #konten summary,#isi #menu .an-nav summary,#isi #menu .an-nav a:not([aria-current]),#isi #riwayatBulan {
+  background-color:var(--nds-face); color:var(--nds-type);
+  text-decoration:none;
+}
+#isi #konten :is(a[href],summary) {
+  padding:5px 10px;
+  border-radius:10px;
+  margin-block:2px;
+  font-weight:650;
+  line-height:1.35;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+#isi #konten :is(.an-buka,.unduh,.an-keputusan,.ke-kartu,.tombol-kep) {
+  display:inline-flex;align-items:center;justify-content:center;gap:.4em;vertical-align:middle;
+  min-height:32px;text-align:center;
+}
+#isi #konten .an-keputusan {border-radius:20px;background-color:var(--an-tint)}
+#isi #konten .an-cat {line-height:1.9}
+#isi #menu .an-nav summary {margin:3px 0 7px;padding:7px 10px;line-height:1.3;gap:10px}
+#isi #menu .an-nav a {margin:3px 0 6px}
+#isi #konten .an-tren a {display:flex;font-weight:550}
+#isi #konten .an-tren strong {margin-left:auto}
+#isi #konten .an-tabs {gap:5px}
+#isi #konten .an-tabs button {min-width:0}
+#isi #konten .rinci-chip {gap:7px}
+#isi #konten .tabelwadah th a {display:inline-block}
+#isi #konten .an-banding th a {display:inline-flex;align-items:center}
+#isi #konten .an-kasus summary {display:list-item;list-style-position:inside;width:fit-content}
+#isi #konten .an-kasus dl {text-align:left}
+#isi :is(button,.unduh):not(.pil-kep) {line-height:1.25;text-align:center}
+#isi,#isi :where(*):not(svg,use,path),#isi #konten [data-label]::before,#keAtas,
+#masuk :is(label,button,p,h1,h2,strong) {text-transform:uppercase!important}
+#masuk input {text-transform:none}
+#isi #menu .an-nav summary,#isi .info {letter-spacing:.025em}
+#isi #konten .nds-nominal {display:block}
+#isi :is(button,a,summary) > svg {flex-shrink:0;vertical-align:middle}
+#isi .an-tabs button[aria-pressed=true],#isi .kep-tab[aria-selected=true],#isi .rinci-chip button[aria-pressed=true] {font-weight:750}
+#isi .baris-bulan,#isi .baris-rinci,#isi .kartu-klik {cursor:pointer}
+#isi .nds-tujuan-baris {display:inline-flex;align-items:center;max-width:100%;gap:8px;padding:6px 9px;background-color:var(--nds-face);color:var(--nds-type);font-weight:700;text-align:left;line-height:1.35}
+#isi .nds-tujuan-baris::after {content:"";display:inline-block;width:.44em;height:.44em;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-inline:2px}
+#isi .baris-rinci .nds-tujuan-baris::after {transform:rotate(45deg)}
+#isi .baris-rinci[aria-expanded=true] .nds-tujuan-baris::after {transform:rotate(225deg)}
+#isi tr.baris-rinci>th:has(.nds-tujuan-baris)::after {content:none}
+#isi #konten .dua-kartu a {text-align:center;overflow-wrap:anywhere}
+#isi #konten .dua-kartu a[aria-current],#isi #konten .an-filter a[aria-current],#isi #konten .an-tabs button[aria-pressed=true][data-metrik] {
+  --nds-gloss:rgb(255 255 255 / .13);
+  background-color:var(--an-accent);color:var(--an-panel);
+}
+#isi #konten .buka-audit {padding:5px 10px;background-color:var(--nds-face);color:var(--nds-type);opacity:1}
+@media(hover:hover) {
+  :is(#isi,#masuk) :is(button:not(:disabled),a[href],select:not(:disabled),summary):hover,
+  #isi :is(.baris-bulan,.baris-rinci):hover .nds-tujuan-baris {border-color:var(--nds-ring)!important}
+}
+:is(#isi,#masuk) :is(button:not(:disabled),a[href],summary):active,#keAtas:active,#isi :is(.baris-bulan,.baris-rinci):active .nds-tujuan-baris {
+  translate:0 var(--nds-depth);
+  box-shadow:inset 0 1px 3px var(--nds-cast),0 0 0 var(--nds-edge)!important;
+}
+:is(#isi,#masuk) :is(button,select):disabled,:is(#isi,#masuk) [aria-disabled=true] {
+  background-image:none!important;box-shadow:none!important;cursor:default;
+}
+:is(#isi,#masuk) :is(button,a[href],select,summary):focus-visible,#keAtas:focus-visible,
+#isi :is(.baris-bulan,.baris-rinci):focus-visible .nds-tujuan-baris {
+  outline:2px solid var(--nds-ring)!important;outline-offset:2px;
+}
+#isi #konten table {font-variant-numeric:tabular-nums lining-nums}
+#isi #konten table :is(th,td) {vertical-align:middle}
+#isi {--nds-garis:color-mix(in srgb,var(--an-line) 63%,var(--an-panel))}
+#isi {--nds-total:color-mix(in srgb,var(--an-accent) 9%,var(--an-panel));--nds-tinjau:color-mix(in srgb,var(--nds-delta) 9%,var(--an-panel))}
+#isi #konten table :is(tfoot tr,tr.baris-jumlah)>:is(td,th) {background-color:var(--nds-total)}
+#isi #konten :is(.an-metrik:first-child,.ringkas-ek .kartu:has(.nds-utama):first-child) {background-color:var(--nds-total)}
+#isi #konten table tr>td.nds-selisih,#isi #konten .ringkas-ek .kartu:has(.angka.nds-selisih) {background-color:var(--nds-tinjau)}
+#isi #konten :is(.an-status,.pil,.sub-uang).nds-selisih {background-color:var(--nds-tinjau);border-radius:6px}
+#isi #konten table tr>:is(th,td)+:is(th,td) {border-inline-start:1px solid var(--nds-garis)}
+@media(max-width:1199px) {
+ #isi #konten table.an-banding:not(.an-jalur) tbody tr>:is(th,td) {border-inline-start:0}
+ #isi #konten table.an-banding:not(.an-jalur) tbody tr>td:nth-child(3),
+ #isi #konten table.an-banding:not(.an-jalur) tbody tr>td:nth-child(5) {border-inline-start:1px solid var(--nds-garis);padding-inline-start:9px}
+}
+@media(max-width:620px) {
+ #isi #konten table.an-jalur tbody tr>:is(th,td) {border-inline-start:0}
+}
+@media(max-width:600px) {
+ #isi #konten table.an-toko :is(tbody,tfoot) tr>:is(th,td) {border-inline-start:0}
+ #isi #konten table.an-toko :is(tbody,tfoot) tr>td:nth-child(odd) {border-inline-start:1px solid var(--nds-garis);padding-inline-start:9px}
+}
+#isi #konten table thead th,#isi #konten table tfoot :is(th,td),#isi #konten tr.baris-jumlah>:is(th,td) {font-weight:750}
+#isi #konten :is(h2,h3,h4) {font-weight:720}
+#isi #konten .nds-utama {font-weight:750}
+#isi #konten table tr>:is(th,td)[data-nds-align=kanan],#isi #konten .nds-nominal {
+  text-align:right!important;font-variant-numeric:tabular-nums lining-nums;
+}
+#isi #konten table tr>:is(th,td)[data-nds-align=tengah] {text-align:center!important}
+#isi #konten table tr>:is(th,td)[data-nds-align=kiri] {text-align:left!important}
+#isi #konten table tr>td[data-nds-uang] {text-align:right!important}
+#isi #konten .nds-selisih,#isi #konten .nds-selisih :is(.mu,strong,b) {color:var(--nds-delta)!important;font-weight:750}
+#isi #konten .nds-selisih::before {color:var(--an-quiet,var(--muted))}
+#isi #konten .an-metrik dd {text-align:right;font-variant-numeric:tabular-nums}
+#isi #konten .an-metrik small {display:block;text-align:right}
+@media(max-width:620px) {
+  #pembuka .l1,#pembuka .l2 {left:20px;right:20px;text-align:center}
+  #pembuka .l2 {top:49px}
+  #pembuka .l3 {left:16px;letter-spacing:.18em}
+  #pembuka .l4 {right:16px;letter-spacing:.18em}
+  #isi #konten :is(.an-buka,.unduh,.an-keputusan,.ke-kartu) {min-height:36px}
+  #isi #konten .an-tabs button {padding-inline:5px}
+  #isi #konten .an-banding tr>td[data-label]::before,#isi #konten .an-toko tr>td[data-label]::before {text-align:inherit;font-weight:550}
+}
+@media(forced-colors:active) {
+  :is(#isi,#masuk) :is(button,a[href],select,summary),#isi .nds-tujuan-baris {border:1px solid ButtonText!important}
+  #isi #konten .nds-selisih {text-decoration:underline}
+}
+
+</style>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></symbol>
@@ -763,7 +896,7 @@ const KUNCI = "dashboard-nds-token";
 const rp = n => (n < 0 ? "-" : "") + "RP " + Math.round(Math.abs(n || 0)).toLocaleString("id-ID");
 const jml = n => Math.round(n || 0).toLocaleString("id-ID");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const NAMA_BULAN = {"01":"JAN","02":"FEB","03":"MAR","04":"APR","05":"MEI","06":"JUN","07":"JUL","08":"AGU","09":"SEP","10":"OKT","11":"NOV","12":"DES"};
+const NAMA_BULAN = {"01":"Jan","02":"Feb","03":"Mar","04":"Apr","05":"Mei","06":"Jun","07":"Jul","08":"Agu","09":"Sep","10":"Okt","11":"Nov","12":"Des"};
 const bln = b => b ? NAMA_BULAN[b.slice(5,7)] + " " + b.slice(0,4) : "-";
 let DATA = null, MENU = "ringkasan";
 
@@ -784,7 +917,7 @@ async function tampilMasuk() {
     document.getElementById("kode").hidden = !atur;
     document.getElementById("sandi2").hidden = !atur;
     document.getElementById("judulMasuk").textContent = atur ? "Atur sandi pertama" : "Masuk ke dashboard";
-    document.getElementById("tombolMasuk").textContent = atur ? "SIMPAN SANDI" : "MASUK";
+    document.getElementById("tombolMasuk").textContent = atur ? "Simpan sandi" : "Masuk";
   } catch (e) { document.getElementById("pesanMasuk").textContent = "SERVER NDS TIDAK TERJANGKAU"; }
 }
 
@@ -814,8 +947,8 @@ async function muat() {
   document.getElementById("masuk").hidden = true;
   document.getElementById("isi").hidden = false;
   const t = new Date(DATA.dibuat);
-  document.getElementById("infoData").textContent = "DATA PER " + t.toLocaleString("id-ID", {dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta"}).toUpperCase() + " WIB"
-    + (DATA.galat && DATA.galat.length ? " · " + DATA.galat.length + " SUMBER GAGAL DIBACA" : "");
+  document.getElementById("infoData").textContent = "Data per " + t.toLocaleString("id-ID", {dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta"}) + " WIB"
+    + (DATA.galat && DATA.galat.length ? " · " + DATA.galat.length + " sumber gagal dibaca" : "");
   gambarMenu();
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
@@ -1813,7 +1946,7 @@ air(sampul);
    Hanya mengubah susunan tampilan; angka dan isi data tidak diubah. Aman dijalankan berulang (penanda data-r). */
 (()=>{"use strict";
 const konten=document.getElementById("konten");if(!konten)return;
-const BLN={"01":"JAN","02":"FEB","03":"MAR","04":"APR","05":"MEI","06":"JUN","07":"JUL","08":"AGU","09":"SEP","10":"OKT","11":"NOV","12":"DES"};
+const BLN={"01":"Jan","02":"Feb","03":"Mar","04":"Apr","05":"Mei","06":"Jun","07":"Jul","08":"Agu","09":"Sep","10":"Okt","11":"Nov","12":"Des"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tandai=el=>{if(el.dataset.r)return false;el.dataset.r=1;return true;};
 const daftarToko=()=>new Set((typeof DATA!=="undefined"&&DATA&&DATA.toko)||[]);
@@ -1867,6 +2000,70 @@ function rapiTeks(){
   if(c.tagName==="TD"&&t&&t.length<=26&&!/\s/.test(t)&&/\d/.test(t)&&/[-\/.]/.test(t)||/^\d{1,2} [A-Za-z]{3} \d{4}(, \d\d\.\d\d)?$/.test(t)||/^[A-Za-z]{3} \d{4}$/.test(t)||(c.tagName==="TH"&&t.length<=14&&!c.querySelector("br")))c.classList.add("utuh");
   c.dataset.pendek=1;});
 }
+const ndsRupiah = /^(?:[−–+-]\s*)?Rp\.?\s*[−–+-]?\s*[\d.]+(?:,\d+)?$/i;
+const ndsAngka = /^[−–+-]?\s*[\d.]+(?:,\d+)?(?:\s*%)?$/;
+function ndsJenisKolom(label, sampel, index) {
+  if (/^(nomor|no[. ]|kode|nama|toko$|jenis|temuan|penyebab|keterangan|uraian|akun|dokumen$|bagian|pembanding$|sumber|alasan|cakupan|rencana|hasil|tindakan|contoh)/i.test(label)) return 'kiri';
+  if (/^(tanggal|tgl\b|masa\b|bulan$|periode$|status|ditahan|jumlah (faktur|dokumen|baris|toko)|dokumen accurate|faktur pajak coretax|pesanan$|pesanan berbeda|baris berbeda|berkas|rincian$|berikutnya|unduh|buka$|perlu diperiksa|tindak lanjut|mutasi$|faktur$|per berkas|semua berkas)/i.test(label)) return 'tengah';
+  if (/^(selisih|sisa ppn|nilai\b|nominal|dpp\b|ppn\b|penjualan|pembelian|penerimaan|beban\b|perubahan|harus disetor|sudah disetor|duit|kurang|lebih bayar|penghasilan|ditarik|lain-lain|saldo|sisa utang|sisa piutang|%$)/i.test(label)) return 'kanan';
+  if (sampel.length && sampel.every(c=>ndsRupiah.test(c.textContent.trim())||ndsAngka.test(c.textContent.trim()))) return 'kanan';
+  return index===0?'kiri':'';
+}
+function ndsTandaiUang(el, label) {
+  const t=el.textContent.trim(), delta=/^selisih(?:\b|¹)|^(?:sisa|belum terjelaskan)(?: ppn| belum terjelaskan)?$|^(?:baris|pesanan|faktur|dokumen) berbeda$/i.test(label);
+  if (ndsRupiah.test(t)) el.setAttribute('data-nds-uang','');
+  if (!delta) return;
+  const nilai=el.querySelector('.sub-uang')||el;
+  const teks=nilai.textContent.trim();
+  if ((ndsRupiah.test(teks)||ndsAngka.test(teks)) && /[1-9]/.test(teks)) nilai.classList.add('nds-selisih');
+}
+function ndsPresisi(){
+  for(const table of konten.querySelectorAll('table')){
+    const head=table.tHead?.rows[table.tHead.rows.length-1]; if(!head)continue;
+    const cols=Array.from(head.cells), body=table.tBodies[0], contoh=Array.from(body?.rows||[]).filter(r=>r.cells.length===cols.length).slice(0,8);
+    const align=cols.map((h,i)=>{
+      if(!h.dataset.ndsJenis){
+        const sampel=contoh.map(r=>r.cells[i]).filter(c=>c.textContent.trim()&&!/^[—–-]$/.test(c.textContent.trim()));
+        h.dataset.ndsJenis=ndsJenisKolom(h.textContent.trim(),sampel,i)||'asli';
+        if(h.dataset.ndsJenis!=='asli')h.dataset.ndsAlign=h.dataset.ndsJenis;
+      }
+      return h.dataset.ndsJenis;
+    });
+    for(const section of [...table.tBodies,...(table.tFoot?[table.tFoot]:[])]){
+      for(const tr of section.rows){
+        if(tr.dataset.ndsSiap||tr.cells.length!==cols.length)continue;
+        for(const [i,c] of Array.from(tr.cells).entries()){
+          if(align[i]!=='asli')c.dataset.ndsAlign=align[i];
+          const label=cols[i].textContent.trim();
+          // Sisa piutang, sisa waktu dan sisa utang memiliki arti sendiri.
+          ndsTandaiUang(c,label==='Sisa'&&!table.classList.contains('tabel-ek')?'':label);
+        }
+        if(tr.matches('.baris-bulan,.baris-rinci')&&tr.cells[0]&&!tr.cells[0].querySelector('a,button')){
+          const tag=document.createElement('span');tag.className='nds-tujuan-baris';
+          tag.append(...Array.from(tr.cells[0].childNodes));tr.cells[0].append(tag);
+        }
+        tr.dataset.ndsSiap='1';
+      }
+    }
+  }
+  for(const kartu of konten.querySelectorAll('.ringkas-ek .kartu,.kartu-tunggal')){
+    const nilai=kartu.querySelector('.angka'),label=kartu.querySelector('h3')?.textContent.trim()||'';
+    if(!nilai)continue;
+    if(ndsRupiah.test(nilai.textContent.trim()))nilai.classList.add('nds-nominal','nds-utama');
+    ndsTandaiUang(nilai,label);
+  }
+  for(const s of konten.querySelectorAll('.an-status,.pil')){
+    const t=s.textContent.trim();
+    if(/^selisih$/i.test(t)||(/^[\d.]+\s+(?:pesanan|faktur|baris)\b.*beda/i.test(t)&&/[1-9]/.test(t)))s.classList.add('nds-selisih');
+  }
+  for(const el of konten.querySelectorAll('.pj-angka b,.nominal,.angka,dd')){
+    if(ndsRupiah.test(el.textContent.trim()))el.classList.add('nds-nominal');
+  }
+  for(const el of konten.querySelectorAll('.audit-ringkas .rp-teks,.ket-audit .rp-teks')){
+    if(/(?:\bselisih|\bsisa)\s*[:=]?\s*$/i.test(el.previousSibling?.textContent||'')&&/[1-9]/.test(el.textContent))el.classList.add('nds-selisih');
+  }
+}
+
 function rapikan(){
  const toko=daftarToko();
  /* judul kartu tabel: "KAZERA · Mutasi saldo Shopee (2 dalam 30 hari)" */
@@ -1917,6 +2114,7 @@ function rapikan(){
   k.querySelectorAll("p.kecil").forEach(p=>{if(/^saran/i.test(p.textContent.trim()))p.classList.add("kep-saran");});
  });
  rapiTeks();
+ ndsPresisi();
  /* tabel yang lebih lebar dari kartunya: tanda "geser" + bisa diseret dengan tetikus */
  konten.querySelectorAll(".scroll").forEach(s=>{
   const lebih=s.scrollWidth>s.clientWidth+4;s.classList.toggle("seret",lebih);
@@ -2411,7 +2609,7 @@ const info=document.getElementById("infoData");
 function lalu(){
  if(!info||typeof DATA==="undefined"||!DATA||!DATA.dibuat)return;
  const d=Math.max(0,Math.round((Date.now()-new Date(DATA.dibuat).getTime())/60000));
- const teks=d<1?"BARU SAJA":d<60?d+" MNT LALU":d<1440?Math.floor(d/60)+" JAM "+(d%60?d%60+" MNT ":"")+"LALU":Math.floor(d/1440)+" HARI LALU";
+ const teks=d<1?"Baru saja":d<60?d+" menit lalu":d<1440?Math.floor(d/60)+" jam "+(d%60?d%60+" menit ":"")+"lalu":Math.floor(d/1440)+" hari lalu";
  let s=info.querySelector(".hd-lalu");if(!s){s=document.createElement("span");s.className="hd-lalu";info.append(s);}
  if(s.textContent!==teks)s.textContent=teks;}
 if(info){new MutationObserver(()=>{if(!info.querySelector(".hd-lalu"))lalu();}).observe(info,{childList:true});setInterval(lalu,30000);lalu();}
