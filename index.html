@@ -393,6 +393,8 @@ td.uraian{font-weight:500;font-size:12.5px;line-height:1.5;min-width:16em}
 .scroll.seret tbody tr:nth-child(even)>:first-child{background:color-mix(in srgb,var(--sub) 55%,var(--panel))}
 .scroll.seret tbody tr:hover>:first-child{background:color-mix(in srgb,var(--pale) 55%,var(--panel))}
 #isi td.utuh,#isi th.utuh{white-space:nowrap}
+/* fokus satu kartu */
+.kep-fokus{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:0 0 12px}
 /* Kartu keputusan: semua kotak isi rata kanan-kiri sama lebar dengan pilihan A/B */
 .kep .kep-contoh,.kep .kep-saran,.kep .kep-hasil{max-width:none}
 /* Kotak angka tunggal (Hutang ke Svarna) memakai judul bergaris seperti kartu lain */
@@ -1402,6 +1404,9 @@ const HALAMAN = {
         (b.hasil?'<p class="kep-jalan"><b>Dijalankan'+(b.dijalankan_tgl?' '+esc(b.dijalankan_tgl):'')+':</b> '+esc(b.hasil)+'</p>':'')+
         (b.bukti_selesai?'<p class="kep-jalan kep-bukti"><b>Selesai'+(b.selesai_tgl?' '+esc(b.selesai_tgl):'')+':</b> '+esc(b.bukti_selesai)+'</p>':'')+`</article>`;
     };
+    /* KARTU TUNGGAL (developer 13 Des 2026): #keputusan=<id> dari tautan "Kartu keputusan" hanya menampilkan kartu itu; yang lain disembunyikan */
+    const dipilih=SUBHAL?k.butir.find(b=>b.id===SUBHAL):null;
+    if(dipilih)return `<p class="kep-fokus"><a class="an-buka" href="#keputusan">‹ Semua keputusan</a> <span class="kecil">Menampilkan satu kartu yang dipilih.</span></p><div class="kep-daftar">${kartu(dipilih)}</div>`;
     const grup={menunggu:[],diputuskan:[],dijalankan:[],selesai:[]};
     for(const b of k.butir)(grup[st(b)]||grup.menunggu).push(b);
     if(!grup[kepLembar])kepLembar='menunggu';
