@@ -584,12 +584,12 @@ async function muat() {
 const MENUS = [["keputusan","PERLU KEPUTUSAN"],["audit","AUDIT"],["ringkasan","RINGKASAN"],["accurate","EKUALISASI NDS & SVARNA"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI NDS & SHOPEE"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"],["pajak_status","STATUS LAPOR & BAYAR"],["pajak_kertas","KERTAS KERJA SPT"],["pajak_impor","TEMPLATE IMPOR CORETAX"],["pajak_spt","DAFTAR SPT CORETAX"],["eksekutor","BOT EKSEKUTOR AUDIT"],["pajak_ekualisasi","EKUALISASI NDS & CORETAX"]];
 // Modul gaya Accurate (developer 12 Des 2026): tombol kiri = modul, kartu = sub modul. Warna kartu: hijau transaksi, biru data, oranye alat.
 const MODUL = [
-  {k:'kendali', n:'KENDALI', ikon:'clock', sub:[['keputusan','hijau'],['audit','hijau'],['eksekutor','oranye']]},
+  {k:'kendali', n:'KENDALI', ikon:'clock', sub:[['keputusan','hijau'],['audit','hijau']]},
   {k:'penjualan', n:'PENJUALAN', ikon:'shopping-bag', sub:[['ringkasan','biru'],['retur','hijau'],['control','hijau']]},
   {k:'kas', n:'KAS & SHOPEE', ikon:'wallet', sub:[['shopee','hijau'],['mapping','oranye']]},
   {k:'pajak', n:'PAJAK', ikon:'landmark', sub:[['pajak_status','hijau'],['pajak_kertas','hijau'],['pajak_impor','oranye'],['pajak_spt','biru']]},
   {k:'ekualisasi_ct', n:'EKUALISASI', ikon:'scale', sub:[['pajak_ekualisasi','hijau'],['ekualisasi','hijau'],['accurate','hijau']]},
-  {k:'sistem', n:'SISTEM', ikon:'cpu', sub:[['bot','oranye']]},
+  {k:'sistem', n:'SISTEM', ikon:'cpu', sub:[['bot','oranye'],['eksekutor','oranye']]},
 ];
 const modulDari = m => MODUL.find(g => g.sub.some(([k]) => k === m)) || MODUL[0];
 const judulKartu = k => (MENUS.find(([x]) => x === k)?.[1] || k).toLowerCase().replace(/(^|[\s(&])([a-z])/g, (a, b, c) => b + c.toUpperCase()).replace('Spt','SPT').replace('Nds','NDS').replace('Coretax','Coretax');
