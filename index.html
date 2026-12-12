@@ -94,6 +94,7 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 @keyframes kepBaru{0%,50%{box-shadow:0 0 0 3px #3fe0cf}100%{box-shadow:none}}
 .kep-baru{animation:kepBaru 2s ease-out}
 @media(max-width:790px){.kep-lembar{width:100%}.kep-tab{flex:1;justify-content:center;padding:9px 8px;font-size:11px}}
+.pil.netral{background:rgba(127,127,127,.14);color:var(--muted)}
 </style>
 <meta name="nds-desain" content="meraia-samudra-20261212">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1059,9 +1060,11 @@ const HALAMAN = {
     const a=DATA.audit;
     if(!a||!a.bot)return kosong('Hasil Bot Audit NDS belum tersedia. Audit berjalan setiap hari jam 00.00 WIB.');
     const waktu=v=>v?new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'})+' WIB':'—';
-    const warna={LULUS:'ok',TEMUAN:'buruk','MENUNGGU KEPUTUSAN':'peringatan','BELUM BISA':'peringatan',GAGAL:'buruk'};
+    const warna={LULUS:'ok',TERJELASKAN:'ok',TEMUAN:'buruk','MENUNGGU KEPUTUSAN':'peringatan','BELUM BISA':'peringatan',GAGAL:'buruk'};
     const n=st=>a.bot.filter(b=>b.status===st).length;
-    const kartu=a.bot.map(b=>`<div class="kartu kartu-klik" role="button" tabindex="0" data-ke="audit-${esc(b.kode)}" aria-label="Lihat rincian ${esc(b.kode)}"><h3>${esc(b.kode)} · ${esc(b.nama.replace('BOT AUDIT ',''))}</h3><div class="angka">${jml(b.jumlah_temuan)}</div><p class="kecil"><span class="titik ${warna[b.status]||'peringatan'}"></span>${esc(b.status)} · ${jml(b.diperiksa)} diperiksa</p></div>`).join('');
+    const kartuSatu=b=>`<div class="kartu kartu-klik" role="button" tabindex="0" data-ke="audit-${esc(b.kode)}" aria-label="Lihat rincian ${esc(b.kode)}"><h3>${esc(b.kode)} · ${esc(b.nama.replace('BOT AUDIT ',''))}</h3><div class="angka">${jml(b.jumlah_temuan)}</div><p class="kecil"><span class="titik ${warna[b.status]||'peringatan'}"></span>${esc(b.status)} · ${jml(b.diperiksa)} diperiksa</p></div>`;
+    const botA=a.bot.filter(b=>b.sumber!=='ekualisasi'), botE=a.bot.filter(b=>b.sumber==='ekualisasi');
+    const kartu=botA.map(kartuSatu).join(''), kartuE=botE.map(kartuSatu).join('');
     const nilai=v=>v===null||v===undefined||v===''?'—':rp(Number(v));
     /* RAPI AUDIT (BEN 12 Des 2026, developer "jelek banget, pastikan presisi"): keterangan di luar kotak tabel,
        huruf biasa, status jadi kapsul, kolom yang kosong semua disembunyikan, tanggal & rupiah format Indonesia. */
@@ -1072,8 +1075,9 @@ const HALAMAN = {
       .replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g,(_,y,mo,d)=>(+d)+' '+BLN_A[+mo]+' '+y)
       .replace(/\b(\d{4})-(\d\d)\b(?!-)/g,(_,y,mo)=>BLN_A[+mo]+' '+y)
       .replace(/Rp(-?)(\d{1,3}(?:,\d{3})+|\d+)/g,(_,neg,n)=>'<span class="rp-teks'+(neg&&n!=='0'?' negatif':'')+'">'+(neg&&n!=='0'?'−':'')+'Rp'+n.replace(/,/g,'.')+'</span>');
-    const KELAS_ST={LULUS:'ok',TEMUAN:'buruk','MENUNGGU KEPUTUSAN':'peringatan','BELUM BISA':'peringatan',GAGAL:'buruk'};
-    const KOLOM=[['jenis','Jenis'],['nomor','Nomor'],['toko','Toko'],['tanggal','Tanggal'],['keterangan','Keterangan'],['nilai','Nilai']];
+    const KELAS_ST={LULUS:'ok',TERJELASKAN:'ok',TEMUAN:'buruk','MENUNGGU KEPUTUSAN':'peringatan','BELUM BISA':'peringatan',GAGAL:'buruk'};
+    const KOLOM=[['jenis','Jenis'],['nomor','Nomor'],['toko','Toko'],['tanggal','Tanggal'],['keterangan','Keterangan'],['nilai','Nilai'],['golongan','Tindak lanjut']];
+    const KELAS_GOL={EKSEKUSI:'ok','KEPUTUSAN':'peringatan','BUKAN SELISIH':'netral'};
     /* ringkasan per toko per bulan (Shopee / Accurate / selisih) -> tabel kecil, bukan kalimat panjang */
     const ringkasSaldo=r=>{
       const RE=/^(.+?) (\d{4}-\d\d): Shopee Rp(-?[\d,]+) \/ Accurate Rp(-?[\d,]+) \/ selisih Rp(-?[\d,]+)$/;
@@ -1083,14 +1087,14 @@ const HALAMAN = {
         m.map(x=>`<tr${Number(x[5].replace(/,/g,''))?' class="ada-selisih"':''}><th scope="row">${esc(x[1])}</th><td class="tgl-audit">${esc(tgl(x[2]))}</td>${uangT(x[3])}${uangT(x[4])}${uangT(x[5])}</tr>`).join('')+'</tbody></table></div>';
     };
     const kodeMono=v=>/^[0-9A-Z]{10,}$/.test(v)&&/\d/.test(v);
-    const rinci=a.bot.map(b=>{
+    const rinciSatu=b=>{
       const t=(b.temuan||[]).map(x=>{const y={...x};
         /* nomor yang hanya mengulang toko/periode tidak ditampilkan dua kali */
         if(y.nomor&&(y.nomor===y.tanggal||y.nomor===((y.toko||'')+' '+(y.tanggal||'')).trim()))y.nomor='';return y;});
       const ada=k=>t.some(x=>x[k]!==null&&x[k]!==undefined&&x[k]!=='');
       const kol=KOLOM.filter(([k])=>k==='jenis'||k==='keterangan'||ada(k));
       const sel=(x,k)=>k==='jenis'?`<th scope="row">${esc(x.jenis)}</th>`:k==='keterangan'?`<td class="uraian ket-audit">${teksA(x.keterangan)}</td>`:
-        k==='nilai'?`<td>${nilai(x.nilai)}</td>`:k==='tanggal'?`<td class="tgl-audit">${esc(tgl(x.tanggal))}</td>`:
+        k==='nilai'?`<td>${nilai(x.nilai)}</td>`:k==='golongan'?`<td class="tgl-audit"><span class="pil ${KELAS_GOL[x.golongan]||'netral'}"><i></i>${esc(x.golongan)}</span></td>`:k==='tanggal'?`<td class="tgl-audit">${esc(tgl(x.tanggal))}</td>`:
         k==='nomor'?`<td class="${kodeMono(x.nomor||'')?'nomor-audit':'tgl-audit'}">${esc(x.nomor||'')}</td>`:`<td>${esc(x[k]||'')}</td>`;
       const ringkas=String(b.ringkas||'').split(/;\s*/).filter(Boolean);
       const ket=`<div class="audit-ket"><p class="audit-uraian">${teksA(b.uraian)}</p>`+
@@ -1104,10 +1108,13 @@ const HALAMAN = {
       const judul=`<h3><span class="h-toko">${esc(b.kode)}</span><span class="audit-nama">${esc(b.nama.replace(/^BOT AUDIT /,''))}</span>`+
         `<span class="pil ${KELAS_ST[b.status]||'peringatan'}"><i></i>${esc(b.status)}${b.jumlah_temuan?' · '+jml(b.jumlah_temuan):''}</span></h3>`;
       return `<section class="tabelwadah audit-bot" id="audit-${esc(b.kode)}">${judul}${ket}${tabel}</section>`;
-    }).join('');
+    };
+    const rinci=botA.map(rinciSatu).join(''), rinciE=botE.map(rinciSatu).join('');
     return `<p class="kecil">Audit hanya-baca setiap hari jam 00.00 WIB sampai selesai. Audit terakhir: ${waktu(a.mulai)} – ${waktu(a.selesai)} · ${n('LULUS')} lulus, ${n('TEMUAN')} ada temuan, ${n('MENUNGGU KEPUTUSAN')} menunggu keputusan${n('BELUM BISA')?', '+n('BELUM BISA')+' belum bisa':''}. Dokumen dua hari terakhir belum dihitung (masih diproses bot).</p>`+
       (a.galat_bahan?.length?'<section class="tabelwadah sumber-gagal"><h3>Sumber audit gagal dibaca</h3>'+a.galat_bahan.map(g=>'<p>'+esc(g)+'</p>').join('')+'</section>':'')+
-      `<div class="kisi">${kartu}</div>`+rinci;
+      `<div class="kisi">${kartu}</div>`+
+      (botE.length?`<div class="bag-head"><h2>Audit ekualisasi</h2><span class="kecil">BOT AUDIT EKUALISASI · penyebab selisih Accurate vs Coretax · tiap 60 menit${a.ekualisasi_selesai?' · terakhir '+esc(waktu(a.ekualisasi_selesai)):''}</span></div><div class="kisi">${kartuE}</div>`:'')+
+      rinci+(botE.length?'<div class="bag-head"><h2>Rincian audit ekualisasi</h2><span class="kecil">tindak lanjut dijalankan BOT EKSEKUTOR AUDIT</span></div>'+rinciE:'');
   },
   control() {
     const c=DATA.control;
@@ -1875,6 +1882,11 @@ nav#menu.hd-pil-aktif button.aktif::after{display:none}
 .hd-lalu{margin-left:8px;padding-left:8px;border-left:1px solid currentColor;opacity:.75;white-space:nowrap}
 @media (max-width:600px){.hd-lalu{display:block;margin:2px 0 0;padding:0;border:0}}
 @media (prefers-reduced-motion:reduce){.share .track i,.tabelwadah.timbul tbody tr{animation:none!important;opacity:1!important;transform:none!important;transition:none!important}nav#menu .hd-pil{transition:none}}
+.tabel-audit.k7{table-layout:fixed;min-width:980px}
+.tabel-audit.k7 .c-jenis{width:14%}.tabel-audit.k7 .c-nomor{width:13%}.tabel-audit.k7 .c-toko{width:9%}
+.tabel-audit.k7 .c-tanggal{width:10%}.tabel-audit.k7 .c-nilai{width:11%}.tabel-audit.k7 .c-golongan{width:13%}
+.tabel-audit.k7 .c-keterangan{width:auto}
+.tabel-audit td .pil{white-space:nowrap}
 </style>
 <script id="hidup-dasbor">
 (()=>{"use strict";
