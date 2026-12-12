@@ -450,6 +450,7 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
 .pj-catatan summary{cursor:pointer;font-weight:700}
 .pj-langkah{margin:6px 0 0;padding-left:20px;line-height:1.7}
 .pj-xml{margin-right:8px;white-space:nowrap}
+.pj-ringkas{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
 @media(max-width:790px){.pj-angka{grid-template-columns:1fr}}
 </style>
 </head>
@@ -570,10 +571,10 @@ async function muat() {
   gambarMenu();
 }
 
-const MENUS = [["keputusan","PERLU KEPUTUSAN"],["audit","AUDIT"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"],["pajak_status","STATUS LAPOR & BAYAR"],["pajak_kertas","KERTAS KERJA SPT"],["pajak_impor","TEMPLATE IMPOR CORETAX"],["pajak_spt","DAFTAR SPT CORETAX"]];
+const MENUS = [["keputusan","PERLU KEPUTUSAN"],["audit","AUDIT"],["ringkasan","RINGKASAN"],["accurate","PENJUALAN & PEMBELIAN"],["shopee","SALDO SHOPEE"],["ekualisasi","EKUALISASI"],["mapping","MAPPING AKUN"],["control","CONTROL PENGIRIMAN"],["retur","RETUR & GAGAL KIRIM"],["bot","STATUS BOT"],["pajak_status","STATUS LAPOR & BAYAR"],["pajak_kertas","KERTAS KERJA SPT"],["pajak_impor","TEMPLATE IMPOR CORETAX"],["pajak_spt","DAFTAR SPT CORETAX"],["eksekutor","BOT EKSEKUTOR AUDIT"]];
 // Modul gaya Accurate (developer 12 Des 2026): tombol kiri = modul, kartu = sub modul. Warna kartu: hijau transaksi, biru data, oranye alat.
 const MODUL = [
-  {k:'kendali', n:'KENDALI', ikon:'clock', sub:[['keputusan','hijau'],['audit','hijau']]},
+  {k:'kendali', n:'KENDALI', ikon:'clock', sub:[['keputusan','hijau'],['audit','hijau'],['eksekutor','oranye']]},
   {k:'penjualan', n:'PENJUALAN', ikon:'shopping-bag', sub:[['ringkasan','biru'],['accurate','hijau'],['retur','hijau'],['control','hijau']]},
   {k:'kas', n:'KAS & SHOPEE', ikon:'wallet', sub:[['shopee','hijau'],['ekualisasi','hijau'],['mapping','oranye']]},
   {k:'pajak', n:'PAJAK', ikon:'landmark', sub:[['pajak_status','hijau'],['pajak_kertas','hijau'],['pajak_impor','oranye'],['pajak_spt','biru']]},
@@ -581,7 +582,7 @@ const MODUL = [
 ];
 const modulDari = m => MODUL.find(g => g.sub.some(([k]) => k === m)) || MODUL[0];
 const judulKartu = k => (MENUS.find(([x]) => x === k)?.[1] || k).toLowerCase().replace(/(^|[\s(&])([a-z])/g, (a, b, c) => b + c.toUpperCase()).replace('Spt','SPT').replace('Coretax','Coretax');
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark', control:'truck'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark', control:'truck', eksekutor:'cpu'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -959,6 +960,18 @@ const HALAMAN = {
         return bungkusTabel(t+' · '+judul+(r?' ('+jml(r.jumlah)+' dalam '+r.hari+' hari)':''),rows?'<table>'+kepala(['No pesanan','Status','Solusi','Alasan','No. retur penjualan Accurate','No. retur pembelian Accurate','Dana','Tipe transaksi Accurate','No. pengembalian dana Accurate'])+'<tbody>'+rows+'</tbody></table>':kosong(r?'Tidak ada rincian '+judul.toLowerCase()+' pada periode ini.':'Data belum tersedia.'));
       }).join('');
     }).join('');
+  },
+  eksekutor() {
+    const E=DATA.eksekutor;
+    if(!E)return kosong('BOT EKSEKUTOR AUDIT belum pernah berjalan.');
+    const kelas=t=>/GAGAL/.test(t)?'buruk':/KEPUTUSAN|MENUNGGU|RENCANA/.test(t)?'peringatan':/BUKAN/.test(t)?'netral':'';
+    const pil=t=>`<span class="pil ${kelas(t)}"><i></i>${esc(t)}</span>`;
+    const ringkas=Object.entries(E.ringkas||{}).map(([k,v])=>`<span class="pil ${kelas(k)}"><i></i>${esc(k)} · ${jml(v)}</span>`).join(' ');
+    const urut={GAGAL:0,DIEKSEKUSI:1,'MENUNGGU PUTARAN BERIKUT':2,RENCANA:3,KEPUTUSAN:4,'BUKAN SELISIH':5};
+    const butir=[...(E.butir||[])].sort((a,b)=>(urut[a.status]??9)-(urut[b.status]??9));
+    const baris=butir.map(b=>`<tr><td>${pil(b.status)}</td><td class="utuh"><b>${esc(b.kode)} ${esc(b.jenis||'')}</b></td><td>${esc(b.nomor||'')}</td><td>${esc(b.toko||'')}</td><td>${esc(b.rencana||'')}</td><td>${esc(b.hasil||'')}</td></tr>`).join('');
+    return `<p class="kecil">BOT EKSEKUTOR AUDIT membaca hasil semua bot audit, lalu menyelesaikan temuan yang aturannya sudah jelas (cadangan dulu, baca ulang, DPP 11/12 dijaga). Temuan di luar aturan tidak diubah dan menunggu keputusan. Putaran terakhir ${esc((E.dibuat||'').replace('T',' ').slice(0,16))} (mode ${esc(E.mode||'')}), audit ${esc((E.audit_selesai||'').replace('T',' ').slice(0,16))}.</p><div class="pj-ringkas">${ringkas}</div>`+
+      bungkusTabel('Temuan dan tindakan',`<table>${kepala(['Status','Temuan','Nomor','Toko','Tindakan','Hasil'])}<tbody>${baris}</tbody></table>`);
   },
   pajak_status() {
     const L=DATA.lapor_pajak;
