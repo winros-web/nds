@@ -1323,6 +1323,17 @@ const angka=(v,format=rp)=>Number.isFinite(v)?format(v):'—';
 const jumlahKolom=(rows,key)=>rows.length && rows.every(x=>Number.isFinite(x[key]))?rows.reduce((a,x)=>a+x[key],0):null;
 const tokoBadge=t=>`<span class="store-id"><span class="store-initial" aria-hidden="true">${esc(t.slice(0,2))}</span>${esc(t)}</span>`;
 const bungkusTabel=(judul,isi,catatan='')=>`<section class="tabelwadah"><h3>${esc(judul)}</h3><div class="scroll" tabindex="0" role="region" aria-label="${esc(judul)}">${isi}</div>${catatan?'<p class="kecil">'+esc(catatan)+'</p>':''}</section>`;
+/* Retur Shopee yang barangnya belum diterima WMS Svarna: Retur Penjualan & Retur Pembelian NDS belum bisa dibuat (developer 14 Des 2026) */
+const tabelTungguWms=()=>{
+  const T=DATA.control_svarna?.tunggu_wms;
+  if(!T)return '';
+  const sampai=T.filter(x=>/SUDAH SAMPAI/.test(x.posisi)).length;
+  const tg=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'—';
+  const baris=T.map(x=>`<tr><th scope="row">${esc(x.pesanan)}</th><td>${esc(x.toko)}</td><td><span class="pil ${/SUDAH SAMPAI/.test(x.posisi)?'peringatan':'netral'}"><i></i>${esc(x.posisi)}</span></td><td>${esc(x.status_shopee||'')}</td><td>${esc(x.kirim_balik||'')}${x.resi?'<br><small>'+esc((x.kurir||'')+' '+x.resi)+'</small>':''}</td><td>${tg(x.diperbarui)}</td><td class="teks">${esc(x.barang||'')}</td><td>${x.dana==null?'—':rp(x.dana)}</td><td class="teks utuh">${esc(x.retur_penjualan_nds||'belum')}</td><td class="teks utuh">${esc(x.retur_pembelian_nds||'belum')}</td></tr>`).join('');
+  return bungkusTabel('Retur menunggu barang diterima Svarna (WMS) · '+jml(T.length)+' pesanan',
+    T.length?`<table>${kepala(['No pesanan','Toko','Posisi barang','Status Shopee','Pengiriman balik','Diperbarui','Barang','Dana','Retur penjualan NDS','Retur pembelian NDS'])}<tbody>${baris}</tbody></table>`:'<p class="kecil">Tidak ada retur yang menunggu: semua barang retur sudah diterima WMS Svarna.</p>',
+    'Retur penjualan dan retur pembelian NDS baru dibuat setelah gudang Svarna menerima barang di WMS (Receiving Return / Adjustment In yang Remarks-nya menyebut nomor pesanan). '+jml(sampai)+' pesanan sudah sampai menurut Shopee tetapi belum diterima WMS: mohon gudang Svarna memeriksa dan menginput penerimaannya. Diperbarui tiap 60 menit.');
+};
 const kepala=labels=>'<thead><tr>'+labels.map(l=>'<th scope="col">'+esc(l)+'</th>').join('')+'</tr></thead>';
 
 function saldoBulanan(){
@@ -1784,7 +1795,7 @@ const HALAMAN = {
       bungkusTabel('Alur pesanan per tahap terakhir',alur)+bungkusTabel('Control cancel',tCancel,'Merah = belum ditindak.')+bungkusTabel('Control retur',tRetur,'Merah = retur lebih dari 14 hari belum masuk gudang retur.');
   },
   retur() {
-    return (DATA.toko||[]).map(t=>{
+    return tabelTungguWms()+(DATA.toko||[]).map(t=>{
       const s=DATA.shopee?.[t];
       return [['Retur',s?.retur],['Gagal kirim',s?.gagal_kirim]].map(([judul,r])=>{
         const nomor=d=>(d||[]).map(v=>esc(v.nomor)).join('<br>')||'<span class="kecil">belum ada</span>';
@@ -1840,7 +1851,7 @@ const HALAMAN = {
     const kotak=`<div class="pj-angka"><div><span>Pesanan dikontrol</span><b>${jml(m.pesanan)}</b><small>faktur atau retur bermasa ini</small></div><div class="${Math.abs(m.selisih_accurate)>1?'pj-setor':'pj-lebih'}"><span>Selisih Accurate Svarna − NDS</span><b>${rp(m.selisih_accurate)}</b><small>DPP 11/12, setelah retur; harus 0</small></div><div class="${Math.abs(m.selisih_coretax)>1?'pj-setor':'pj-lebih'}"><span>Selisih Coretax Svarna − NDS</span><b>${rp(m.selisih_coretax)}</b><small>DPP 11/12 faktur pajak saat ini</small></div></div>`;
     return `<p class="kecil">Kontrol per pesanan Accurate Svarna (penjualan &amp; retur ke NDS) dengan Accurate NDS (pembelian &amp; retur pembelian), masing-masing dibandingkan dengan Coretax saat ini dan nilai pembetulan yang seharusnya (DPP 100% = harga input × 100/111, DPP 11/12). Disusun ulang tiap 60 menit, terakhir ${esc((C.dibuat||'').replace('T',' ').slice(0,16))}.</p>`+kotak+
       bungkusTabel('Ringkasan '+namaMasa(m.masa),`<table>${kepala(['Bagian','Dokumen','Harga input Accurate','DPP 11/12 Accurate','DPP 11/12 Coretax saat ini','DPP 11/12 pembetulan','Coretax − pembetulan','Faktur pajak perlu dibetulkan','Faktur pajak belum ada'])}<tbody>${baris}</tbody></table>`)+
-      `<section class="tabelwadah"><h3>Unduh rincian per pesanan</h3><p><a class="unduh" href="#" data-f="${esc(m.berkas)}">Unduh Excel ${esc(namaMasa(m.masa))}</a></p></section>`+
+      tabelTungguWms()+`<section class="tabelwadah"><h3>Unduh rincian per pesanan</h3><p><a class="unduh" href="#" data-f="${esc(m.berkas)}">Unduh Excel ${esc(namaMasa(m.masa))}</a></p></section>`+
       ((m.penjualan||m.retur)?bungkusTabel('Ekualisasi Svarna ↔ NDS '+namaMasa(m.masa),`<table>${kepala(['Kontrol','Sisi','Pesanan','Ekual','Selisih','Belum ada','Berkas'])}<tbody>${[['Penjualan',m.penjualan],['Retur',m.retur]].filter(([,x])=>x).map(([k,x])=>[[(x.sisi||[])[0]||'Accurate',x.svarna],[(x.sisi||[])[1]||'Coretax',x.nds]].map(([s,h],i)=>{const belum=Object.entries(h||{}).filter(([q])=>q.startsWith('BELUM')).reduce((a,[,v])=>a+v,0);return `<tr>${i?'':`<th scope="row" rowspan="2">${k}</th>`}<td>${esc(s)}</td><td>${jml(x.pesanan)}</td><td>${jml(h?.EKUAL||0)}</td><td>${jml(h?.SELISIH||0)}</td><td>${i?jml(belum):'—'}</td>${i?'':`<td rowspan="2"><a class="unduh" href="#" data-f="${esc(x.berkas)}">Unduh Excel ${k.toLowerCase()}</a></td>`}</tr>`;}).join('')).join('')}</tbody></table>`):'')+
       ((m.penjualan?.tindakan||m.retur?.tindakan)?(()=>{const tj=m.penjualan?.tindakan||{},tr=m.retur?.tindakan||{};const ada=[...new Set([...Object.keys(tj),...Object.keys(tr)])].filter(k=>(tj[k]||0)+(tr[k]||0)>0);
         return bungkusTabel('Tindakan di Accurate Svarna '+namaMasa(m.masa),ada.length?`<table>${kepala(['Tindakan','Penjualan','Retur'])}<tbody>${ada.map(k=>`<tr><th scope="row">${esc(k)}</th><td>${jml(tj[k]||0)}</td><td>${jml(tr[k]||0)}</td></tr>`).join('')}</tbody></table>`:'<p class="kecil">Tidak ada tindakan: Accurate Svarna sudah sama dengan NDS.</p>');})():'')+
