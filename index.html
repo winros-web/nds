@@ -1466,7 +1466,7 @@ function jalurBulanan(ringkas=false,sumberTetap=''){
     const x=r.h,a=r.aksi,d=r.putusan;
     const status=d?.status==='selesai'&&!d.bukti_selesai?'Selesai menurut kartu':d?tahapStatus(d.status||'menunggu'):a?.status||x.golongan||'Perlu ditelaah';
     return `<tr><th scope="row">${esc(x.jenis||'Temuan')}<small>${esc(r.kode)} · ${esc(x.toko||tabSumber[sumberAudit(r.kode)])}</small></th><td data-label="Dokumen">${esc(x.nomor||'—')}<small>${esc(tglPendekId(x.tanggal))}</small></td>
-      <td data-label="Tindak lanjut"><details class="an-kasus"><summary>${esc(status)}</summary><dl>${[
+      <td data-label="Tindak lanjut"><details class="an-kasus${d&&(d.status||'menunggu')==='menunggu'?' an-tunggu':''}"><summary>${esc(status)}</summary><dl>${[
         ['Temuan',x.keterangan||a?.temuan],['Rencana',a?.rencana],['Hasil eksekusi',a?.hasil],['Keputusan Joe',d?.keputusan],['Bukti verifikasi',d?.bukti_selesai]
       ].filter(([,v])=>v).map(([l,v])=>'<dt>'+l+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl></details></td>
       <td>${d?`<a class="an-buka" href="${esc(linkPutusan(d.id))}">Kartu keputusan</a>`:a?'<a class="an-buka" href="#eksekutor">Laporan eksekutor</a>':'<a class="an-buka" href="#audit='+encodeURIComponent(r.kode)+'">Hasil audit</a>'}</td></tr>`;
@@ -2615,6 +2615,10 @@ tr.baris-jumlah>th,tr.baris-jumlah>td{font-weight:800;background:var(--sub)}
 .tombol-kep{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;text-decoration:none}
 .tombol-kep>span:last-child{font-weight:800;color:var(--act);white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 .tombol-kep:hover>span:last-child{text-decoration-thickness:2px}
+/* developer 13 Des 2026: "menunggu keputusan" diberi isi merah lembut */
+#isi #konten .an-kasus.an-tunggu>summary{background:#fde4e4!important;border-color:#f2b8b8!important;color:#8f1d1d!important}
+#isi #konten .an-kasus.an-tunggu>summary:hover{background:#fbd3d3!important}
+:root[data-tema=dark] #isi #konten .an-kasus.an-tunggu>summary{background:#4a2326!important;border-color:#7a3a3f!important;color:#ffc9c9!important}
 </style>
 <script id="hidup-dasbor">
 (()=>{"use strict";
