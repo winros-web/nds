@@ -1831,9 +1831,9 @@ const HALAMAN = {
   pajak_impor() {
     const L=DATA.lapor_pajak;
     if(!L)return kosong('Data BOT LAPOR PAJAK belum tersedia.');
-    const baris=masaPajakTerpilih().map(m=>`<tr><th scope="row">${esc(m.nama)}</th><td>${jml(m.jumlah_faktur)}</td><td>${jml(m.berkas.xml.length)}</td><td><a class="unduh" href="#" data-f="${esc(m.berkas.zip)}">Unduh ZIP</a></td><td>${m.berkas.xml.map((x,i)=>`<a class="unduh pj-xml" href="#" data-f="${esc(x)}">XML ${i+1}</a>`).join(' ')}</td></tr>`).join('');
-    return '<p class="kecil">Lampiran penyerahan digunggung (I.A.5) format XML RetailInvoiceBulk, sama dengan lampiran Svarna yang sudah diterima Coretax; maksimal 1.000 faktur per berkas. Hanya faktur ber-PPN (DPP 11/12); faktur yang diretur tidak ikut.</p>'+
-      bungkusTabel('Template impor per masa',`<table>${kepala(['Masa','Faktur','Berkas XML','Semua berkas','Per berkas'])}<tbody>${baris}</tbody></table>`)+
+    const baris=masaPajakTerpilih().map(m=>`<tr><th scope="row">${esc(m.nama)}</th><td>${jml(m.jumlah_faktur)}</td><td>${jml(m.berkas.xml.length)}</td><td><a class="unduh" href="#" data-f="${esc(m.berkas.zip)}">Unduh ZIP</a></td><td>${m.berkas.excel?`<a class="unduh" href="#" data-f="${esc(m.berkas.excel)}">Unduh Excel</a>`:'—'}</td><td>${m.berkas.xml.map((x,i)=>`<a class="unduh pj-xml" href="#" data-f="${esc(x)}">XML ${i+1}</a>`).join(' ')}</td></tr>`).join('');
+    return '<p class="kecil">Lampiran penyerahan digunggung (I.A.5) format XML RetailInvoiceBulk, sama dengan lampiran Svarna yang sudah diterima Coretax; maksimal 1.000 faktur per berkas. Hanya faktur ber-PPN (DPP 11/12); faktur yang diretur tidak ikut. Excel = isi template yang sama untuk diperiksa (sheet PPN KELUARAN DIGUNGGUNG), plus daftar faktur PPN lepas.</p>'+
+      bungkusTabel('Template impor per masa',`<table>${kepala(['Masa','Faktur','Berkas XML','Semua berkas','Unduh Excel','Per berkas'])}<tbody>${baris}</tbody></table>`)+
       '<section class="tabelwadah"><h3>Cara impor di Coretax</h3><ol class="pj-langkah"><li>Unduh ZIP masa yang akan dilaporkan, lalu ekstrak.</li><li>Coretax › Surat Pemberitahuan (SPT) › Konsep SPT › buat / buka SPT Masa PPN masa itu.</li><li>Buka lampiran penyerahan digunggung, pilih Impor, unggah XML satu per satu.</li><li>Cocokkan jumlah PPN di Coretax dengan Kertas Kerja (sheet Ringkasan) sebelum lapor.</li></ol></section>';
   },
   pajak_spt() {
