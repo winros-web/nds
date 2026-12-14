@@ -2133,14 +2133,17 @@ const HALAMAN = {
     /* sub modul (developer 15 Des 2026): Ringkasan, Rincian Penjualan, Jalur Penyelesaian */
     const dasar='#'+MENU+'='+periodePilihan, bag=bagianRute;
     const tab=(k,ik,label)=>`<a href="${dasar}${k?'~'+k:''}"${bag===k?' aria-current="page"':''}>${icon(ik)}${label}</a>`;
-    const nav=`<nav class="dua-kartu" aria-label="Isi modul">${tab('','scale','Ringkasan')}${tab('rincian','receipt','Rincian Penjualan')}${tab('jalur','list-checks','Jalur Penyelesaian')}</nav>`;
+    const nav=`<nav class="dua-kartu" aria-label="Isi modul">${tab('','scale','Ringkasan')}${tab('rincian','receipt','Rincian Faktur Penjualan')}${tab('jalur','list-checks','Jalur Penyelesaian')}</nav>`;
     if(bag==='jalur')return nav+jalur;
     if(bag==='rincian'){
-      const R=m.rincian||[], tgl=v=>v?esc(v):'—', uang=v=>Number.isFinite(v)?rp(v):'—';
-      const tot=R.reduce((a,x)=>({hj:a.hj+(x.hj||0),v:a.v+(x.v||0),h:a.h+x.h,d:a.d+x.d,n:a.n+x.n}),{hj:0,v:0,h:0,d:0,n:0});
-      const rows=R.map(x=>`<tr><th scope="row">${esc(x.p)}</th><td>${esc(x.k)}</td><td class="utuh">${tgl(x.t)}</td><td class="utuh">${tgl(x.s)}</td><td class="utuh">${tgl(x.w)}</td><td class="uraian">${esc(x.b)}</td><td>${uang(x.hj)}</td><td>${uang(x.v)}</td><td>${rp(x.h)}</td><td>${rp(x.d)}</td><td>${rp(x.n)}</td><td>${x.r?'<span class="pil netral"><i></i>ADA RETUR · PPN LEPAS</span>':'<span class="pil"><i></i>PPN</span>'}</td><td class="uraian">${x.m?'<span class="pil peringatan"><i></i>PERIKSA</span> '+esc(x.m):'<span class="pil"><i></i>SESUAI</span>'}</td></tr>`).join('');
-      return nav+`<p class="kecil">Satu baris per Faktur Penjualan NDS masa ${esc(namaMasa(periodePilihan))}: tanggal faktur dibanding tanggal Shopee diserahkan ke jasa kirim dan pickup WMS; harga jual Shopee, voucher penjual, harga input (harga jual - voucher), DPP 11/12 dan PPN dari Accurate NDS.</p>`+
-        bungkusTabel('Rincian Penjualan · '+jml(R.length)+' faktur',`<table>${kepala(['No pesanan','Toko','Tanggal faktur','Diserahkan (Shopee)','Pickup WMS','Barang × qty','Harga jual','Voucher','Harga input','DPP 11/12','PPN','Status PPN','Pemeriksaan'])}<tbody>${rows}</tbody><tfoot><tr><th scope="row">Jumlah</th><td></td><td></td><td></td><td></td><td></td><td>${rp(tot.hj)}</td><td>${rp(tot.v)}</td><td>${rp(tot.h)}</td><td>${rp(tot.d)}</td><td>${rp(tot.n)}</td><td></td><td></td></tr></tfoot></table>`);
+      /* kartu RINCIAN FAKTUR PENJUALAN - format developer 15 Des 2026 */
+      const R=m.rincian||[], tgl=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'—', a=v=>jml(Math.round(v||0));
+      const tot=R.reduce((s,x)=>({h:s.h+x.h,j:s.j+(x.j||0),d:s.d+(x.kp?x.d:0),n:s.n+x.n}),{h:0,j:0,d:0,n:0});
+      const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`;
+      const head=`<thead><tr>${th('No',' rowspan="2"')}${th('Tanggal faktur',' rowspan="2"')}${th('Pelanggan',' rowspan="2"')}${th('Nomor faktur',' rowspan="2"')}${th('Harga input',' rowspan="2"')}${th('Penjualan',' colspan="3"')}${th('Pajak Pertambahan Nilai',' colspan="3"')}${th('Sub total',' rowspan="2"')}</tr><tr>${th('Penjualan')}${th('Tarif DPP')}${th('DPP Nilai Lain')}${th('Kena PPN')}${th('INC/EXC')}${th('PPN')}</tr></thead>`;
+      const rows=R.map((x,i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.c||x.k)}</td><th scope="row">${esc(x.p)}</th><td>${a(x.h)}</td><td>${a(x.j)}</td><td>${x.kp?'11/12':'—'}</td><td>${x.kp?a(x.d):'—'}</td><td>${x.kp?'YA':'TIDAK'}</td><td>${x.kp?(x.inc?'INC':'EXC'):'—'}</td><td>${a(x.n)}</td><td>${a(x.h)}</td></tr>`).join('');
+      return nav+`<p class="kecil">Rincian Faktur Penjualan NDS masa ${esc(namaMasa(periodePilihan))} dari Accurate NDS. Penjualan = harga tanpa PPN; DPP Nilai Lain = 11/12 x penjualan; PPN = 12% x DPP Nilai Lain. Faktur yang ada returnya tidak kena PPN.</p>`+
+        bungkusTabel('Rincian Faktur Penjualan · '+jml(R.length)+' faktur',`<table class="rfp">${head}<tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${a(tot.h)}</td><td>${a(tot.j)}</td><td></td><td>${a(tot.d)}</td><td></td><td></td><td>${a(tot.n)}</td><td>${a(tot.h)}</td></tr></tfoot></table>`);
     }
     return nav+pengantar+kotak+tp+tb+aturan;
   },
