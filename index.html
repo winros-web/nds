@@ -1035,7 +1035,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', coretax_svarna:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', svarna_ppn:'receipt', rumah_jual:'receipt', nds_beli:'receipt', alur_svnds:'list-checks'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', coretax_svarna:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', svarna_ppn:'receipt', rumah_jual:'receipt', nds_beli:'receipt', alur_svnds:'list-checks', pickup_wms:'truck'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1210,7 +1210,7 @@ function daftarPeriode() {
 }
 const GRUP_NDS=[ /* developer 14 Des 2026: susunan menu mengikuti urutan 10 kotak Alur Svarna–NDS */
   ['Tugas hari ini',['alur_svnds','keputusan','bot']],
-  ['1 · Shopee (kotak 1)',['rumah_jual','control','retur','shopee','mapping']],
+  ['1 · Shopee (kotak 1)',['rumah_jual','pickup_wms','control','retur','shopee','mapping']],
   ['2 · Accurate NDS (kotak 2–3)',['accurate','nds_beli','ekualisasi','posisi']],
   ['3 · Svarna (kotak 4–7)',['svarna_ppn','svarna']],
   ['4 · Pajak (kotak 8–10)',['pajak_impor','coretax_svarna','pajak_ekualisasi','pajak_control','pajak_kertas','pajak_status','pajak_spt']],
@@ -1218,13 +1218,13 @@ const GRUP_NDS=[ /* developer 14 Des 2026: susunan menu mengikuti urutan 10 kota
 ];
 const JUDUL_NDS={
   ringkasan:'Kontrol bulanan',penjualan:'Analisis penjualan',jalur:'Jalur penyelesaian',svarna:'Accurate ↔ Svarna',coretax_svarna:'Coretax Svarna ↔ NDS',
-  shopee:'Arus saldo Shopee',mapping:'Pemetaan biaya',control:'Pengiriman',
+  shopee:'Arus saldo Shopee',mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
   accurate:'Penjualan & pembelian NDS',ekualisasi:'Accurate ↔ Shopee',pajak_ekualisasi:'Accurate ↔ Coretax',
   pajak_status:'Setor dan lapor',pajak_kertas:'Kertas kerja SPT',pajak_impor:'Berkas impor Coretax',pajak_spt:'Daftar SPT',pajak_control:'Kontrol NDS ↔ Svarna',
   rumah_jual:'Rumah penjualan',alur_svnds:'Alur Svarna–NDS',svarna_ppn:'Faktur Penjualan (Svarna)',nds_beli:'Faktur Pembelian (NDS)',
   keputusan:'Perlu keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',posisi:'Piutang dan utang',retur:'Retur penjualan dan pembelian',bot:'Status bot'
 };
-const LAPORAN_TERKINI=new Set(['keputusan','audit','eksekutor','posisi','bot','pajak_spt']);
+const LAPORAN_TERKINI=new Set(['keputusan','audit','eksekutor','posisi','bot','pajak_spt','pickup_wms']);
 const REKON=new Set(['accurate','ekualisasi','pajak_ekualisasi']);
 const metrikBulanan={jual:['Penjualan','jual','total'],terima:['Penerimaan','terima','total'],faktur:['Faktur penjualan','jual','n']};
 let metrikAktif='jual';
@@ -1881,6 +1881,24 @@ const HALAMAN = {
       (a.galat_bahan?.length?'<section class="tabelwadah sumber-gagal"><h3>Sumber audit gagal dibaca</h3>'+a.galat_bahan.map(g=>'<p>'+esc(g)+'</p>').join('')+'</section>':'')+
       `<div class="kisi kisi-audit">${kartu}</div>`+
       (botE.length?`<div class="bag-head"><h2>Audit ekualisasi</h2><span class="kecil">BOT AUDIT EKUALISASI · penyebab selisih Accurate vs Coretax · tiap 60 menit${a.ekualisasi_selesai?' · terakhir '+esc(waktu(a.ekualisasi_selesai)):''}</span></div><div class="kisi kisi-audit">${kartuE}</div>`:'');
+  },
+  pickup_wms() {
+    /* developer 14 Des 2026: diserahkan ke jasa kirim (Shopee) harus ada pickup WMS; dikelompokkan per gudang */
+    const P=DATA.pickup_wms;
+    if(!P)return kosong('Data pickup WMS belum tersedia.');
+    const B=P.baris||[];
+    if(!B.length)return '<p class="kecil">Semua pesanan yang sudah diserahkan ke jasa kirim sudah punya scan pickup WMS.</p>';
+    const grup={};for(const r of B)(grup[r.gudang]??=[]).push(r);
+    const urut=Object.keys(grup).sort((a,b)=>grup[b].length-grup[a].length||a.localeCompare(b));
+    const pil=(t,k)=>`<span class="pil ${k}"><i></i>${esc(t)}</span>`;
+    const brg=r=>r.barang.map(([k,n,q])=>`${esc(k)} × ${jml(q)}`).join('<br>')||'—';
+    const kartu=urut.map(g=>{const n=grup[g].length,f=grup[g].filter(r=>r.faktur).length;return `<div class="kartu"><h3>${esc(g)}</h3><div class="angka">${jml(n)}</div><p class="kecil"><span class="titik ${f?'buruk':'peringatan'}"></span>${jml(f)} sudah berfaktur · ${jml(n-f)} ditahan bot</p></div>`;}).join('');
+    const tabel=urut.map(g=>{
+      const rows=grup[g].map(r=>`<tr><th scope="row">${esc(r.pesanan)}</th><td>${esc(r.toko)}</td><td>${esc(r.serah)}</td><td>${jml(r.umur)} hari</td><td class="uraian">${brg(r)}</td><td>${esc(r.picking||'—')}</td><td>${esc(r.cpls||'—')}</td><td>${r.faktur?pil('SUDAH BERFAKTUR','buruk'):pil('DITAHAN BOT','peringatan')}${r.batal?' '+pil('BATAL','netral'):''}</td></tr>`).join('');
+      return bungkusTabel(`${g} · ${jml(grup[g].length)} pesanan`,'<table>'+kepala(['No pesanan','Toko','Diserahkan (Shopee)','Umur','Barang × qty','Picking list','Scan CPLS','Faktur NDS'])+'<tbody>'+rows+'</tbody></table>');
+    }).join('');
+    return `<p class="kecil">Pesanan Shopee NDS yang sudah tercatat <b>diserahkan ke jasa kirim</b> tetapi <b>belum ada scan pickup di WMS</b>. Gudang diminta menginput pickup susulan. Faktur penjualan baru ditahan bot sampai pickup WMS masuk; yang sudah berfaktur tetap dipakai (keputusan developer 14 Des 2026). Data WMS ditarik ${P.wms_ditarik?esc(new Date(P.wms_ditarik).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}))+' WIB':'-'}.</p>`+
+      `<div class="kisi">${kartu}</div>`+tabel;
   },
   control() {
     const c=DATA.control;
