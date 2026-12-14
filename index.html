@@ -1177,7 +1177,7 @@ const JUDUL_NDS={
   shopee:'Arus saldo Shopee',mapping:'Pemetaan biaya',control:'Pengiriman',
   accurate:'Penjualan & pembelian NDS',ekualisasi:'Accurate ↔ Shopee',pajak_ekualisasi:'Accurate ↔ Coretax',
   pajak_status:'Setor dan lapor',pajak_kertas:'Kertas kerja SPT',pajak_impor:'Berkas impor Coretax',pajak_spt:'Daftar SPT',pajak_control:'Kontrol NDS ↔ Svarna',
-  svarna_ppn:'Faktur Penjualan Svarna Lapor PPN',nds_beli:'Faktur Pembelian NDS',
+  svarna_ppn:'Faktur Penjualan (Svarna)',nds_beli:'Faktur Pembelian (NDS)',
   keputusan:'Perlu keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',posisi:'Piutang dan utang',retur:'Retur dan gagal kirim',bot:'Status bot'
 };
 const LAPORAN_TERKINI=new Set(['keputusan','audit','eksekutor','posisi','bot','pajak_spt']);
@@ -1958,9 +1958,9 @@ const HALAMAN = {
   },
   svarna_ppn() {
     const S=DATA.svarna_ppn;
-    if(!S)return kosong('Data Faktur Penjualan Svarna Lapor PPN belum tersedia.');
+    if(!S)return kosong('Data Faktur Penjualan (Svarna) belum tersedia.');
     const m=(S.masa||[]).find(x=>x.masa===periodePilihan);
-    if(!m)return kosong('Faktur Penjualan Svarna Lapor PPN untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    if(!m)return kosong('Faktur Penjualan (Svarna) untuk '+namaMasa(periodePilihan)+' belum tersedia.');
     const st=m.sandingan, lp=m.lapor, perlu=st.perlu_perbaikan||[];
     const selesai=m.jalur.filter(x=>x.selesai).length, pct=Math.round(selesai/m.jalur.length*100);
     const pil=(ok,y,n)=>`<span class="pil ${ok?'':'peringatan'}"><i></i>${ok?y:n}</span>`;
@@ -1981,7 +1981,7 @@ const HALAMAN = {
   nds_beli() {
     const S=DATA.svarna_ppn;
     const m=(S?.masa||[]).find(x=>x.masa===periodePilihan), P=m?.pembelian;
-    if(!P)return kosong('Faktur Pembelian NDS untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    if(!P)return kosong('Faktur Pembelian (NDS) untuk '+namaMasa(periodePilihan)+' belum tersedia.');
     const st=P.ringkas, perlu=st.perlu_perbaikan||[];
     const selesai=P.jalur.filter(x=>x.selesai).length, pct=Math.round(selesai/P.jalur.length*100);
     const pil=(ok,y,n)=>`<span class="pil ${ok?'':'peringatan'}"><i></i>${ok?y:n}</span>`;
