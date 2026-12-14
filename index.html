@@ -1950,6 +1950,12 @@ const HALAMAN = {
   /* PEMBELIAN > FAKTUR PENJUALAN SVARNA LAPOR PPN (developer 14 Des 2026): faktur Svarna ke NDS dicek ke Shopee
      ((harga - voucher penjual) x 65%) dan scan pickup WMS; jalur penyelesaian + unduh sandingan template developer + rekap lapor PPN.
      Sumber DATA.svarna_ppn = BOT LAPOR PAJAK NDS/svarna_lapor_ppn.py (hanya-baca, Accurate dicocokkan langsung). */
+  /* DUA KARTU modul PEMBELIAN (developer 14 Des 2026): "Ekualisasi" | "Jalur Penyelesaian", sama dengan modul ekualisasi */
+  duaKartuPembelian(ekualisasi, jalur) {
+    const diJalur=bagianRute==='jalur', dasar='#'+MENU+'='+periodePilihan;
+    const nav=`<nav class="dua-kartu" aria-label="Isi modul"><a href="${dasar}"${diJalur?'':' aria-current="page"'}>${icon('scale')}Ekualisasi</a><a href="${dasar}~jalur"${diJalur?' aria-current="page"':''}>${icon('list-checks')}Jalur Penyelesaian</a></nav>`;
+    return nav+(diJalur?jalur:ekualisasi);
+  },
   svarna_ppn() {
     const S=DATA.svarna_ppn;
     if(!S)return kosong('Data Faktur Penjualan Svarna Lapor PPN belum tersedia.');
@@ -1966,7 +1972,8 @@ const HALAMAN = {
     const toko=Object.entries(lp.per_toko||{}).sort();
     const tb=bungkusTabel('Rekap lapor PPN per toko',`<table>${kepala(['Toko','Faktur','Total (termasuk PPN)','DPP 100%','DPP 11/12','PPN'])}<tbody>${toko.map(([t,x])=>`<tr><th scope="row">${esc(t)}</th><td>${jml(x.faktur)}</td><td>${rp(x.total)}</td><td>${rp(x.dpp100)}</td><td>${rp(x.dpp)}</td><td>${rp(x.ppn)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Jumlah</th><td>${jml(lp.faktur)}</td><td>${rp(lp.total)}</td><td>${rp(lp.dpp100)}</td><td>${rp(lp.dpp)}</td><td>${rp(lp.ppn)}</td></tr></tfoot></table>`);
     const tp=perlu.length?bungkusTabel('Faktur yang perlu diperbaiki · '+jml(perlu.length),`<table>${kepala(['No pesanan','Toko','Tanggal faktur','Scan pickup','Tarif','Harga input','Harga 65%','Selisih','Masalah'])}<tbody>${perlu.map(x=>`<tr><th scope="row">${esc(x.pesanan)}</th><td>${esc(x.toko||'—')}</td><td class="utuh">${esc(x.tgl||'—')}</td><td class="utuh">${esc(x.pickup||'—')}</td><td class="utuh">${esc(x.tarif||'—')}</td><td>${rpR(x.harga)}</td><td>${rpR(x.harga_65)}</td><td>${rpR(x.selisih)}</td><td class="uraian">${esc(x.masalah)}</td></tr>`).join('')}</tbody></table>`):'';
-    return `<p class="kecil">Faktur Penjualan PT Svarna Dipa ke NDS (pembelian NDS dari Svarna) yang menjadi dasar lapor PPN. Aturan: harga input = (harga jual Shopee - voucher penjual) x 65%, kolom diskon kosong, Tarif PPN DPP 11/12 dengan 12%, tanggal faktur = scan pickup WMS. Data Accurate dicocokkan langsung ke Accurate; disusun ulang tiap 60 menit, terakhir ${esc((S.dibuat||'').replace('T',' ').slice(0,16))}.</p>`+kotak+jalur+unduh+tb+tp;
+    const pengantar=`<p class="kecil">Faktur Penjualan PT Svarna Dipa ke NDS (pembelian NDS dari Svarna) yang menjadi dasar lapor PPN. Aturan: harga input = (harga jual Shopee - voucher penjual) x 65%, kolom diskon kosong, Tarif PPN DPP 11/12 dengan 12%, tanggal faktur = scan pickup WMS. Data Accurate dicocokkan langsung ke Accurate; disusun ulang tiap 60 menit, terakhir ${esc((S.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
+    return HALAMAN.duaKartuPembelian(pengantar+kotak+unduh+tb+tp, jalur);
   },
   /* PEMBELIAN > FAKTUR PEMBELIAN NDS (developer 14 Des 2026): Faktur Pembelian NDS dari Svarna per pesanan disandingkan dengan
      Faktur Penjualan Svarna, scan pickup WMS dan harga Shopee x 65%; jalur penyelesaian + unduh sandingan & rekap PPN masukan.
@@ -1986,7 +1993,8 @@ const HALAMAN = {
     const toko=Object.entries(st.per_toko||{}).sort();
     const tb=bungkusTabel('PPN masukan NDS dari Svarna per toko',`<table>${kepala(['Toko','Faktur','Harga input','DPP 100%','DPP 11/12','PPN masukan'])}<tbody>${toko.map(([t,x])=>`<tr><th scope="row">${esc(t)}</th><td>${jml(x.faktur)}</td><td>${rp(x.harga)}</td><td>${rp(x.dpp100)}</td><td>${rp(x.dpp)}</td><td>${rp(x.ppn)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Jumlah</th><td>${jml(st.nds)}</td><td>${rp(st.harga)}</td><td>${rp(st.dpp100)}</td><td>${rp(st.dpp)}</td><td>${rp(st.ppn)}</td></tr></tfoot></table>`);
     const tp=perlu.length?bungkusTabel('Pesanan yang perlu diperiksa · '+jml(perlu.length),`<table>${kepala(['No pesanan','Toko','Tanggal NDS','Tanggal Svarna','Scan pickup','Harga NDS','Harga Svarna','Harga 65%','Masalah'])}<tbody>${perlu.map(x=>`<tr><th scope="row">${esc(x.pesanan)}</th><td>${esc(x.toko||'—')}</td><td class="utuh">${esc(x.tgl_nds||'—')}</td><td class="utuh">${esc(x.tgl_svarna||'—')}</td><td class="utuh">${esc(x.pickup||'—')}</td><td>${rpR(x.harga_nds)}</td><td>${rpR(x.total_svarna)}</td><td>${rpR(x.harga_65)}</td><td class="uraian">${esc(x.masalah)}</td></tr>`).join('')}</tbody></table>`):'';
-    return `<p class="kecil">Sandingan inputan Faktur Penjualan Svarna ke NDS (Accurate Svarna) dengan Faktur Pembelian NDS dari Svarna (Accurate NDS, dasar PPN masukan NDS) per pesanan; diperiksa juga dengan scan pickup WMS dan harga Shopee (harga jual - voucher penjual) x 65%. Aturan sama dengan Svarna: tanggal = scan pickup, kolom diskon kosong, Tarif PPN DPP 11/12 dengan 12%. Accurate NDS dicocokkan langsung; disusun ulang tiap 60 menit, terakhir ${esc((S.dibuat||'').replace('T',' ').slice(0,16))}.</p>`+kotak+jalur+unduh+tb+tp;
+    const pengantar=`<p class="kecil">Sandingan inputan Faktur Penjualan Svarna ke NDS (Accurate Svarna) dengan Faktur Pembelian NDS dari Svarna (Accurate NDS, dasar PPN masukan NDS) per pesanan; diperiksa juga dengan scan pickup WMS dan harga Shopee (harga jual - voucher penjual) x 65%. Aturan sama dengan Svarna: tanggal = scan pickup, kolom diskon kosong, Tarif PPN DPP 11/12 dengan 12%. Accurate NDS dicocokkan langsung; disusun ulang tiap 60 menit, terakhir ${esc((S.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
+    return HALAMAN.duaKartuPembelian(pengantar+kotak+unduh+tb+tp, jalur);
   },
   pajak_impor() {
     const L=DATA.lapor_pajak;
