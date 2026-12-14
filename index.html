@@ -2210,8 +2210,8 @@ const HALAMAN = {
     const sumber=RT?DATA.rincian_retur?.[JL?'jual':'beli']:(JL?DATA.nds_jual:DATA.rincian_beli), m=sumber?.masa?.[periodePilihan];
     if(!m)return kosong(JD+' untuk '+namaMasa(periodePilihan)+' belum tersedia.');
     const R=m.rincian||[], tgl=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'—', a=v=>jml(Math.round(v||0));
-    /* semua baris tampil hitungan DPP 11/12 & PPN; dokumen PPN dilepas -> Kena PPN TIDAK (+ keterangan di faktur penjualan) */
-    const B=R.map(x=>{const ks=RT&&!x.kp, pj=x.kp?(x.j||0):ks?(x.h||0):Math.round(x.h*100/111), dp=x.kp?x.d:ks?0:Math.round(pj*11/12), pn=x.kp?x.n:ks?0:dp*0.12;
+    /* dokumen tidak kena PPN (PPN dilepas): Tarif DPP, DPP Nilai Lain, INC/EXC, PPN kosong; penjualan = harga input (+ keterangan di faktur penjualan) */
+    const B=R.map(x=>{const ks=!x.kp, pj=x.kp?(x.j||0):ks?(x.h||0):Math.round(x.h*100/111), dp=x.kp?x.d:ks?0:Math.round(pj*11/12), pn=x.kp?x.n:ks?0:dp*0.12;
       return {...x,ks,pj,dp,pn,ket:x.kp?'':(x.r?'ADA RETUR':'PPN DILEPAS')};});
     const tot=B.reduce((s,x)=>({h:s.h+x.h,j:s.j+x.pj,d:s.d+x.dp,n:s.n+(x.kp?x.pn:0)}),{h:0,j:0,d:0,n:0});
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, nKol=12+(KET?1:0)+(RT?1:0), r2=' rowspan="2"';
@@ -2228,7 +2228,7 @@ const HALAMAN = {
       `<output class="rfp-jumlah" aria-live="polite">${jml(B.length)} dari ${jml(B.length)} ${DOK}</output>`+
       `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="${esc(JD+' NDS '+periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
     const catatan=RT?(JL?' Retur penjualan NDS tidak kena PPN (faktur asalnya PPN dilepas): Tarif DPP, DPP Nilai Lain, INC/EXC dan PPN dikosongkan, penjualan = harga input.':' Retur pembelian ke Svarna memakai PPN seperti faktur pembeliannya.')
-      :' Faktur yang ada returnya Kena PPN TIDAK'+(KET?' (keterangan ADA RETUR)':'')+'.';
+      :' Faktur yang ada returnya Kena PPN TIDAK'+(KET?' (keterangan ADA RETUR)':'')+': Tarif DPP, DPP Nilai Lain, INC/EXC dan PPN dikosongkan, '+JP.toLowerCase()+' = harga input.';
     return `<p class="kecil">${JD} NDS masa ${esc(namaMasa(periodePilihan))} dari Accurate NDS. ${JP} = harga input tanpa PPN; DPP Nilai Lain = 11/12 x ${JP.toLowerCase()}; PPN = 12% x DPP Nilai Lain.${catatan} Jumlah PPN di bawah hanya yang Kena PPN YA.</p>`+
       `<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' '+DOK,`<table class="rfp">${head}<tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="${RT?5:4}">Jumlah</th><td data-tot="0">${a(tot.h)}</td><td data-tot="1">${a(tot.j)}</td><td></td><td data-tot="2">${a(tot.d)}</td><td></td>${KET?'<td></td>':''}<td></td><td data-tot="3">${a(tot.n)}</td><td data-tot="0">${a(tot.h)}</td></tr></tfoot></table>`)+'</div>';
   },
@@ -2238,7 +2238,7 @@ const HALAMAN = {
     const JL=jenis==='jual', JD=JL?'Ringkasan Penjualan':'Ringkasan Pembelian', m=(JL?DATA.nds_jual:DATA.rincian_beli)?.masa?.[periodePilihan];
     if(!m)return kosong(JD+' untuk '+namaMasa(periodePilihan)+' belum tersedia.');
     const a=v=>jml(Math.round(v||0)), tgl=v=>v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4);
-    const B=(m.rincian||[]).map(x=>{const pj=x.kp?(x.j||0):Math.round(x.h*100/111), dp=x.kp?x.d:pj*11/12;
+    const B=(m.rincian||[]).map(x=>{const pj=x.kp?(x.j||0):(x.h||0), dp=x.kp?x.d:0;
       return {c:x.c||x.k||'—',t:x.t||'',kp:x.kp,h:x.h||0,pj,dp,pn:x.kp?(x.n||0):0};});
     const kelompok=k=>{const g={};for(const x of B){const s=g[k(x)]||(g[k(x)]={f:0,lp:0,h:0,pj:0,dp:0,pn:0});s.f++;s.lp+=x.kp?0:1;s.h+=x.h;s.pj+=x.pj;s.dp+=x.dp;s.pn+=x.pn;}return Object.entries(g).sort((p,q)=>p[0]<q[0]?-1:1);};
     const T=kelompok(()=>'semua')[0]?.[1]||{f:0,lp:0,h:0,pj:0,dp:0,pn:0};
@@ -2246,7 +2246,7 @@ const HALAMAN = {
     const tabel=(judul,kolom,isi,fmt)=>`<table class="rfp"><thead><tr><th colspan="9" class="rfp-judul">${esc(judul)}</th></tr><tr>${th('No',' rowspan="2"')}${th(kolom,' rowspan="2"')}${th('Jumlah faktur',' rowspan="2"')}${th('Harga input',' rowspan="2"')}${th(JP,' colspan="2"')}${th('Pajak Pertambahan Nilai',' colspan="2"')}${th('Sub total',' rowspan="2"')}</tr><tr>${th(JP)}${th('DPP Nilai Lain')}${th('PPN')}${th('Faktur Kena PPN TIDAK')}</tr></thead><tbody>`+
       isi.map(([k,s],i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${esc(fmt(k))}</td><td>${jml(s.f)}</td><td>${a(s.h)}</td><td>${a(s.pj)}</td><td>${a(s.dp)}</td><td>${a(s.pn)}</td><td>${jml(s.lp)}</td><td>${a(s.h)}</td></tr>`).join('')+
       `</tbody><tfoot><tr><th scope="row" colspan="2">Jumlah</th><td>${jml(T.f)}</td><td>${a(T.h)}</td><td>${a(T.pj)}</td><td>${a(T.dp)}</td><td>${a(T.pn)}</td><td>${jml(T.lp)}</td><td>${a(T.h)}</td></tr></tfoot></table>`;
-    const kotak=`<div class="pj-angka rfp-kotak"><div><span>Faktur ${JP.toLowerCase()} masa ini</span><b>${jml(T.f)}</b><small>${jml(T.lp)} Kena PPN TIDAK</small></div><div><span>Harga input (termasuk PPN)</span><b>${rp(T.h)}</b><small>${JP} tanpa PPN ${rp(T.pj)}</small></div><div><span>DPP Nilai Lain 11/12</span><b>${rp(T.dp)}</b><small>dari faktur Kena PPN YA dan TIDAK</small></div><div><span>PPN ${JL?'keluaran':'masukan'}</span><b>${rp(T.pn)}</b><small>hanya faktur Kena PPN YA</small></div></div>`;
+    const kotak=`<div class="pj-angka rfp-kotak"><div><span>Faktur ${JP.toLowerCase()} masa ini</span><b>${jml(T.f)}</b><small>${jml(T.lp)} Kena PPN TIDAK</small></div><div><span>Harga input (termasuk PPN)</span><b>${rp(T.h)}</b><small>${JP} tanpa PPN ${rp(T.pj)}</small></div><div><span>DPP Nilai Lain 11/12</span><b>${rp(T.dp)}</b><small>hanya faktur Kena PPN YA</small></div><div><span>PPN ${JL?'keluaran':'masukan'}</span><b>${rp(T.pn)}</b><small>hanya faktur Kena PPN YA</small></div></div>`;
     return `<p class="kecil">${JD} NDS masa ${esc(namaMasa(periodePilihan))}: jumlah dari tabel Rincian Faktur ${JP} (Accurate NDS). Kolom PPN hanya faktur Kena PPN YA.</p>`+kotak+
       bungkusTabel(JD+' per '+(JL?'pelanggan':'pemasok'),tabel(JD.toUpperCase()+' PER '+(JL?'PELANGGAN':'PEMASOK'),JL?'Pelanggan':'Pemasok',kelompok(x=>x.c),v=>v))+
       bungkusTabel(JD+' per tanggal faktur',tabel(JD.toUpperCase()+' PER TANGGAL FAKTUR','Tanggal faktur',kelompok(x=>x.t),tgl));
