@@ -174,6 +174,7 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 .rj-batal.rumah.rumah-cab{padding-left:0}
 .rumah-jejak li.pisah{min-width:8px;border-left:1px solid var(--line);margin-left:2px}
 table.rfp th,table.rfp td{text-align:center;vertical-align:middle}table.rfp thead th{text-transform:uppercase}table.rfp th.rfp-judul{font-size:1.02em;letter-spacing:.04em}
+#isi table.rfp :is(th,td){text-align:center!important;vertical-align:middle}.rfp-saring{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 12px}.rfp-saring label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--muted)}.rfp-saring :is(input,select){min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:inherit;font-size:13px;min-width:150px}.rfp-jumlah{font-size:12.5px;font-weight:700;padding-bottom:9px}
 </style>
 <meta name="nds-desain" content="meraia-samudra-20261212">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1347,6 +1348,17 @@ function gambarMenu() {
   tampilIkhtisar();
 }
 function pilihPeriode(value){if(validMasa(value)){if(location.hash==='#'+MENU+'='+value)gambarMenu();else location.hash=MENU+'='+value;}}
+/* saring tabel Rincian Faktur (developer 15 Des 2026): baris disembunyikan, nomor & jumlah dihitung ulang */
+function saringRFP(blok){
+  const f={};blok.querySelectorAll('[data-rfp]').forEach(e=>f[e.dataset.rfp]=e.value.trim().toLowerCase());
+  const tot=[0,0,0,0];let n=0,semua=0;
+  blok.querySelectorAll('table.rfp tbody tr').forEach(tr=>{semua++;
+    const ok=(!f.p||tr.dataset.p.includes(f.p))&&(!f.t||tr.dataset.t===f.t)&&(!f.c||tr.dataset.c.toLowerCase()===f.c)&&(!f.kp||tr.dataset.kp.toLowerCase()===f.kp);
+    tr.hidden=!ok;if(ok){n++;tr.cells[0].textContent=jml(n);tr.dataset.v.split(',').forEach((v,i)=>tot[i]+=+v);}});
+  blok.querySelectorAll('tfoot [data-tot]').forEach(td=>td.textContent=jml(tot[+td.dataset.tot]));
+  const o=blok.querySelector('.rfp-jumlah');if(o)o.textContent=jml(n)+' dari '+jml(semua)+' faktur';
+}
+for(const ev of ['input','change'])document.addEventListener(ev,e=>{const el=e.target.closest?.('[data-rfp]');if(el)saringRFP(el.closest('.rfp-blok'));});
 byId('periode').onchange=e=>pilihPeriode(e.target.value);
 for(const [id,step] of [['mundurBulan',1],['majuBulan',-1]])byId(id).onclick=()=>{
   const p=byId('periode');pilihPeriode(p.options[p.selectedIndex+step]?.value);
@@ -2152,9 +2164,17 @@ const HALAMAN = {
     const tot=B.reduce((s,x)=>({h:s.h+x.h,j:s.j+x.pj,d:s.d+x.dp,n:s.n+(x.kp?x.pn:0)}),{h:0,j:0,d:0,n:0});
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`;
     const head=`<thead><tr><th colspan="${JL?13:12}" class="rfp-judul">${esc(JD.toUpperCase())}</th></tr><tr>${th('No',' rowspan="2"')}${th('Tanggal faktur',' rowspan="2"')}${th(JL?'Pelanggan':'Pemasok',' rowspan="2"')}${th('Nomor faktur',' rowspan="2"')}${th('Harga input',' rowspan="2"')}${th(JL?'Penjualan':'Pembelian',' colspan="3"')}${th('Pajak Pertambahan Nilai',JL?' colspan="4"':' colspan="3"')}${th('Sub total',' rowspan="2"')}</tr><tr>${th(JL?'Penjualan':'Pembelian')}${th('Tarif DPP')}${th('DPP Nilai Lain')}${th('Kena PPN')}${JL?th('Keterangan'):''}${th('INC/EXC')}${th('PPN')}</tr></thead>`;
-    const rows=B.map((x,i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.c||x.k)}</td><td>${esc(x.p)}</td><td>${a(x.h)}</td><td>${a(x.pj)}</td><td>11/12</td><td>${a(x.dp)}</td><td>${x.kp?'YA':'TIDAK'}</td>${JL?'<td>'+esc(x.ket)+'</td>':''}<td>${x.inc||!x.kp?'INC':'EXC'}</td><td>${a(x.pn)}</td><td>${a(x.h)}</td></tr>`).join('');
+    const rows=B.map((x,i)=>`<tr data-p="${esc(String(x.p).toLowerCase())}" data-t="${esc(x.t||'')}" data-c="${esc(x.c||x.k||'')}" data-kp="${x.kp?'YA':'TIDAK'}" data-v="${[x.h,x.pj,x.dp,x.kp?x.pn:0].map(v=>Math.round(v||0)).join(',')}"><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.c||x.k)}</td><td>${esc(x.p)}</td><td>${a(x.h)}</td><td>${a(x.pj)}</td><td>11/12</td><td>${a(x.dp)}</td><td>${x.kp?'YA':'TIDAK'}</td>${JL?'<td>'+esc(x.ket)+'</td>':''}<td>${x.inc||!x.kp?'INC':'EXC'}</td><td>${a(x.pn)}</td><td>${a(x.h)}</td></tr>`).join('');
+    const uniq=k=>[...new Set(B.map(k).filter(Boolean))].sort();
+    const opsi=(l,arr,f=v=>v)=>`<option value="">Semua ${l}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(f(v))}</option>`).join('');
+    const saring=`<div class="rfp-saring" role="search" aria-label="Saring ${esc(JD)}">`+
+      `<label>Cari nomor faktur<input type="search" data-rfp="p" placeholder="ketik nomor..." autocomplete="off"></label>`+
+      `<label>Tanggal faktur<select data-rfp="t">${opsi('tanggal',uniq(x=>x.t),v=>v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4))}</select></label>`+
+      `<label>${JL?'Pelanggan':'Pemasok'}<select data-rfp="c">${opsi(JL?'pelanggan':'pemasok',uniq(x=>x.c||x.k))}</select></label>`+
+      `<label>Kena PPN<select data-rfp="kp">${opsi('',['YA','TIDAK'])}</select></label>`+
+      `<output class="rfp-jumlah" aria-live="polite">${jml(B.length)} dari ${jml(B.length)} faktur</output></div>`;
     return `<p class="kecil">${JD} NDS masa ${esc(namaMasa(periodePilihan))} dari Accurate NDS. Penjualan = harga input tanpa PPN; DPP Nilai Lain = 11/12 x penjualan; PPN = 12% x DPP Nilai Lain. Faktur yang ada returnya Kena PPN TIDAK${JL?' (keterangan ADA RETUR)':''}; jumlah PPN di bawah hanya faktur Kena PPN YA.</p>`+
-      bungkusTabel(JD+' · '+jml(R.length)+' faktur',`<table class="rfp">${head}<tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${a(tot.h)}</td><td>${a(tot.j)}</td><td></td><td>${a(tot.d)}</td><td></td>${JL?'<td></td>':''}<td></td><td>${a(tot.n)}</td><td>${a(tot.h)}</td></tr></tfoot></table>`);
+      `<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' faktur',`<table class="rfp">${head}<tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td data-tot="0">${a(tot.h)}</td><td data-tot="1">${a(tot.j)}</td><td></td><td data-tot="2">${a(tot.d)}</td><td></td>${JL?'<td></td>':''}<td></td><td data-tot="3">${a(tot.n)}</td><td data-tot="0">${a(tot.h)}</td></tr></tfoot></table>`)+'</div>';
   },
   rincian_jual() {
     /* sub modul (developer 15 Des 2026): Rincian Faktur Penjualan & Jalur Penyelesaian */
