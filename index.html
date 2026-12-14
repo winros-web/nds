@@ -546,6 +546,8 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
 .pj-catatan summary{cursor:pointer;font-weight:700}
 .pj-langkah{margin:6px 0 0;padding-left:20px;line-height:1.7}
 .pj-xml{margin-right:8px;white-space:nowrap}
+.ctx-tabs{flex-wrap:wrap;margin:0 0 12px}
+#isi #konten .ctx-tabs button{flex:0 1 auto}
 .pj-ringkas{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
 @media(max-width:790px){.pj-angka{grid-template-columns:1fr}}
 </style>
@@ -704,7 +706,7 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
 #isi .dua-kartu a[aria-current]{background:var(--an-accent);color:var(--an-panel);border-color:var(--an-accent)}
 #isi .dua-kartu a:focus-visible{outline:3px solid var(--an-accent);outline-offset:2px}
 #isi .an-filter a {text-decoration:none;background:var(--an-bg);border-radius:18px;border:1px solid var(--an-line);padding:6px 12px;min-height:34px}
-#isi .an-filter a[aria-current],#isi .an-tabs button[aria-pressed="true"][data-metrik] {background:var(--an-accent);color:var(--an-panel);border-color:var(--an-accent)}
+#isi .an-filter a[aria-current],#isi .an-tabs button[aria-pressed="true"]:is([data-metrik],[data-ctx]) {background:var(--an-accent);color:var(--an-panel);border-color:var(--an-accent)}
 #isi .an-kasus summary {cursor:pointer;color:var(--an-accent);font-weight:650}
 #isi .an-kasus dl {min-width:min(180px,100%);margin:8px 0 0}
 #isi .an-kasus dt {font-size:11px;color:var(--an-quiet)}
@@ -799,7 +801,7 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
 #isi .baris-rinci[aria-expanded=true] .nds-tujuan-baris::after {transform:rotate(225deg)}
 #isi tr.baris-rinci>th:has(.nds-tujuan-baris)::after {content:none}
 #isi #konten .dua-kartu a {text-align:center;overflow-wrap:anywhere}
-#isi #konten .dua-kartu a[aria-current],#isi #konten .an-filter a[aria-current],#isi #konten .an-tabs button[aria-pressed=true][data-metrik] {
+#isi #konten .dua-kartu a[aria-current],#isi #konten .an-filter a[aria-current],#isi #konten .an-tabs button[aria-pressed=true]:is([data-metrik],[data-ctx]) {
   --nds-gloss:rgb(255 255 255 / .13);
   background-color:var(--an-accent);color:var(--an-panel);
 }
@@ -989,7 +991,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', coretax_svarna:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1163,13 +1165,13 @@ function daftarPeriode() {
 }
 const GRUP_NDS=[
   ['Bulanan',['ringkasan','penjualan']],
-  ['Ekualisasi',['ekualisasi','pajak_ekualisasi','svarna','accurate']],
+  ['Ekualisasi',['ekualisasi','pajak_ekualisasi','svarna','coretax_svarna','accurate']],
   ['Audit & penyelesaian',['jalur','keputusan','audit','eksekutor']],
   ['Kontrol operasional',['shopee','mapping','posisi','control','retur','bot']],
   ['Perpajakan',['pajak_status','pajak_kertas','pajak_control','pajak_impor','pajak_spt']]
 ];
 const JUDUL_NDS={
-  ringkasan:'Kontrol bulanan',penjualan:'Analisis penjualan',jalur:'Jalur penyelesaian',svarna:'Accurate ↔ Svarna',
+  ringkasan:'Kontrol bulanan',penjualan:'Analisis penjualan',jalur:'Jalur penyelesaian',svarna:'Accurate ↔ Svarna',coretax_svarna:'Coretax Svarna ↔ NDS',
   shopee:'Arus saldo Shopee',mapping:'Pemetaan biaya',control:'Pengiriman',
   accurate:'Penjualan & pembelian NDS',ekualisasi:'Accurate ↔ Shopee',pajak_ekualisasi:'Accurate ↔ Coretax',
   pajak_status:'Setor dan lapor',pajak_kertas:'Kertas kerja SPT',pajak_impor:'Berkas impor Coretax',pajak_spt:'Daftar SPT',pajak_control:'Kontrol NDS ↔ Svarna',
@@ -1307,6 +1309,8 @@ for(const [id,step] of [['mundurBulan',1],['majuBulan',-1]])byId(id).onclick=()=
 byId('konten').addEventListener('click',e=>{
   const rm=e.target.closest('button[data-rumah]');
   if(rm){rumahPilih=rm.dataset.rumah;gambarMenu();byId('konten').querySelector(`[data-rumah="${rumahPilih}"]`)?.focus({preventScroll:true});return;}
+  const cx=e.target.closest('button[data-ctx]');
+  if(cx){ctxPilih=cx.dataset.ctx;gambarMenu();byId('konten').querySelector(`[data-ctx="${ctxPilih}"]`)?.focus({preventScroll:true});return;}
   const btn=e.target.closest('button[data-metrik]');if(!btn)return;
   metrikAktif=btn.dataset.metrik;gambarMenu();byId('konten').querySelector(`[data-metrik="${metrikAktif}"]`)?.focus({preventScroll:true});
 });
@@ -1349,7 +1353,7 @@ const tokoBadge=t=>`<span class="store-id"><span class="store-initial" aria-hidd
 const bungkusTabel=(judul,isi,catatan='')=>`<section class="tabelwadah"><h3>${esc(judul)}</h3><div class="scroll" tabindex="0" role="region" aria-label="${esc(judul)}">${isi}</div>${catatan?'<p class="kecil">'+esc(catatan)+'</p>':''}</section>`;
 /* RUMAH RETUR (developer 14 Des 2026): tiap retur Shopee pindah dari rumah ke rumah begitu langkahnya selesai:
    retur Shopee -> retur penjualan NDS -> diterima WMS Svarna -> retur pembelian NDS -> nota retur Coretax. */
-let rumahPilih='';
+let rumahPilih='', ctxPilih='';
 const rumahRetur=()=>{
   const R=DATA.control_svarna?.rumah_retur;
   if(!R)return '';
@@ -1909,8 +1913,36 @@ const HALAMAN = {
       ((m.penjualan||m.retur)?bungkusTabel('Ekualisasi Svarna ↔ NDS '+namaMasa(m.masa),`<table>${kepala(['Kontrol','Sisi','Pesanan','Ekual','Selisih','Belum ada','Berkas'])}<tbody>${[['Penjualan',m.penjualan],['Retur',m.retur]].filter(([,x])=>x).map(([k,x])=>[[(x.sisi||[])[0]||'Accurate',x.svarna],[(x.sisi||[])[1]||'Coretax',x.nds]].map(([s,h],i)=>{const belum=Object.entries(h||{}).filter(([q])=>q.startsWith('BELUM')).reduce((a,[,v])=>a+v,0);return `<tr>${i?'':`<th scope="row" rowspan="2">${k}</th>`}<td>${esc(s)}</td><td>${jml(x.pesanan)}</td><td>${jml(h?.EKUAL||0)}</td><td>${jml(h?.SELISIH||0)}</td><td>${i?jml(belum):'—'}</td>${i?'':`<td rowspan="2"><a class="unduh" href="#" data-f="${esc(x.berkas)}">Unduh Excel ${k.toLowerCase()}</a></td>`}</tr>`;}).join('')).join('')}</tbody></table>`):'')+
       ((m.penjualan?.tindakan||m.retur?.tindakan)?(()=>{const tj=m.penjualan?.tindakan||{},tr=m.retur?.tindakan||{};const ada=[...new Set([...Object.keys(tj),...Object.keys(tr)])].filter(k=>(tj[k]||0)+(tr[k]||0)>0);
         return bungkusTabel('Tindakan di Accurate Svarna '+namaMasa(m.masa),ada.length?`<table>${kepala(['Tindakan','Penjualan','Retur'])}<tbody>${ada.map(k=>`<tr><th scope="row">${esc(k)}</th><td>${jml(tj[k]||0)}</td><td>${jml(tr[k]||0)}</td></tr>`).join('')}</tbody></table>`:'<p class="kecil">Tidak ada tindakan: Accurate Svarna sudah sama dengan NDS.</p>');})():'')+
-      (m.coretax_tindakan?(()=>{const c=m.coretax_tindakan;const fp=Object.entries(c.faktur_pajak||{}),nr=Object.entries(c.nota_retur||{});
-        return bungkusTabel('Tindakan di Coretax Svarna '+namaMasa(m.masa),`<table>${kepala(['Dokumen','Tindakan','Jumlah'])}<tbody>${[['Faktur pajak',fp],['Nota retur',nr]].map(([d,xs])=>xs.map(([t,v],i)=>`<tr>${i?'':`<th scope="row" rowspan="${xs.length}">${d}</th>`}<td>${esc(t)}</td><td>${jml(v)}</td></tr>`).join('')).join('')}</tbody></table><p><a class="unduh" href="#" data-f="${esc(c.berkas)}">Unduh Excel tindakan Coretax</a></p>`);})():'');
+      (m.coretax_tindakan?'<p class="kecil">Tindakan di Coretax Svarna (faktur pajak &amp; nota retur ke NDS) ada di <a href="#coretax_svarna">Ekualisasi › Coretax Svarna ↔ NDS</a>.</p>':'');
+  },
+  /* EKUALISASI > CORETAX SVARNA ↔ NDS (developer 14 Des 2026): faktur pajak & nota retur Svarna ke NDS di Coretax
+     dicocokkan per pesanan dengan pembelian / retur pembelian NDS; isinya tindakan admin pajak Svarna. */
+  coretax_svarna() {
+    const C=DATA.control_svarna;
+    const m=(C?.masa||[]).find(x=>x.masa===periodePilihan), c=m?.coretax_tindakan;
+    if(!c)return kosong('Tindakan Coretax Svarna ↔ NDS untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    const FP=c.rinci_fp||[], NR=c.rinci_nr||[];
+    const TOKO=[...new Set(FP.map(x=>x.toko).filter(Boolean))].sort();
+    const grup=[...Object.keys(c.faktur_pajak||{}).filter(t=>t!=='SUDAH BENAR').map(t=>({k:'fp:'+t,dok:'Faktur pajak',t,B:FP.filter(x=>x.tindakan===t)})),
+                ...Object.keys(c.nota_retur||{}).filter(t=>t!=='SUDAH BENAR').map(t=>({k:'nr:'+t,dok:'Nota retur',t,B:NR.filter(x=>x.tindakan===t)}))].filter(g=>g.B.length);
+    const kelas=t=>/TUNGGU/.test(t)?'peringatan':/BATAL/.test(t)?'buruk':'';
+    const pil=t=>`<span class="pil ${kelas(t)}"><i></i>${esc(t)}</span>`;
+    const nFP=FP.length,nNR=NR.length,benar=(c.faktur_pajak?.['SUDAH BENAR']||0)+(c.nota_retur?.['SUDAH BENAR']||0);
+    const kotak=`<div class="pj-angka"><div class="${nFP?'pj-setor':'pj-lebih'}"><span>Faktur pajak perlu tindakan</span><b>${jml(nFP)}</b><small>buat, betulkan, atau batalkan</small></div><div class="${nNR?'pj-setor':'pj-lebih'}"><span>Nota retur perlu tindakan</span><b>${jml(nNR)}</b><small>termasuk yang menunggu</small></div><div class="${benar?'pj-lebih':''}"><span>Sudah benar</span><b>${jml(benar)}</b><small>Coretax Svarna = NDS</small></div></div>`;
+    const ringkas=bungkusTabel('Ringkasan tindakan '+namaMasa(m.masa),grup.length?`<table>${kepala(['Dokumen','Tindakan',...TOKO,'Jumlah'])}<tbody>${grup.map((g,i)=>`<tr>${i&&grup[i-1].dok===g.dok?'':`<th scope="row" rowspan="${grup.filter(x=>x.dok===g.dok).length}">${g.dok}</th>`}<td>${pil(g.t)}</td>${TOKO.map(t=>`<td>${g.dok==='Faktur pajak'?jml(g.B.filter(x=>x.toko===t).length):'—'}</td>`).join('')}<td><b>${jml(g.B.length)}</b></td></tr>`).join('')}</tbody></table>`:'<p class="kecil">Tidak ada tindakan: Coretax Svarna sudah sama dengan NDS.</p>');
+    if(!grup.length)return kotak+ringkas;
+    if(!grup.some(g=>g.k===ctxPilih))ctxPilih=grup[0].k;
+    const g=grup.find(x=>x.k===ctxPilih);
+    const tab=`<div class="an-tabs ctx-tabs" role="group" aria-label="Pilih tindakan">${grup.map(x=>`<button type="button" data-ctx="${esc(x.k)}" aria-pressed="${x.k===ctxPilih}">${esc(x.dok==='Nota retur'?'Nota retur · ':'')}${esc(x.t.toLowerCase())} · ${jml(x.B.length)}</button>`).join('')}</div>`;
+    const nomor=v=>v?esc(v).replace(/, /g,'<br>'):'—';
+    const angka=v=>v==null?'—':rp(v);
+    const sel=(a,b)=>a==null||b==null?'—':rp(a-b);
+    const rinci=g.dok==='Faktur pajak'
+      ?`<table>${kepala(['No pesanan','Toko','Faktur pajak Svarna','Tanggal','Masa','DPP 11/12 Coretax','PPN Coretax','Pembelian NDS','DPP 11/12 NDS','PPN NDS','Selisih DPP','Keterangan'])}<tbody>${g.B.map(x=>`<tr><th scope="row">${esc(x.pesanan)}</th><td>${esc(x.toko||'—')}</td><td class="teks utuh">${nomor(x.fp)}</td><td class="utuh">${esc(x.tgl_fp||'—')}</td><td class="utuh">${esc(x.masa_fp||'—')}</td><td>${angka(x.dpp_ctx)}</td><td>${angka(x.ppn_ctx)}</td><td class="teks utuh">${nomor(x.beli)}</td><td>${angka(x.dpp_nds)}</td><td>${angka(x.ppn_nds)}</td><td>${sel(x.dpp_ctx,x.dpp_nds)}</td><td class="uraian">${esc(x.ket||'faktur pajak pengganti sesuai nilai NDS')}</td></tr>`).join('')}</tbody></table>`
+      :`<table>${kepala(['No pesanan','Diterima WMS','Faktur pajak asal','DPP diretur di Coretax','Retur pembelian NDS','Tanggal retur','DPP 11/12 NDS','PPN NDS','Keterangan'])}<tbody>${g.B.map(x=>`<tr><th scope="row">${esc(x.pesanan)}</th><td class="teks utuh">${nomor(x.wms)}</td><td class="teks utuh">${nomor(x.fp_asal)}</td><td>${angka(x.dpp_diretur)}</td><td class="teks utuh">${nomor(x.retur)}</td><td class="utuh">${esc(x.tgl_retur||'—')}</td><td>${angka(x.dpp_nds)}</td><td>${angka(x.ppn_nds)}</td><td class="uraian">${esc(x.ket||'')}</td></tr>`).join('')}</tbody></table>`;
+    return `<p class="kecil">Faktur pajak dan nota retur yang diterbitkan Svarna ke NDS di Coretax, dicocokkan per pesanan dengan pembelian dan retur pembelian NDS (DPP 11/12). Daftar ini tugas admin pajak Svarna. Disusun ulang tiap 60 menit, terakhir ${esc((C.dibuat||'').replace('T',' ').slice(0,16))}.</p>`+kotak+ringkas+
+      `<section class="tabelwadah"><h3>Rincian per pesanan</h3>${tab}<p><a class="unduh" href="#" data-f="${esc(c.berkas)}">Unduh Excel tindakan Coretax ${esc(namaMasa(m.masa))}</a></p></section>`+
+      bungkusTabel(g.dok+' · '+g.t.toLowerCase()+' · '+jml(g.B.length)+' pesanan',rinci);
   },
   pajak_impor() {
     const L=DATA.lapor_pajak;
