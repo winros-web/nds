@@ -1353,7 +1353,7 @@ function saringRFP(blok){
   const f={};blok.querySelectorAll('[data-rfp]').forEach(e=>f[e.dataset.rfp]=e.value.trim().toLowerCase());
   const tot=[0,0,0,0];let n=0,semua=0;
   blok.querySelectorAll('table.rfp tbody tr').forEach(tr=>{semua++;
-    const ok=(!f.p||tr.dataset.p.includes(f.p))&&(!f.t||tr.dataset.t===f.t)&&(!f.c||tr.dataset.c.toLowerCase()===f.c)&&(!f.kp||tr.dataset.kp.toLowerCase()===f.kp);
+    const ok=(!f.p||tr.dataset.p.includes(f.p))&&(!f.t||tr.dataset.t===f.t)&&(!f.c||tr.dataset.c.toLowerCase()===f.c)&&(!f.kp||tr.dataset.kp.toLowerCase()===f.kp)&&(!f.ie||tr.dataset.ie.toLowerCase()===f.ie);
     tr.hidden=!ok;if(ok){n++;tr.cells[0].textContent=jml(n);tr.dataset.v.split(',').forEach((v,i)=>tot[i]+=+v);}});
   blok.querySelectorAll('tfoot [data-tot]').forEach(td=>td.textContent=jml(tot[+td.dataset.tot]));
   const o=blok.querySelector('.rfp-jumlah');if(o)o.textContent=jml(n)+' dari '+jml(semua)+' faktur';
@@ -2159,12 +2159,12 @@ const HALAMAN = {
     if(!m)return kosong(JD+' untuk '+namaMasa(periodePilihan)+' belum tersedia.');
     const R=m.rincian||[], tgl=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'—', a=v=>jml(Math.round(v||0));
     /* developer 15 Des 2026: semua baris tampil hitungan DPP 11/12 & PPN; faktur PPN dilepas -> Kena PPN TIDAK + keterangan */
-    const B=R.map(x=>{const pj=x.kp?(x.j||0):Math.round(x.h*100/111), dp=x.kp?x.d:pj*11/12, pn=x.kp?x.n:dp*0.12;
+    const B=R.map(x=>{const pj=x.kp?(x.j||0):Math.round(x.h*100/111), dp=x.kp?x.d:Math.round(pj*11/12), pn=x.kp?x.n:dp*0.12;
       return {...x,pj,dp,pn,ket:x.kp?'':(x.r?'ADA RETUR':'PPN DILEPAS')};});
     const tot=B.reduce((s,x)=>({h:s.h+x.h,j:s.j+x.pj,d:s.d+x.dp,n:s.n+(x.kp?x.pn:0)}),{h:0,j:0,d:0,n:0});
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`;
     const head=`<thead><tr><th colspan="${JL?13:12}" class="rfp-judul">${esc(JD.toUpperCase())}</th></tr><tr>${th('No',' rowspan="2"')}${th('Tanggal faktur',' rowspan="2"')}${th(JL?'Pelanggan':'Pemasok',' rowspan="2"')}${th('Nomor faktur',' rowspan="2"')}${th('Harga input',' rowspan="2"')}${th(JL?'Penjualan':'Pembelian',' colspan="3"')}${th('Pajak Pertambahan Nilai',JL?' colspan="4"':' colspan="3"')}${th('Sub total',' rowspan="2"')}</tr><tr>${th(JL?'Penjualan':'Pembelian')}${th('Tarif DPP')}${th('DPP Nilai Lain')}${th('Kena PPN')}${JL?th('Keterangan'):''}${th('INC/EXC')}${th('PPN')}</tr></thead>`;
-    const rows=B.map((x,i)=>`<tr data-p="${esc(String(x.p).toLowerCase())}" data-t="${esc(x.t||'')}" data-c="${esc(x.c||x.k||'')}" data-kp="${x.kp?'YA':'TIDAK'}" data-v="${[x.h,x.pj,x.dp,x.kp?x.pn:0].map(v=>Math.round(v||0)).join(',')}"><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.c||x.k)}</td><td>${esc(x.p)}</td><td>${a(x.h)}</td><td>${a(x.pj)}</td><td>11/12</td><td>${a(x.dp)}</td><td>${x.kp?'YA':'TIDAK'}</td>${JL?'<td>'+esc(x.ket)+'</td>':''}<td>${x.inc||!x.kp?'INC':'EXC'}</td><td>${a(x.pn)}</td><td>${a(x.h)}</td></tr>`).join('');
+    const rows=B.map((x,i)=>`<tr data-p="${esc(String(x.p).toLowerCase())}" data-t="${esc(x.t||'')}" data-c="${esc(x.c||x.k||'')}" data-kp="${x.kp?'YA':'TIDAK'}" data-ie="${x.inc||!x.kp?'INC':'EXC'}" data-v="${[x.h,x.pj,x.dp,x.kp?x.pn:0].map(v=>Math.round(v||0)).join(',')}"><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.c||x.k)}</td><td>${esc(x.p)}</td><td>${a(x.h)}</td><td>${a(x.pj)}</td><td>11/12</td><td>${a(x.dp)}</td><td>${x.kp?'YA':'TIDAK'}</td>${JL?'<td>'+esc(x.ket)+'</td>':''}<td>${x.inc||!x.kp?'INC':'EXC'}</td><td>${a(x.pn)}</td><td>${a(x.h)}</td></tr>`).join('');
     const uniq=k=>[...new Set(B.map(k).filter(Boolean))].sort();
     const opsi=(l,arr,f=v=>v)=>`<option value="">Semua ${l}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(f(v))}</option>`).join('');
     const saring=`<div class="rfp-saring" role="search" aria-label="Saring ${esc(JD)}">`+
@@ -2172,6 +2172,7 @@ const HALAMAN = {
       `<label>Tanggal faktur<select data-rfp="t">${opsi('tanggal',uniq(x=>x.t),v=>v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4))}</select></label>`+
       `<label>${JL?'Pelanggan':'Pemasok'}<select data-rfp="c">${opsi(JL?'pelanggan':'pemasok',uniq(x=>x.c||x.k))}</select></label>`+
       `<label>Kena PPN<select data-rfp="kp">${opsi('',['YA','TIDAK'])}</select></label>`+
+      `<label>INC/EXC<select data-rfp="ie">${opsi('',['INC','EXC'])}</select></label>`+
       `<output class="rfp-jumlah" aria-live="polite">${jml(B.length)} dari ${jml(B.length)} faktur</output></div>`;
     return `<p class="kecil">${JD} NDS masa ${esc(namaMasa(periodePilihan))} dari Accurate NDS. Penjualan = harga input tanpa PPN; DPP Nilai Lain = 11/12 x penjualan; PPN = 12% x DPP Nilai Lain. Faktur yang ada returnya Kena PPN TIDAK${JL?' (keterangan ADA RETUR)':''}; jumlah PPN di bawah hanya faktur Kena PPN YA.</p>`+
       `<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' faktur',`<table class="rfp">${head}<tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td data-tot="0">${a(tot.h)}</td><td data-tot="1">${a(tot.j)}</td><td></td><td data-tot="2">${a(tot.d)}</td><td></td>${JL?'<td></td>':''}<td></td><td data-tot="3">${a(tot.n)}</td><td data-tot="0">${a(tot.h)}</td></tr></tfoot></table>`)+'</div>';
