@@ -2211,12 +2211,12 @@ const HALAMAN = {
     if(!m)return kosong(JD+' untuk '+namaMasa(periodePilihan)+' belum tersedia.');
     const R=m.rincian||[], tgl=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'—', a=v=>jml(Math.round(v||0));
     /* semua baris tampil hitungan DPP 11/12 & PPN; dokumen PPN dilepas -> Kena PPN TIDAK (+ keterangan di faktur penjualan) */
-    const B=R.map(x=>{const pj=x.kp?(x.j||0):Math.round(x.h*100/111), dp=x.kp?x.d:Math.round(pj*11/12), pn=x.kp?x.n:dp*0.12;
-      return {...x,pj,dp,pn,ket:x.kp?'':(x.r?'ADA RETUR':'PPN DILEPAS')};});
+    const B=R.map(x=>{const ks=RT&&!x.kp, pj=x.kp?(x.j||0):ks?(x.h||0):Math.round(x.h*100/111), dp=x.kp?x.d:ks?0:Math.round(pj*11/12), pn=x.kp?x.n:ks?0:dp*0.12;
+      return {...x,ks,pj,dp,pn,ket:x.kp?'':(x.r?'ADA RETUR':'PPN DILEPAS')};});
     const tot=B.reduce((s,x)=>({h:s.h+x.h,j:s.j+x.pj,d:s.d+x.dp,n:s.n+(x.kp?x.pn:0)}),{h:0,j:0,d:0,n:0});
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, nKol=12+(KET?1:0)+(RT?1:0), r2=' rowspan="2"';
     const head=`<thead><tr><th colspan="${nKol}" class="rfp-judul">${esc(JD.toUpperCase())}</th></tr><tr>${th('No',r2)}${th('Tanggal '+DOK,r2)}${th(JL?'Pelanggan':'Pemasok',r2)}${th('Nomor '+DOK,r2)}${RT?th('Nomor faktur',r2):''}${th('Harga input',r2)}${th(JP,' colspan="3"')}${th('Pajak Pertambahan Nilai',` colspan="${KET?4:3}"`)}${th('Sub total',r2)}</tr><tr>${th(JP)}${th('Tarif DPP')}${th('DPP Nilai Lain')}${th('Kena PPN')}${KET?th('Keterangan'):''}${th('INC/EXC')}${th('PPN')}</tr></thead>`;
-    const rows=B.map((x,i)=>`<tr data-p="${esc((x.p+' '+(x.f||'')).toLowerCase())}" data-t="${esc(x.t||'')}" data-c="${esc(x.c||x.k||'')}" data-kp="${x.kp?'YA':'TIDAK'}" data-ie="${x.inc||!x.kp?'INC':'EXC'}" data-v="${[x.h,x.pj,x.dp,x.kp?x.pn:0].map(v=>Math.round(v||0)).join(',')}"><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.c||x.k)}</td><td>${esc(x.p)}</td>${RT?'<td>'+esc(x.f||'—')+'</td>':''}<td>${a(x.h)}</td><td>${a(x.pj)}</td><td>11/12</td><td>${a(x.dp)}</td><td>${x.kp?'YA':'TIDAK'}</td>${KET?'<td>'+esc(x.ket)+'</td>':''}<td>${x.inc||!x.kp?'INC':'EXC'}</td><td>${a(x.pn)}</td><td>${a(x.h)}</td></tr>`).join('');
+    const rows=B.map((x,i)=>`<tr data-p="${esc((x.p+' '+(x.f||'')).toLowerCase())}" data-t="${esc(x.t||'')}" data-c="${esc(x.c||x.k||'')}" data-kp="${x.kp?'YA':'TIDAK'}" data-ie="${x.ks?'':x.inc||!x.kp?'INC':'EXC'}" data-v="${[x.h,x.pj,x.dp,x.kp?x.pn:0].map(v=>Math.round(v||0)).join(',')}"><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.c||x.k)}</td><td>${esc(x.p)}</td>${RT?'<td>'+esc(x.f||'—')+'</td>':''}<td>${a(x.h)}</td><td>${a(x.pj)}</td><td>${x.ks?'':'11/12'}</td><td>${x.ks?'':a(x.dp)}</td><td>${x.kp?'YA':'TIDAK'}</td>${KET?'<td>'+esc(x.ket)+'</td>':''}<td>${x.ks?'':x.inc||!x.kp?'INC':'EXC'}</td><td>${x.ks?'':a(x.pn)}</td><td>${a(x.h)}</td></tr>`).join('');
     const uniq=k=>[...new Set(B.map(k).filter(Boolean))].sort();
     const opsi=(l,arr,f=v=>v)=>`<option value="">Semua ${l}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(f(v))}</option>`).join('');
     const saring=`<div class="rfp-saring" role="search" aria-label="Saring ${esc(JD)}">`+
@@ -2227,7 +2227,7 @@ const HALAMAN = {
       `<label>INC/EXC<select data-rfp="ie">${opsi('',['INC','EXC'])}</select></label>`+
       `<output class="rfp-jumlah" aria-live="polite">${jml(B.length)} dari ${jml(B.length)} ${DOK}</output>`+
       `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="${esc(JD+' NDS '+periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
-    const catatan=RT?(JL?' Retur penjualan NDS tidak memungut PPN (faktur asalnya PPN dilepas), jadi Kena PPN TIDAK.':' Retur pembelian ke Svarna memakai PPN seperti faktur pembeliannya.')
+    const catatan=RT?(JL?' Retur penjualan NDS tidak kena PPN (faktur asalnya PPN dilepas): Tarif DPP, DPP Nilai Lain, INC/EXC dan PPN dikosongkan, penjualan = harga input.':' Retur pembelian ke Svarna memakai PPN seperti faktur pembeliannya.')
       :' Faktur yang ada returnya Kena PPN TIDAK'+(KET?' (keterangan ADA RETUR)':'')+'.';
     return `<p class="kecil">${JD} NDS masa ${esc(namaMasa(periodePilihan))} dari Accurate NDS. ${JP} = harga input tanpa PPN; DPP Nilai Lain = 11/12 x ${JP.toLowerCase()}; PPN = 12% x DPP Nilai Lain.${catatan} Jumlah PPN di bawah hanya yang Kena PPN YA.</p>`+
       `<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' '+DOK,`<table class="rfp">${head}<tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="${RT?5:4}">Jumlah</th><td data-tot="0">${a(tot.h)}</td><td data-tot="1">${a(tot.j)}</td><td></td><td data-tot="2">${a(tot.d)}</td><td></td>${KET?'<td></td>':''}<td></td><td data-tot="3">${a(tot.n)}</td><td data-tot="0">${a(tot.h)}</td></tr></tfoot></table>`)+'</div>';
