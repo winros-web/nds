@@ -2130,7 +2130,19 @@ const HALAMAN = {
     const jalur=`<section class="tabelwadah"><h3>Jalur penyelesaian</h3><div class="kep-progres" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Pengerjaan ${pct}%"><span class="kep-bar"><i style="width:${pct}%"></i></span><b>${pct}%</b><span class="kecil">${jml(selesai)} dari ${jml(P.length)} langkah</span></div>`+
       `<div class="scroll"><table>${kepala(['Langkah','Status','Keterangan'])}<tbody>${P.map((x,i)=>`<tr><th scope="row">${i+1}. ${esc(x.teks)}</th><td>${pil(x.selesai,'SELESAI','BELUM')}</td><td class="uraian">${esc(x.ket)}</td></tr>`).join('')}</tbody></table></div></section>`;
     const pengantar=`<p class="kecil">Faktur Penjualan NDS (Accurate NDS) ke pembeli Shopee, diperiksa satu per satu terhadap data Shopee, scan pickup WMS, dan aturan di bawah. Disusun ulang tiap 60 menit, terakhir ${esc((DATA.dibuat||'').replace('T',' ').slice(0,16))}. Penanggung jawab: Agen Penjualan NDS.</p>`;
-    return HALAMAN.duaKartuPembelian(pengantar+kotak+tp+tb+aturan, jalur);
+    /* sub modul (developer 15 Des 2026): Ringkasan, Rincian Penjualan, Jalur Penyelesaian */
+    const dasar='#'+MENU+'='+periodePilihan, bag=bagianRute;
+    const tab=(k,ik,label)=>`<a href="${dasar}${k?'~'+k:''}"${bag===k?' aria-current="page"':''}>${icon(ik)}${label}</a>`;
+    const nav=`<nav class="dua-kartu" aria-label="Isi modul">${tab('','scale','Ringkasan')}${tab('rincian','receipt','Rincian Penjualan')}${tab('jalur','list-checks','Jalur Penyelesaian')}</nav>`;
+    if(bag==='jalur')return nav+jalur;
+    if(bag==='rincian'){
+      const R=m.rincian||[], tgl=v=>v?esc(v):'—', uang=v=>Number.isFinite(v)?rp(v):'—';
+      const tot=R.reduce((a,x)=>({hj:a.hj+(x.hj||0),v:a.v+(x.v||0),h:a.h+x.h,d:a.d+x.d,n:a.n+x.n}),{hj:0,v:0,h:0,d:0,n:0});
+      const rows=R.map(x=>`<tr><th scope="row">${esc(x.p)}</th><td>${esc(x.k)}</td><td class="utuh">${tgl(x.t)}</td><td class="utuh">${tgl(x.s)}</td><td class="utuh">${tgl(x.w)}</td><td class="uraian">${esc(x.b)}</td><td>${uang(x.hj)}</td><td>${uang(x.v)}</td><td>${rp(x.h)}</td><td>${rp(x.d)}</td><td>${rp(x.n)}</td><td>${x.r?'<span class="pil netral"><i></i>ADA RETUR · PPN LEPAS</span>':'<span class="pil"><i></i>PPN</span>'}</td><td class="uraian">${x.m?'<span class="pil peringatan"><i></i>PERIKSA</span> '+esc(x.m):'<span class="pil"><i></i>SESUAI</span>'}</td></tr>`).join('');
+      return nav+`<p class="kecil">Satu baris per Faktur Penjualan NDS masa ${esc(namaMasa(periodePilihan))}: tanggal faktur dibanding tanggal Shopee diserahkan ke jasa kirim dan pickup WMS; harga jual Shopee, voucher penjual, harga input (harga jual - voucher), DPP 11/12 dan PPN dari Accurate NDS.</p>`+
+        bungkusTabel('Rincian Penjualan · '+jml(R.length)+' faktur',`<table>${kepala(['No pesanan','Toko','Tanggal faktur','Diserahkan (Shopee)','Pickup WMS','Barang × qty','Harga jual','Voucher','Harga input','DPP 11/12','PPN','Status PPN','Pemeriksaan'])}<tbody>${rows}</tbody><tfoot><tr><th scope="row">Jumlah</th><td></td><td></td><td></td><td></td><td></td><td>${rp(tot.hj)}</td><td>${rp(tot.v)}</td><td>${rp(tot.h)}</td><td>${rp(tot.d)}</td><td>${rp(tot.n)}</td><td></td><td></td></tr></tfoot></table>`);
+    }
+    return nav+pengantar+kotak+tp+tb+aturan;
   },
   nds_beli() {
     const S=DATA.svarna_ppn;
