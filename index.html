@@ -132,6 +132,24 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 .rumah-jejak li.ada i{background:var(--good);border-color:var(--good)}
 .rumah-jejak li.di-sini i{box-shadow:0 0 0 3px color-mix(in srgb,var(--act) 35%,transparent)}
 .rumah-jejak small{font-size:10px;color:var(--muted);white-space:nowrap}
+/* RUMAH PENJUALAN bercabang (developer 14 Des 2026): batal sebelum pickup di bawah Pesanan Shopee,
+   setelah Penjualan NDS bercabang ke Faktur pajak gunggung (atas) dan Retur penjualan (bawah) */
+.rumah-alur.rj-peta{display:grid;grid-template-columns:repeat(5,minmax(100px,1fr)) 26px minmax(150px,1.2fr);grid-template-rows:auto auto;align-items:start}
+.rj-peta>.rumah{grid-row:1}
+.rj-peta>.rumah[data-rumah-jual="jual_nds"]::after{content:"";position:absolute;left:50%;right:0;top:59px;height:3px;background:var(--line)}
+.rj-kurung{grid-row:1;grid-column:6;position:relative;height:118px}
+.rj-kurung::before{content:"";position:absolute;left:0;width:13px;top:58px;height:3px;background:var(--line)}
+.rj-kurung::after{content:"";position:absolute;left:13px;right:0;top:21px;height:77px;border:3px solid var(--line);border-right:0;box-sizing:border-box}
+.rj-cabang{grid-row:1;grid-column:7;display:flex;flex-direction:column;justify-content:space-between;height:118px}
+.rumah.rumah-cab{flex:0 0 auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;height:44px;padding:0 12px 0 0;border-radius:22px;text-align:left}
+.rumah.rumah-cab::before{display:none}
+.rumah.rumah-cab b{font-size:20px;order:2}
+.rumah.rumah-cab i{order:1;width:18px;height:18px;flex:none}
+.rumah.rumah-cab span{order:3;text-align:left;max-width:150px}
+.rj-siku{grid-row:2;grid-column:1;margin-left:calc(50% - 1.5px);height:24px;border-left:3px solid var(--line);border-bottom:3px solid var(--line);margin-right:-12px}
+.rj-peta>.rumah.rj-batal{grid-row:2;grid-column:2/5;justify-self:start;margin-top:3px}
+.rj-batal.rumah.rumah-cab{padding-left:0}
+.rumah-jejak li.pisah{min-width:8px;border-left:1px solid var(--line);margin-left:2px}
 </style>
 <meta name="nds-desain" content="meraia-samudra-20261212">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1958,7 +1976,8 @@ const HALAMAN = {
      ((harga - voucher penjual) x 65%) dan scan pickup WMS; jalur penyelesaian + unduh sandingan template developer + rekap lapor PPN.
      Sumber DATA.svarna_ppn = BOT LAPOR PAJAK NDS/svarna_lapor_ppn.py (hanya-baca, Accurate dicocokkan langsung). */
   /* PENJUALAN > RUMAH PENJUALAN (developer 14 Des 2026): tiap pesanan Shopee pindah rumah begitu langkahnya selesai:
-     Pesanan Shopee >> WMS Svarna (scan pickup) >> Penjualan Svarna >> Pembelian NDS >> Penjualan NDS. Bulan = pesanan dibuat
+     Pesanan Shopee >> Pickup (scan WMS Svarna) >> Penjualan Svarna >> Pembelian NDS >> Penjualan NDS, lalu bercabang
+     ke Faktur pajak gunggung dan Retur penjualan; Batal sebelum pickup di bawah Pesanan Shopee. Bulan = pesanan dibuat
      pada bulan itu; bulan lalu = posisi per akhir bulan (cut off), bulan berjalan = posisi terkini.
      Sumber DATA.svarna_ppn.rumah_penjualan (BOT LAPOR PAJAK NDS/svarna_lapor_ppn.py, tiap 60 menit). */
   rumah_jual() {
@@ -1968,22 +1987,27 @@ const HALAMAN = {
     const potong=lalu?(([y,m])=>new Date(Date.UTC(y,m,0)).toISOString().slice(0,10))(periodePilihan.split('-').map(Number)):'9999-12-31';
     const URUT=['shopee','wms','jual_svarna','beli_nds','jual_nds'];
     const ada=(b,k)=>b.l[k]&&(b.l[k][0]||'')<=potong;
-    const posisi=b=>{if(b.r==='tidak_lanjut')return b.r;let r='shopee';for(const k of URUT.slice(1)){if(!ada(b,k))break;r=k;}return r;};
+    const posisi=b=>{if(b.r==='tidak_lanjut')return b.r;let r='shopee';for(const k of URUT.slice(1))if(ada(b,k))r=k;return r;}; /* langkah terjauh yang sudah ada (data pickup kadang telat) */
     const POS=R.baris.filter(b=>b.l.shopee[0].slice(0,7)===periodePilihan).map(b=>({...b,rumah:posisi(b)}));
-    const hitung=k=>POS.filter(b=>b.rumah===k).length;
-    const alur=R.rumah.filter(r=>r.kode!=='tidak_lanjut').map(r=>({...r,jumlah:hitung(r.kode)})), lain0=R.rumah.find(r=>r.kode==='tidak_lanjut'), lain=lain0&&{...lain0,jumlah:hitung('tidak_lanjut')};
-    const semua=[...alur,...(lain?[lain]:[])];
+    const CABANG=['gunggung','retur_jual'];
+    const hitung=k=>CABANG.includes(k)?POS.filter(b=>ada(b,k)).length:POS.filter(b=>b.rumah===k).length;
+    const ambil=k=>{const r=R.rumah.find(x=>x.kode===k);return r&&{...r,jumlah:hitung(k)};};
+    const alur=URUT.map(ambil).filter(Boolean), cab=CABANG.map(ambil).filter(Boolean), lain=ambil('tidak_lanjut');
+    const semua=[...alur,...cab,...(lain?[lain]:[])];
     if(!semua.some(r=>r.kode===rumahJualPilih&&r.jumlah))rumahJualPilih=(alur.slice(0,-1).find(r=>r.jumlah)||alur.find(r=>r.jumlah)||alur[0]).kode;
-    const tombol=r=>`<button type="button" class="rumah${r.kode===rumahJualPilih?' kini':''}${r.jumlah?'':' kosong'}" data-rumah-jual="${esc(r.kode)}" aria-pressed="${r.kode===rumahJualPilih}"><b>${jml(r.jumlah)}</b><i></i><span>${esc(r.judul)}</span></button>`;
-    const pita=`<div class="rumah-alur" role="group" aria-label="Rumah penjualan">${alur.map(tombol).join('')}${lain?'<span class="rumah-pisah" aria-hidden="true"></span>'+tombol(lain):''}</div>`;
-    const kini=semua.find(r=>r.kode===rumahJualPilih), B=POS.filter(b=>b.rumah===rumahJualPilih);
+    const tombol=(r,kls='')=>`<button type="button" class="rumah${kls}${r.kode===rumahJualPilih?' kini':''}${r.jumlah?'':' kosong'}" data-rumah-jual="${esc(r.kode)}" aria-pressed="${r.kode===rumahJualPilih}"><b>${jml(r.jumlah)}</b><i></i><span>${esc(r.judul)}</span></button>`;
+    const pita=`<div class="rumah-alur rj-peta" role="group" aria-label="Rumah penjualan">${alur.map(r=>tombol(r)).join('')}`+
+      (cab.length?`<span class="rj-kurung" aria-hidden="true"></span><div class="rj-cabang">${cab.map(r=>tombol(r,' rumah-cab')).join('')}</div>`:'')+
+      (lain?`<span class="rj-siku" aria-hidden="true"></span>${tombol(lain,' rumah-cab rj-batal')}`:'')+`</div>`;
+    const kini=semua.find(r=>r.kode===rumahJualPilih), B=CABANG.includes(rumahJualPilih)?POS.filter(b=>ada(b,rumahJualPilih)):POS.filter(b=>b.rumah===rumahJualPilih);
     const tg=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'2-digit'}):'';
-    const jejak=b=>`<ol class="rumah-jejak">${alur.map(r=>`<li class="${ada(b,r.kode)?'ada':''}${r.kode===b.rumah?' di-sini':''}" title="${esc(r.judul)}"><i></i><small>${ada(b,r.kode)?esc(tg(b.l[r.kode][0])):'—'}</small></li>`).join('')}</ol>`;
+    const titik=(b,r)=>`<li class="${ada(b,r.kode)?'ada':''}${r.kode===b.rumah?' di-sini':''}" title="${esc(r.judul)}"><i></i><small>${ada(b,r.kode)?esc(tg(b.l[r.kode][0])):'—'}</small></li>`;
+    const jejak=b=>`<ol class="rumah-jejak">${alur.map(r=>titik(b,r)).join('')}<li class="pisah" aria-hidden="true"></li>${cab.map(r=>titik(b,r)).join('')}</ol>`;
     const BATAS=500, tampil=B.slice(0,BATAS);
     const baris=tampil.map(b=>`<tr><th scope="row">${esc(b.p)}</th><td>${esc(b.t)}</td><td class="utuh">${esc(tg(b.l.shopee[0]))}</td><td class="utuh">${jejak(b)}</td><td>${esc(b.s||'—')}</td><td>${b.n!=null?rp(b.n):'—'}</td></tr>`).join('');
     const ket=kini.ket+'. Pesanan pindah ke rumah berikutnya otomatis begitu langkahnya selesai (diperbarui tiap 60 menit).'+(B.length>BATAS?` Tabel menampilkan ${jml(BATAS)} pesanan pertama dari ${jml(B.length)}.`:'');
     return `<section class="tabelwadah rumah-wadah"><h3>Rumah penjualan NDS · ${jml(POS.length)} pesanan dibuat ${esc(namaMasa(periodePilihan))}${lalu?' · cut off '+esc(tg(potong)):' · posisi terkini'}</h3>${pita}</section>`+
-      bungkusTabel(kini.judul+' · '+jml(B.length)+' pesanan',B.length?`<table>${kepala(['No pesanan','Toko','Pesanan dibuat','Jejak (Shopee · WMS · penjualan Svarna · pembelian NDS · penjualan NDS)','Status Shopee','Nilai pesanan'])}<tbody>${baris}</tbody></table>`:'<p class="kecil">Rumah ini kosong.</p>',ket);
+      bungkusTabel(kini.judul+' · '+jml(B.length)+' pesanan',B.length?`<table>${kepala(['No pesanan','Toko','Pesanan dibuat','Jejak (Shopee · pickup · penjualan Svarna · pembelian NDS · penjualan NDS | FP gunggung · retur penjualan)','Status Shopee','Nilai pesanan'])}<tbody>${baris}</tbody></table>`:'<p class="kecil">Rumah ini kosong.</p>',ket);
   },
   /* DUA KARTU modul PEMBELIAN (developer 14 Des 2026): "Ekualisasi" | "Jalur Penyelesaian", sama dengan modul ekualisasi */
   duaKartuPembelian(ekualisasi, jalur) {
