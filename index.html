@@ -1036,7 +1036,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', coretax_svarna:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', svarna_ppn:'receipt', rumah_jual:'receipt', nds_beli:'receipt', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', coretax_svarna:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', svarna_ppn:'receipt', rumah_jual:'receipt', nds_beli:'receipt', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1211,6 +1211,7 @@ function daftarPeriode() {
 }
 const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di atas, semua modul sebelumnya di MODUL LAMA */
   ['PENJUALAN',['rincian_jual']],
+  ['PEMBELIAN',['rincian_beli']],
   ['MODUL LAMA',['alur_svnds','keputusan','bot','rumah_jual','pickup_wms','control','retur','shopee','mapping','accurate','nds_jual','nds_beli','ekualisasi','posisi','svarna_ppn','svarna','pajak_impor','coretax_svarna','pajak_ekualisasi','pajak_control','pajak_kertas','pajak_status','pajak_spt','ringkasan','penjualan','audit','eksekutor','jalur']]
 ];
 const JUDUL_NDS={
@@ -1218,7 +1219,7 @@ const JUDUL_NDS={
   shopee:'Arus saldo Shopee',mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
   accurate:'Penjualan & pembelian NDS',ekualisasi:'Accurate ↔ Shopee',pajak_ekualisasi:'Accurate ↔ Coretax',
   pajak_status:'Setor dan lapor',pajak_kertas:'Kertas kerja SPT',pajak_impor:'Berkas impor Coretax',pajak_spt:'Daftar SPT',pajak_control:'Kontrol NDS ↔ Svarna',
-  rumah_jual:'Rumah penjualan',alur_svnds:'Alur Svarna–NDS',svarna_ppn:'Faktur Penjualan (Svarna)',nds_jual:'Faktur Penjualan (NDS)',rincian_jual:'Rincian Faktur Penjualan',nds_beli:'Faktur Pembelian (NDS)',
+  rumah_jual:'Rumah penjualan',alur_svnds:'Alur Svarna–NDS',svarna_ppn:'Faktur Penjualan (Svarna)',nds_jual:'Faktur Penjualan (NDS)',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',nds_beli:'Faktur Pembelian (NDS)',
   keputusan:'Perlu keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',posisi:'Piutang dan utang',retur:'Retur penjualan dan pembelian',bot:'Status bot'
 };
 const LAPORAN_TERKINI=new Set(['keputusan','audit','eksekutor','posisi','bot','pajak_spt','pickup_wms']);
@@ -2134,21 +2135,23 @@ const HALAMAN = {
     if(bag==='jalur')return nav+jalur;
     return nav+pengantar+kotak+tp+tb+aturan;
   },
-  rincian_jual() {
+  _rincianFaktur(jenis) {
     /* modul RINCIAN FAKTUR PENJUALAN - format developer 15 Des 2026 */
-    const m=DATA.nds_jual?.masa?.[periodePilihan];
-    if(!m)return kosong('Rincian Faktur Penjualan untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    const JL=jenis==='jual', JD=JL?'Rincian Faktur Penjualan':'Rincian Faktur Pembelian', m=(JL?DATA.nds_jual:DATA.rincian_beli)?.masa?.[periodePilihan];
+    if(!m)return kosong(JD+' untuk '+namaMasa(periodePilihan)+' belum tersedia.');
     const R=m.rincian||[], tgl=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'—', a=v=>jml(Math.round(v||0));
     /* developer 15 Des 2026: semua baris tampil hitungan DPP 11/12 & PPN; faktur PPN dilepas -> Kena PPN TIDAK + keterangan */
     const B=R.map(x=>{const pj=x.kp?(x.j||0):Math.round(x.h*100/111), dp=x.kp?x.d:pj*11/12, pn=x.kp?x.n:dp*0.12;
       return {...x,pj,dp,pn,ket:x.kp?'':(x.r?'ADA RETUR':'PPN DILEPAS')};});
     const tot=B.reduce((s,x)=>({h:s.h+x.h,j:s.j+x.pj,d:s.d+x.dp,n:s.n+(x.kp?x.pn:0)}),{h:0,j:0,d:0,n:0});
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`;
-    const head=`<thead><tr><th colspan="13" class="rfp-judul">RINCIAN FAKTUR PENJUALAN</th></tr><tr>${th('No',' rowspan="2"')}${th('Tanggal faktur',' rowspan="2"')}${th('Pelanggan',' rowspan="2"')}${th('Nomor faktur',' rowspan="2"')}${th('Harga input',' rowspan="2"')}${th('Penjualan',' colspan="3"')}${th('Pajak Pertambahan Nilai',' colspan="4"')}${th('Sub total',' rowspan="2"')}</tr><tr>${th('Penjualan')}${th('Tarif DPP')}${th('DPP Nilai Lain')}${th('Kena PPN')}${th('Keterangan')}${th('INC/EXC')}${th('PPN')}</tr></thead>`;
-    const rows=B.map((x,i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.c||x.k)}</td><td>${esc(x.p)}</td><td>${a(x.h)}</td><td>${a(x.pj)}</td><td>11/12</td><td>${a(x.dp)}</td><td>${x.kp?'YA':'TIDAK'}</td><td>${esc(x.ket)}</td><td>${x.inc||!x.kp?'INC':'EXC'}</td><td>${a(x.pn)}</td><td>${a(x.h)}</td></tr>`).join('');
-    return `<p class="kecil">Rincian Faktur Penjualan NDS masa ${esc(namaMasa(periodePilihan))} dari Accurate NDS. Penjualan = harga input tanpa PPN; DPP Nilai Lain = 11/12 x penjualan; PPN = 12% x DPP Nilai Lain. Faktur yang ada returnya Kena PPN TIDAK (keterangan ADA RETUR); jumlah PPN di bawah hanya faktur Kena PPN YA.</p>`+
-      bungkusTabel('Rincian Faktur Penjualan · '+jml(R.length)+' faktur',`<table class="rfp">${head}<tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${a(tot.h)}</td><td>${a(tot.j)}</td><td></td><td>${a(tot.d)}</td><td></td><td></td><td></td><td>${a(tot.n)}</td><td>${a(tot.h)}</td></tr></tfoot></table>`);
+    const head=`<thead><tr><th colspan="${JL?13:12}" class="rfp-judul">${esc(JD.toUpperCase())}</th></tr><tr>${th('No',' rowspan="2"')}${th('Tanggal faktur',' rowspan="2"')}${th(JL?'Pelanggan':'Pemasok',' rowspan="2"')}${th('Nomor faktur',' rowspan="2"')}${th('Harga input',' rowspan="2"')}${th(JL?'Penjualan':'Pembelian',' colspan="3"')}${th('Pajak Pertambahan Nilai',JL?' colspan="4"':' colspan="3"')}${th('Sub total',' rowspan="2"')}</tr><tr>${th(JL?'Penjualan':'Pembelian')}${th('Tarif DPP')}${th('DPP Nilai Lain')}${th('Kena PPN')}${JL?th('Keterangan'):''}${th('INC/EXC')}${th('PPN')}</tr></thead>`;
+    const rows=B.map((x,i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.c||x.k)}</td><td>${esc(x.p)}</td><td>${a(x.h)}</td><td>${a(x.pj)}</td><td>11/12</td><td>${a(x.dp)}</td><td>${x.kp?'YA':'TIDAK'}</td>${JL?'<td>'+esc(x.ket)+'</td>':''}<td>${x.inc||!x.kp?'INC':'EXC'}</td><td>${a(x.pn)}</td><td>${a(x.h)}</td></tr>`).join('');
+    return `<p class="kecil">${JD} NDS masa ${esc(namaMasa(periodePilihan))} dari Accurate NDS. Penjualan = harga input tanpa PPN; DPP Nilai Lain = 11/12 x penjualan; PPN = 12% x DPP Nilai Lain. Faktur yang ada returnya Kena PPN TIDAK${JL?' (keterangan ADA RETUR)':''}; jumlah PPN di bawah hanya faktur Kena PPN YA.</p>`+
+      bungkusTabel(JD+' · '+jml(R.length)+' faktur',`<table class="rfp">${head}<tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${a(tot.h)}</td><td>${a(tot.j)}</td><td></td><td>${a(tot.d)}</td><td></td>${JL?'<td></td>':''}<td></td><td>${a(tot.n)}</td><td>${a(tot.h)}</td></tr></tfoot></table>`);
   },
+  rincian_jual() { return this._rincianFaktur('jual'); },
+  rincian_beli() { return this._rincianFaktur('beli'); },
   nds_beli() {
     const S=DATA.svarna_ppn;
     const m=(S?.masa||[]).find(x=>x.masa===periodePilihan), P=m?.pembelian;
