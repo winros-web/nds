@@ -173,6 +173,7 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 .rj-peta>.rumah.rj-batal{grid-row:2;grid-column:2/4;justify-self:start;margin-top:3px}
 .rj-batal.rumah.rumah-cab{padding-left:0}
 .rumah-jejak li.pisah{min-width:8px;border-left:1px solid var(--line);margin-left:2px}
+table.rfp th,table.rfp td{text-align:center;vertical-align:middle}table.rfp thead th{text-transform:uppercase}table.rfp th.rfp-judul{font-size:1.02em;letter-spacing:.04em}
 </style>
 <meta name="nds-desain" content="meraia-samudra-20261212">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2138,12 +2139,15 @@ const HALAMAN = {
     const m=DATA.nds_jual?.masa?.[periodePilihan];
     if(!m)return kosong('Rincian Faktur Penjualan untuk '+namaMasa(periodePilihan)+' belum tersedia.');
     const R=m.rincian||[], tgl=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'—', a=v=>jml(Math.round(v||0));
-    const tot=R.reduce((s,x)=>({h:s.h+x.h,j:s.j+(x.j||0),d:s.d+(x.kp?x.d:0),n:s.n+x.n}),{h:0,j:0,d:0,n:0});
+    /* developer 15 Des 2026: semua baris tampil hitungan DPP 11/12 & PPN; faktur PPN dilepas -> Kena PPN TIDAK + keterangan */
+    const B=R.map(x=>{const pj=x.kp?(x.j||0):Math.round(x.h*100/111), dp=x.kp?x.d:pj*11/12, pn=x.kp?x.n:dp*0.12;
+      return {...x,pj,dp,pn,ket:x.kp?'':(x.r?'ADA RETUR':'PPN DILEPAS')};});
+    const tot=B.reduce((s,x)=>({h:s.h+x.h,j:s.j+x.pj,d:s.d+x.dp,n:s.n+(x.kp?x.pn:0)}),{h:0,j:0,d:0,n:0});
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`;
-    const head=`<thead><tr>${th('No',' rowspan="2"')}${th('Tanggal faktur',' rowspan="2"')}${th('Pelanggan',' rowspan="2"')}${th('Nomor faktur',' rowspan="2"')}${th('Harga input',' rowspan="2"')}${th('Penjualan',' colspan="3"')}${th('Pajak Pertambahan Nilai',' colspan="3"')}${th('Sub total',' rowspan="2"')}</tr><tr>${th('Penjualan')}${th('Tarif DPP')}${th('DPP Nilai Lain')}${th('Kena PPN')}${th('INC/EXC')}${th('PPN')}</tr></thead>`;
-    const rows=R.map((x,i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.c||x.k)}</td><th scope="row">${esc(x.p)}</th><td>${a(x.h)}</td><td>${a(x.j)}</td><td>${x.kp?'11/12':'—'}</td><td>${x.kp?a(x.d):'—'}</td><td>${x.kp?'YA':'TIDAK'}</td><td>${x.kp?(x.inc?'INC':'EXC'):'—'}</td><td>${a(x.n)}</td><td>${a(x.h)}</td></tr>`).join('');
-    return `<p class="kecil">Rincian Faktur Penjualan NDS masa ${esc(namaMasa(periodePilihan))} dari Accurate NDS. Penjualan = harga tanpa PPN; DPP Nilai Lain = 11/12 x penjualan; PPN = 12% x DPP Nilai Lain. Faktur yang ada returnya tidak kena PPN.</p>`+
-      bungkusTabel('Rincian Faktur Penjualan · '+jml(R.length)+' faktur',`<table class="rfp">${head}<tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${a(tot.h)}</td><td>${a(tot.j)}</td><td></td><td>${a(tot.d)}</td><td></td><td></td><td>${a(tot.n)}</td><td>${a(tot.h)}</td></tr></tfoot></table>`);
+    const head=`<thead><tr><th colspan="13" class="rfp-judul">RINCIAN FAKTUR PENJUALAN</th></tr><tr>${th('No',' rowspan="2"')}${th('Tanggal faktur',' rowspan="2"')}${th('Pelanggan',' rowspan="2"')}${th('Nomor faktur',' rowspan="2"')}${th('Harga input',' rowspan="2"')}${th('Penjualan',' colspan="3"')}${th('Pajak Pertambahan Nilai',' colspan="4"')}${th('Sub total',' rowspan="2"')}</tr><tr>${th('Penjualan')}${th('Tarif DPP')}${th('DPP Nilai Lain')}${th('Kena PPN')}${th('Keterangan')}${th('INC/EXC')}${th('PPN')}</tr></thead>`;
+    const rows=B.map((x,i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.c||x.k)}</td><td>${esc(x.p)}</td><td>${a(x.h)}</td><td>${a(x.pj)}</td><td>11/12</td><td>${a(x.dp)}</td><td>${x.kp?'YA':'TIDAK'}</td><td>${esc(x.ket)}</td><td>${x.inc||!x.kp?'INC':'EXC'}</td><td>${a(x.pn)}</td><td>${a(x.h)}</td></tr>`).join('');
+    return `<p class="kecil">Rincian Faktur Penjualan NDS masa ${esc(namaMasa(periodePilihan))} dari Accurate NDS. Penjualan = harga input tanpa PPN; DPP Nilai Lain = 11/12 x penjualan; PPN = 12% x DPP Nilai Lain. Faktur yang ada returnya Kena PPN TIDAK (keterangan ADA RETUR); jumlah PPN di bawah hanya faktur Kena PPN YA.</p>`+
+      bungkusTabel('Rincian Faktur Penjualan · '+jml(R.length)+' faktur',`<table class="rfp">${head}<tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${a(tot.h)}</td><td>${a(tot.j)}</td><td></td><td>${a(tot.d)}</td><td></td><td></td><td></td><td>${a(tot.n)}</td><td>${a(tot.h)}</td></tr></tfoot></table>`);
   },
   nds_beli() {
     const S=DATA.svarna_ppn;
