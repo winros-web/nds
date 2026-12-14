@@ -175,6 +175,8 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 .rumah-jejak li.pisah{min-width:8px;border-left:1px solid var(--line);margin-left:2px}
 table.rfp th,table.rfp td{text-align:center;vertical-align:middle}table.rfp thead th{text-transform:uppercase}table.rfp th.rfp-judul{font-size:1.02em;letter-spacing:.04em}
 #isi table.rfp :is(th,td){text-align:center!important;vertical-align:middle}.rfp-saring{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 12px}.rfp-saring label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--muted)}.rfp-saring :is(input,select){min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:inherit;font-size:13px;min-width:150px}.rfp-jumlah{font-size:12.5px;font-weight:700;padding-bottom:9px}
+.rfp-saring .rfp-unduh{margin-left:auto;gap:6px}
+#isi .rfp-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .rfp-kotak>div,#isi .rfp-kotak :is(span,b,small){text-align:center!important}@media(max-width:1100px){#isi .rfp-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:790px){#isi .rfp-kotak{grid-template-columns:1fr}}
 </style>
 <meta name="nds-desain" content="meraia-samudra-20261212">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -949,7 +951,7 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/></symbol>
 <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></symbol>
-<symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></symbol>
 <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
 <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
 <symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
@@ -1359,6 +1361,53 @@ function saringRFP(blok){
   const o=blok.querySelector('.rfp-jumlah');if(o)o.textContent=jml(n)+' dari '+jml(semua)+' faktur';
 }
 for(const ev of ['input','change'])document.addEventListener(ev,e=>{const el=e.target.closest?.('[data-rfp]');if(el)saringRFP(el.closest('.rfp-blok'));});
+/* unduh Excel Rincian Faktur (developer 15 Des 2026): baris yang tampil (ikut saringan) -> .xlsx, jumlah pakai rumus */
+const _crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function _crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=_crcT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function _zipSimpan(berkas){const en=new TextEncoder(),bag=[],pusat=[];let off=0;
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const [nama,isi] of berkas){const n=en.encode(nama),d=en.encode(isi),c=_crc32(d);
+    const kep=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),...u16(0)]);
+    bag.push(kep,n,d);pusat.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),n);
+    off+=kep.length+n.length+d.length;}
+  const pj=pusat.reduce((s,x)=>s+x.length,0);
+  return new Blob([...bag,...pusat,new Uint8Array([...u32(0x06054b50),0,0,0,0,...u16(berkas.length),...u16(berkas.length),...u32(pj),...u32(off),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+function unduhRFP(blok,nama){
+  const tb=blok.querySelector('table.rfp'),xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const kol=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-1-m)/26;}return s;};
+  const grid=[],gabung=[];let r=0;
+  for(const tr of tb.tHead.rows){grid[r]=grid[r]||[];let c=0;
+    for(const th of tr.cells){while(grid[r][c]!==undefined)c++;const rs=th.rowSpan||1,cs=th.colSpan||1;
+      for(let y=0;y<rs;y++)for(let x=0;x<cs;x++){(grid[r+y]=grid[r+y]||[])[c+x]=y||x?null:th.textContent.trim().toUpperCase();}
+      if(rs>1||cs>1)gabung.push(kol(c)+(r+1)+':'+kol(c+cs-1)+(r+rs));c+=cs;}r++;}
+  const nKop=r,nK=grid[nKop-1].length;
+  const teks=new Set([1,2,3]),angka=v=>/^-?[\d.]+$/.test(v)?+v.replace(/\./g,''):null;
+  const sel=(ref,v,st,teksSaja)=>{if(v===null||v===undefined||v==='')return `<c r="${ref}" s="${st}"/>`;const n=teksSaja?null:angka(v);
+    return n===null?`<c r="${ref}" s="${st}" t="inlineStr"><is><t>${xe(v)}</t></is></c>`:`<c r="${ref}" s="${st===2?3:st}"><v>${n}</v></c>`;};
+  let rows=grid.map((g,i)=>`<row r="${i+1}">`+Array.from({length:nK},(_,c)=>sel(kol(c)+(i+1),g[c]??'',1,true)).join('')+'</row>').join('');
+  const data=[...tb.tBodies[0].rows].filter(tr=>!tr.hidden);let no=nKop;
+  for(const tr of data){no++;rows+=`<row r="${no}">`+[...tr.cells].map((td,c)=>sel(kol(c)+no,td.textContent.trim(),2,teks.has(c)||/\//.test(td.textContent))).join('')+'</row>';}
+  const a1=nKop+1,a2=Math.max(no,a1),rj=no+1,kpC=grid[nKop-1].findIndex(v=>v==='KENA PPN'),ppnC=nK-2;
+  const jumlahKol=new Set([4,5,7,ppnC,nK-1]);
+  rows+=`<row r="${rj}">`+Array.from({length:nK},(_,c)=>{const ref=kol(c)+rj;
+    if(c===0)return `<c r="${ref}" s="4" t="inlineStr"><is><t>JUMLAH</t></is></c>`;
+    if(!jumlahKol.has(c))return `<c r="${ref}" s="4"/>`;
+    const f=c===ppnC&&kpC>=0?`SUMIF(${kol(kpC)}${a1}:${kol(kpC)}${a2},"YA",${kol(c)}${a1}:${kol(c)}${a2})`:`SUM(${kol(c)}${a1}:${kol(c)}${a2})`;
+    return `<c r="${ref}" s="4"><f>${xe(f)}</f></c>`;}).join('')+'</row>';
+  gabung.push(`A${rj}:D${rj}`);
+  const lebar=Array.from({length:nK},(_,c)=>`<col min="${c+1}" max="${c+1}" width="${c===0?6:c===3?20:c===2?16:14}" customWidth="1"/>`).join('');
+  const NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${nKop}" topLeftCell="A${nKop+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${lebar}</cols><sheetData>${rows}</sheetData><mergeCells count="${gabung.length}">${gabung.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells></worksheet>`;
+  const gaya=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet ${NS}><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F3EC"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="164" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const blob=_zipSimpan([
+    ['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook ${NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Rincian" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/worksheets/sheet1.xml',sheet],['xl/styles.xml',gaya]]);
+  const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=nama+'.xlsx';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rfp-unduh]');if(b)unduhRFP(b.closest('.rfp-blok'),b.dataset.rfpUnduh);});
 byId('periode').onchange=e=>pilihPeriode(e.target.value);
 for(const [id,step] of [['mundurBulan',1],['majuBulan',-1]])byId(id).onclick=()=>{
   const p=byId('periode');pilihPeriode(p.options[p.selectedIndex+step]?.value);
@@ -2173,7 +2222,8 @@ const HALAMAN = {
       `<label>${JL?'Pelanggan':'Pemasok'}<select data-rfp="c">${opsi(JL?'pelanggan':'pemasok',uniq(x=>x.c||x.k))}</select></label>`+
       `<label>Kena PPN<select data-rfp="kp">${opsi('',['YA','TIDAK'])}</select></label>`+
       `<label>INC/EXC<select data-rfp="ie">${opsi('',['INC','EXC'])}</select></label>`+
-      `<output class="rfp-jumlah" aria-live="polite">${jml(B.length)} dari ${jml(B.length)} faktur</output></div>`;
+      `<output class="rfp-jumlah" aria-live="polite">${jml(B.length)} dari ${jml(B.length)} faktur</output>`+
+      `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="${esc(JD+' NDS '+periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
     return `<p class="kecil">${JD} NDS masa ${esc(namaMasa(periodePilihan))} dari Accurate NDS. Penjualan = harga input tanpa PPN; DPP Nilai Lain = 11/12 x penjualan; PPN = 12% x DPP Nilai Lain. Faktur yang ada returnya Kena PPN TIDAK${JL?' (keterangan ADA RETUR)':''}; jumlah PPN di bawah hanya faktur Kena PPN YA.</p>`+
       `<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' faktur',`<table class="rfp">${head}<tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td data-tot="0">${a(tot.h)}</td><td data-tot="1">${a(tot.j)}</td><td></td><td data-tot="2">${a(tot.d)}</td><td></td>${JL?'<td></td>':''}<td></td><td data-tot="3">${a(tot.n)}</td><td data-tot="0">${a(tot.h)}</td></tr></tfoot></table>`)+'</div>';
   },
@@ -2190,7 +2240,7 @@ const HALAMAN = {
     const tabel=(judul,kolom,isi,fmt)=>`<table class="rfp"><thead><tr><th colspan="9" class="rfp-judul">${esc(judul)}</th></tr><tr>${th('No',' rowspan="2"')}${th(kolom,' rowspan="2"')}${th('Jumlah faktur',' rowspan="2"')}${th('Harga input',' rowspan="2"')}${th(JP,' colspan="2"')}${th('Pajak Pertambahan Nilai',' colspan="2"')}${th('Sub total',' rowspan="2"')}</tr><tr>${th(JP)}${th('DPP Nilai Lain')}${th('PPN')}${th('Faktur Kena PPN TIDAK')}</tr></thead><tbody>`+
       isi.map(([k,s],i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${esc(fmt(k))}</td><td>${jml(s.f)}</td><td>${a(s.h)}</td><td>${a(s.pj)}</td><td>${a(s.dp)}</td><td>${a(s.pn)}</td><td>${jml(s.lp)}</td><td>${a(s.h)}</td></tr>`).join('')+
       `</tbody><tfoot><tr><th scope="row" colspan="2">Jumlah</th><td>${jml(T.f)}</td><td>${a(T.h)}</td><td>${a(T.pj)}</td><td>${a(T.dp)}</td><td>${a(T.pn)}</td><td>${jml(T.lp)}</td><td>${a(T.h)}</td></tr></tfoot></table>`;
-    const kotak=`<div class="pj-angka"><div><span>Faktur ${JP.toLowerCase()} masa ini</span><b>${jml(T.f)}</b><small>${jml(T.lp)} Kena PPN TIDAK</small></div><div><span>Harga input (termasuk PPN)</span><b>${rp(T.h)}</b><small>${JP} tanpa PPN ${rp(T.pj)}</small></div><div><span>DPP Nilai Lain 11/12</span><b>${rp(T.dp)}</b><small>dari faktur Kena PPN YA dan TIDAK</small></div><div><span>PPN ${JL?'keluaran':'masukan'}</span><b>${rp(T.pn)}</b><small>hanya faktur Kena PPN YA</small></div></div>`;
+    const kotak=`<div class="pj-angka rfp-kotak"><div><span>Faktur ${JP.toLowerCase()} masa ini</span><b>${jml(T.f)}</b><small>${jml(T.lp)} Kena PPN TIDAK</small></div><div><span>Harga input (termasuk PPN)</span><b>${rp(T.h)}</b><small>${JP} tanpa PPN ${rp(T.pj)}</small></div><div><span>DPP Nilai Lain 11/12</span><b>${rp(T.dp)}</b><small>dari faktur Kena PPN YA dan TIDAK</small></div><div><span>PPN ${JL?'keluaran':'masukan'}</span><b>${rp(T.pn)}</b><small>hanya faktur Kena PPN YA</small></div></div>`;
     return `<p class="kecil">${JD} NDS masa ${esc(namaMasa(periodePilihan))}: jumlah dari tabel Rincian Faktur ${JP} (Accurate NDS). Kolom PPN hanya faktur Kena PPN YA.</p>`+kotak+
       bungkusTabel(JD+' per '+(JL?'pelanggan':'pemasok'),tabel(JD.toUpperCase()+' PER '+(JL?'PELANGGAN':'PEMASOK'),JL?'Pelanggan':'Pemasok',kelompok(x=>x.c),v=>v))+
       bungkusTabel(JD+' per tanggal faktur',tabel(JD.toUpperCase()+' PER TANGGAL FAKTUR','Tanggal faktur',kelompok(x=>x.t),tgl));
