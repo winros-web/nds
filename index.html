@@ -151,6 +151,7 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 .alur-k.ke-bawah::after{content:"↓";bottom:-27px;left:50%;translate:-50% 0}
 .alur-k.ke-atas::after{content:"↑";top:-27px;left:50%;translate:-50% 0}
 .alur-k.k3::before{content:"↓";position:absolute;bottom:-27px;left:50%;translate:-50% 0;font-size:15px;font-weight:800;color:var(--muted)}
+.alur-buka{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin:6px 0 4px}.alur-buka a{display:inline-flex;align-items:center;min-height:30px;padding:3px 12px;border:1px solid var(--line);border-radius:20px;font-weight:700;color:var(--act);text-decoration:none}.alur-buka a:hover{background:var(--pale)}
 .alur-ket{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 0 10px}
 .alur-ket i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .rumah-jejak small{font-size:10px;color:var(--muted);white-space:nowrap}
@@ -979,7 +980,7 @@ const jml = n => Math.round(n || 0).toLocaleString("id-ID");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const NAMA_BULAN = {"01":"Jan","02":"Feb","03":"Mar","04":"Apr","05":"Mei","06":"Jun","07":"Jul","08":"Agu","09":"Sep","10":"Okt","11":"Nov","12":"Des"};
 const bln = b => b ? NAMA_BULAN[b.slice(5,7)] + " " + b.slice(0,4) : "-";
-let DATA = null, MENU = "ringkasan";
+let DATA = null, MENU = "alur_svnds";
 
 async function api(jalur, opsi = {}) {
   const t = localStorage.getItem(KUNCI);
@@ -1063,7 +1064,7 @@ function menuAktif(){
   const [id, ...sisa]=location.hash.slice(1).split('=');
   const [sub='',bag='']=sisa.join('=').split('~');
   try {SUBHAL=decodeURIComponent(sub);bagianRute=decodeURIComponent(bag);}catch{SUBHAL='';bagianRute='';}
-  return Object.hasOwn(JUDUL_NDS,id)?id:'ringkasan';
+  return Object.hasOwn(JUDUL_NDS,id)?id:'alur_svnds';
 }
 let periodePilihan='', ringkasTertutup=false;
 try {
@@ -1207,15 +1208,13 @@ function daftarPeriode() {
   for(const x of DATA.eksekutor?.butir||[])mas.add(tglMasa(x.tanggal));
   return [...mas].filter(validMasa).sort();
 }
-const GRUP_NDS=[
-  ['Bulanan',['ringkasan','penjualan']],
-  ['Ekualisasi',['ekualisasi','pajak_ekualisasi','svarna','coretax_svarna','accurate']],
-  ['Audit & penyelesaian',['jalur','keputusan','audit','eksekutor']],
-  ['Kontrol operasional',['shopee','mapping','posisi','control','bot']],
-  ['Penjualan',['rumah_jual']],
-  ['Pembelian',['alur_svnds','svarna_ppn','nds_beli']],
-  ['Retur',['retur']],
-  ['Perpajakan',['pajak_status','pajak_kertas','pajak_control','pajak_impor','pajak_spt']]
+const GRUP_NDS=[ /* developer 14 Des 2026: susunan menu mengikuti urutan 10 kotak Alur Svarna–NDS */
+  ['Tugas hari ini',['alur_svnds','keputusan','bot']],
+  ['1 · Shopee (kotak 1)',['rumah_jual','control','retur','shopee','mapping']],
+  ['2 · Accurate NDS (kotak 2–3)',['accurate','nds_beli','ekualisasi','posisi']],
+  ['3 · Svarna (kotak 4–7)',['svarna_ppn','svarna']],
+  ['4 · Pajak (kotak 8–10)',['pajak_impor','coretax_svarna','pajak_ekualisasi','pajak_control','pajak_kertas','pajak_status','pajak_spt']],
+  ['5 · Laporan & audit',['ringkasan','penjualan','audit','eksekutor','jalur']]
 ];
 const JUDUL_NDS={
   ringkasan:'Kontrol bulanan',penjualan:'Analisis penjualan',jalur:'Jalur penyelesaian',svarna:'Accurate ↔ Svarna',coretax_svarna:'Coretax Svarna ↔ NDS',
@@ -2059,7 +2058,9 @@ const HALAMAN = {
       'Developer memilih nomor pilihan per kategori (sebut kode, mis. "K1 pilih 1"); bot baru mengubah Accurate sesudah keputusan tercatat.'):'<section class="tabelwadah"><p class="kecil">Tidak ada yang perlu diputuskan pada langkah ini.</p></section>';
     const BATAS=100;
     const rinci=kat.map(k=>bungkusTabel(k.kode+' · '+k.judul+' · '+jml(k.jumlah)+' pesanan',`<table>${kepala(['No pesanan','Toko','Diserahkan (Shopee)','Penjualan NDS','Pembelian NDS','Penjualan Svarna','Scan pickup WMS','Keterangan'])}<tbody>${k.baris.slice(0,BATAS).map(b=>`<tr><th scope="row">${esc(b.pesanan)}</th><td>${esc(b.toko)}</td><td class="utuh">${tg(b.serah)}</td><td class="utuh">${tg(b.jual_nds)}</td><td class="utuh">${tg(b.beli_nds)}</td><td class="utuh">${tg(b.jual_svarna)}</td><td class="utuh">${tg(b.pickup)}</td><td class="uraian">${esc(b.ket)}</td></tr>`).join('')}</tbody></table>`,k.jumlah>BATAS?`Tabel menampilkan ${jml(BATAS)} pesanan pertama dari ${jml(k.jumlah)}.`:'')).join('');
-    return peta+`<section class="tabelwadah"><h3>${esc(alurPilih.replace(/A[12]$/,'A'))} · ${esc(x.judul)}</h3><p>${esc(x.isi)}${x.ket?' · '+esc(x.ket):''}</p>${x.berkas?`<p><a class="unduh" href="#" data-f="${esc(x.berkas)}">${esc(x.berkas.split('/').pop().replace(/\.xlsx$/,''))}</a></p><p class="kecil">Sandingan per baris, kunci = nomor pesanan. Faktur pajak yang dibatalkan tidak dihitung (dicatat di kolom keterangan); kolom selisih memakai rumus Excel.</p>`:''}</section>`+ringkas+rinci;
+    const TERKAIT={'1':['rumah_jual','control','retur'],'2':['accurate','ekualisasi'],'3':['nds_beli'],'4':['svarna_ppn'],'5':['svarna'],'6':['keputusan'],'6A1':['keputusan'],'6A2':['keputusan'],'6B':['eksekutor'],'7':['svarna_ppn'],'8':['pajak_impor'],'9':['pajak_impor'],'10':['coretax_svarna'],'10A':['pajak_ekualisasi'],'10B':['pajak_control']}[alurPilih]||[];
+    const buka=TERKAIT.length?`<p class="alur-buka">Buka menu: ${TERKAIT.map(k=>`<a href="#${k}${LAPORAN_TERKINI.has(k)?'':'='+esc(periodePilihan)}">${esc(JUDUL_NDS[k])}</a>`).join('')}</p>`:'';
+    return peta+`<section class="tabelwadah"><h3>${esc(alurPilih.replace(/A[12]$/,'A'))} · ${esc(x.judul)}</h3><p>${esc(x.isi)}${x.ket?' · '+esc(x.ket):''}</p>${buka}${x.berkas?`<p><a class="unduh" href="#" data-f="${esc(x.berkas)}">${esc(x.berkas.split('/').pop().replace(/\.xlsx$/,''))}</a></p><p class="kecil">Sandingan per baris, kunci = nomor pesanan. Faktur pajak yang dibatalkan tidak dihitung (dicatat di kolom keterangan); kolom selisih memakai rumus Excel.</p>`:''}</section>`+ringkas+rinci;
   },
   /* DUA KARTU modul PEMBELIAN (developer 14 Des 2026): "Ekualisasi" | "Jalur Penyelesaian", sama dengan modul ekualisasi */
   duaKartuPembelian(ekualisasi, jalur) {
@@ -2146,7 +2147,7 @@ document.addEventListener("click", async e => {
   const l = document.createElement("a"); l.href = u; l.download = a.dataset.f.split("/").pop(); l.click(); URL.revokeObjectURL(u);
 });
 
-MENU = (location.hash || "#ringkasan").slice(1).split("=")[0];
+MENU = (location.hash || "#alur_svnds").slice(1).split("=")[0];
 if (localStorage.getItem(KUNCI)) muat().catch(() => {}); else tampilMasuk();
 setInterval(() => { if (!document.getElementById("isi").hidden) muat().catch(() => {}); }, 5 * 60 * 1000);
 </script>
