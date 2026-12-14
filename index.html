@@ -2046,20 +2046,20 @@ const HALAMAN = {
       ['10A',3,3,'ke-kanan'],['10B',3,4,''],['10',3,5,'ke-kiri'],['9',3,6,'ke-kiri'],['8',3,7,'ke-kiri']];
     const MENUNGGU=new Set(['10','10A','10B']);
     if(!L[alurPilih])alurPilih='6A1';
-    const kotak=([k,r,c,arah,label])=>{const x=L[k];if(!x)return '';const kls=x.admin?' admin':MENUNGGU.has(k)?'':x.ok?' ok':' beda';
+    const kotak=([k,r,c,arah,label])=>{const x=L[k];if(!x)return '';const kls=x.admin?' admin':(MENUNGGU.has(k)&&!x.siap)?'':x.ok?' ok':' beda';
       return `<button type="button" class="alur-k ${arah}${kls}${k===alurPilih?' kini':''}" style="grid-row:${r};grid-column:${c}" data-alur="${esc(k)}" aria-pressed="${k===alurPilih}"><em>${esc(label||k)}</em><i aria-hidden="true"></i><strong>${esc(x.judul)}</strong><span>${esc(x.isi)}</span></button>`;};
     const peta=`<section class="tabelwadah"><h3>Alur Faktur Svarna–NDS · ${esc(namaMasa(periodePilihan))} · ${jml(A.pesanan)} pesanan</h3>`+
       `<p class="alur-ket"><span><i style="background:var(--good)"></i>sesuai</span><span><i style="background:#d9822b"></i>ada yang beda / menunggu keputusan</span><span><i style="background:#2f6fb2"></i>dikerjakan admin</span><span><i style="background:var(--muted)"></i>belum tersambung</span></p>`+
       `<div class="alur-wadah"><div class="alur-peta" role="group" aria-label="Alur 10 langkah">${TATA.map(kotak).join('')}</div></div></section>`;
-    const KAT={'1':['K8'],'2':['K3'],'3':['K4'],'4':['K5'],'5':['K6','K7'],'7':['K1','K2']}[alurPilih];
+    const KAT=['8','9','10','10A','10B'].includes(alurPilih)?[]:{'1':['K8'],'2':['K3'],'3':['K4'],'4':['K5'],'5':['K6','K7'],'7':['K1','K2']}[alurPilih];
     const kat=A.kategori.filter(x=>!KAT||KAT.includes(x.kode));
-    const x=L[alurPilih];
+    const x=alurPilih==='8'&&m.berkas?.rekap?{...L['8'],berkas:m.berkas.rekap}:L[alurPilih];
     const tg=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'2-digit'}):'—';
     const ringkas=kat.length?bungkusTabel('Kategori menunggu keputusan · '+jml(kat.length),`<table>${kepala(['Kode','Kategori','Pesanan','Pilihan','Keputusan','Dijalankan'])}<tbody>${kat.map(k=>`<tr><th scope="row">${esc(k.kode)}</th><td class="uraian">${esc(k.judul)}</td><td>${jml(k.jumlah)}</td><td class="uraian">${k.pilihan.map((p,i)=>`${i+1}. ${esc(p)}`).join('<br>')}</td><td>${k.putusan?esc(k.putusan):'<span class="pil peringatan"><i></i>MENUNGGU</span>'}</td><td>${k.putusan?jml(k.dijalankan)+' / '+jml(k.jumlah):'—'}</td></tr>`).join('')}</tbody></table>`,
       'Developer memilih nomor pilihan per kategori (sebut kode, mis. "K1 pilih 1"); bot baru mengubah Accurate sesudah keputusan tercatat.'):'<section class="tabelwadah"><p class="kecil">Tidak ada yang perlu diputuskan pada langkah ini.</p></section>';
     const BATAS=100;
     const rinci=kat.map(k=>bungkusTabel(k.kode+' · '+k.judul+' · '+jml(k.jumlah)+' pesanan',`<table>${kepala(['No pesanan','Toko','Diserahkan (Shopee)','Penjualan NDS','Pembelian NDS','Penjualan Svarna','Scan pickup WMS','Keterangan'])}<tbody>${k.baris.slice(0,BATAS).map(b=>`<tr><th scope="row">${esc(b.pesanan)}</th><td>${esc(b.toko)}</td><td class="utuh">${tg(b.serah)}</td><td class="utuh">${tg(b.jual_nds)}</td><td class="utuh">${tg(b.beli_nds)}</td><td class="utuh">${tg(b.jual_svarna)}</td><td class="utuh">${tg(b.pickup)}</td><td class="uraian">${esc(b.ket)}</td></tr>`).join('')}</tbody></table>`,k.jumlah>BATAS?`Tabel menampilkan ${jml(BATAS)} pesanan pertama dari ${jml(k.jumlah)}.`:'')).join('');
-    return peta+`<section class="tabelwadah"><h3>${esc(alurPilih.replace(/A[12]$/,'A'))} · ${esc(x.judul)}</h3><p>${esc(x.isi)}${x.ket?' · '+esc(x.ket):''}</p></section>`+ringkas+rinci;
+    return peta+`<section class="tabelwadah"><h3>${esc(alurPilih.replace(/A[12]$/,'A'))} · ${esc(x.judul)}</h3><p>${esc(x.isi)}${x.ket?' · '+esc(x.ket):''}</p>${x.berkas?`<p><a class="unduh" href="#" data-f="${esc(x.berkas)}">${esc(x.berkas.split('/').pop().replace(/\.xlsx$/,''))}</a></p><p class="kecil">Sandingan per baris, kunci = nomor pesanan. Faktur pajak yang dibatalkan tidak dihitung (dicatat di kolom keterangan); kolom selisih memakai rumus Excel.</p>`:''}</section>`+ringkas+rinci;
   },
   /* DUA KARTU modul PEMBELIAN (developer 14 Des 2026): "Ekualisasi" | "Jalur Penyelesaian", sama dengan modul ekualisasi */
   duaKartuPembelian(ekualisasi, jalur) {
