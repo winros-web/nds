@@ -157,20 +157,20 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 .rumah-jejak small{font-size:10px;color:var(--muted);white-space:nowrap}
 /* RUMAH PENJUALAN bercabang (developer 14 Des 2026): batal sebelum pickup di bawah Pesanan Shopee,
    setelah Penjualan NDS bercabang ke Faktur pajak gunggung (atas) dan Retur penjualan (bawah) */
-.rumah-alur.rj-peta{display:grid;grid-template-columns:repeat(5,minmax(100px,1fr)) 26px minmax(150px,1.2fr);grid-template-rows:auto auto;align-items:start}
+.rumah-alur.rj-peta{display:grid;grid-template-columns:repeat(4,minmax(100px,1fr)) 26px minmax(150px,1.2fr);grid-template-rows:auto auto;align-items:start}
 .rj-peta>.rumah{grid-row:1}
-.rj-peta>.rumah[data-rumah-jual="jual_nds"]::after{content:"";position:absolute;left:50%;right:0;top:59px;height:3px;background:var(--line)}
-.rj-kurung{grid-row:1;grid-column:6;position:relative;height:118px}
+.rj-peta>.rumah[data-rumah-jual="beli_nds"]::after{content:"";position:absolute;left:50%;right:0;top:59px;height:3px;background:var(--line)}
+.rj-kurung{grid-row:1;grid-column:5;position:relative;height:118px}
 .rj-kurung::before{content:"";position:absolute;left:0;width:13px;top:58px;height:3px;background:var(--line)}
 .rj-kurung::after{content:"";position:absolute;left:13px;right:0;top:21px;height:77px;border:3px solid var(--line);border-right:0;box-sizing:border-box}
-.rj-cabang{grid-row:1;grid-column:7;display:flex;flex-direction:column;justify-content:space-between;height:118px}
+.rj-cabang{grid-row:1;grid-column:6;display:flex;flex-direction:column;justify-content:space-between;height:118px}
 .rumah.rumah-cab{flex:0 0 auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;height:44px;padding:0 12px 0 0;border-radius:22px;text-align:left}
 .rumah.rumah-cab::before{display:none}
 .rumah.rumah-cab b{font-size:20px;order:2}
 .rumah.rumah-cab i{order:1;width:18px;height:18px;flex:none}
 .rumah.rumah-cab span{order:3;text-align:left;max-width:150px}
 .rj-siku{grid-row:2;grid-column:1;margin-left:calc(50% - 1.5px);height:24px;border-left:3px solid var(--line);border-bottom:3px solid var(--line);margin-right:-12px}
-.rj-peta>.rumah.rj-batal{grid-row:2;grid-column:2/5;justify-self:start;margin-top:3px}
+.rj-peta>.rumah.rj-batal{grid-row:2;grid-column:2/4;justify-self:start;margin-top:3px}
 .rj-batal.rumah.rumah-cab{padding-left:0}
 .rumah-jejak li.pisah{min-width:8px;border-left:1px solid var(--line);margin-left:2px}
 </style>
@@ -2008,12 +2008,13 @@ const HALAMAN = {
     if(!R)return kosong('Data rumah penjualan belum tersedia.');
     const lalu=periodePilihan&&periodePilihan<bulanKini();
     const potong=lalu?(([y,m])=>new Date(Date.UTC(y,m,0)).toISOString().slice(0,10))(periodePilihan.split('-').map(Number)):'9999-12-31';
-    const URUT=['shopee','wms','jual_svarna','beli_nds','jual_nds'];
+    const URUT=['shopee','serah','jual_nds','beli_nds']; /* developer 14 Des 2026: ikut alur 10 kotak; Pickup WMS & Penjualan Svarna dibuang dari rumah */
     const ada=(b,k)=>b.l[k]&&(b.l[k][0]||'')<=potong;
     const posisi=b=>{if(b.r==='tidak_lanjut')return b.r;let r='shopee';for(const k of URUT.slice(1))if(ada(b,k))r=k;return r;}; /* langkah terjauh yang sudah ada (data pickup kadang telat) */
     const POS=R.baris.filter(b=>b.l.shopee[0].slice(0,7)===periodePilihan).map(b=>({...b,rumah:posisi(b)}));
     const CABANG=['gunggung','retur_jual'];
-    const hitung=k=>CABANG.includes(k)?POS.filter(b=>ada(b,k)).length:POS.filter(b=>b.rumah===k).length;
+    const sampai=k=>k==='tidak_lanjut'?POS.filter(b=>b.rumah===k):POS.filter(b=>ada(b,k)); /* angka = pesanan yang SUDAH sampai langkah itu */
+    const hitung=k=>sampai(k).length;
     const ambil=k=>{const r=R.rumah.find(x=>x.kode===k);return r&&{...r,jumlah:hitung(k)};};
     const alur=URUT.map(ambil).filter(Boolean), cab=CABANG.map(ambil).filter(Boolean), lain=ambil('tidak_lanjut');
     const semua=[...alur,...cab,...(lain?[lain]:[])];
@@ -2022,15 +2023,15 @@ const HALAMAN = {
     const pita=`<div class="rumah-alur rj-peta" role="group" aria-label="Rumah penjualan">${alur.map(r=>tombol(r)).join('')}`+
       (cab.length?`<span class="rj-kurung" aria-hidden="true"></span><div class="rj-cabang">${cab.map(r=>tombol(r,' rumah-cab')).join('')}</div>`:'')+
       (lain?`<span class="rj-siku" aria-hidden="true"></span>${tombol(lain,' rumah-cab rj-batal')}`:'')+`</div>`;
-    const kini=semua.find(r=>r.kode===rumahJualPilih), B=CABANG.includes(rumahJualPilih)?POS.filter(b=>ada(b,rumahJualPilih)):POS.filter(b=>b.rumah===rumahJualPilih);
+    const kini=semua.find(r=>r.kode===rumahJualPilih), B=sampai(rumahJualPilih);
     const tg=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'2-digit'}):'';
     const titik=(b,r)=>`<li class="${ada(b,r.kode)?'ada':''}${r.kode===b.rumah?' di-sini':''}" title="${esc(r.judul)}"><i></i><small>${ada(b,r.kode)?esc(tg(b.l[r.kode][0])):'—'}</small></li>`;
     const jejak=b=>`<ol class="rumah-jejak">${alur.map(r=>titik(b,r)).join('')}<li class="pisah" aria-hidden="true"></li>${cab.map(r=>titik(b,r)).join('')}</ol>`;
     const BATAS=500, tampil=B.slice(0,BATAS);
     const baris=tampil.map(b=>`<tr><th scope="row">${esc(b.p)}</th><td>${esc(b.t)}</td><td class="utuh">${esc(tg(b.l.shopee[0]))}</td><td class="utuh">${jejak(b)}</td><td>${esc(b.s||'—')}</td><td>${b.n!=null?rp(b.n):'—'}</td></tr>`).join('');
-    const ket=kini.ket+'. Pesanan pindah ke rumah berikutnya otomatis begitu langkahnya selesai (diperbarui tiap 60 menit).'+(B.length>BATAS?` Tabel menampilkan ${jml(BATAS)} pesanan pertama dari ${jml(B.length)}.`:'');
+    const ket=kini.ket+'. Angka tiap rumah = jumlah pesanan yang sudah sampai langkah itu (diperbarui tiap 60 menit).'+(B.length>BATAS?` Tabel menampilkan ${jml(BATAS)} pesanan pertama dari ${jml(B.length)}.`:'');
     return `<section class="tabelwadah rumah-wadah"><h3>Rumah penjualan NDS · ${jml(POS.length)} pesanan dibuat ${esc(namaMasa(periodePilihan))}${lalu?' · cut off '+esc(tg(potong)):' · posisi terkini'}</h3>${pita}</section>`+
-      bungkusTabel(kini.judul+' · '+jml(B.length)+' pesanan',B.length?`<table>${kepala(['No pesanan','Toko','Pesanan dibuat','Jejak (Shopee · pickup · penjualan Svarna · pembelian NDS · penjualan NDS | FP gunggung · retur penjualan)','Status Shopee','Nilai pesanan'])}<tbody>${baris}</tbody></table>`:'<p class="kecil">Rumah ini kosong.</p>',ket);
+      bungkusTabel(kini.judul+' · '+jml(B.length)+' pesanan',B.length?`<table>${kepala(['No pesanan','Toko','Pesanan dibuat','Jejak (Shopee · diserahkan ke jasa kirim · penjualan NDS · pembelian NDS | FP gunggung · retur penjualan)','Status Shopee','Nilai pesanan'])}<tbody>${baris}</tbody></table>`:'<p class="kecil">Rumah ini kosong.</p>',ket);
   },
   /* PEMBELIAN > ALUR SVARNA-NDS (developer 14 Des 2026): 10 langkah rancangan developer. 1 Shopee diserahkan ke jasa kirim
      >> 2 Faktur Penjualan NDS >> 3 Faktur Pembelian NDS (tanggal = penyerahan Shopee) >> 5 Ekualisasi << 4 Faktur Svarna
