@@ -142,6 +142,7 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 .alur-k>i{position:absolute;top:6px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--muted)}
 .alur-k.ok>i{background:var(--good)}
 .alur-k.beda>i{background:#d9822b}
+.alur-k.admin>i{background:#2f6fb2}
 #isi #konten .alur-peta button.alur-k.kini{border-color:var(--act)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--act) 25%,transparent)!important}
 .alur-k:focus-visible{outline:2px solid var(--act);outline-offset:2px}
 .alur-k::after{position:absolute;font-size:15px;font-weight:800;color:var(--muted);line-height:1}
@@ -2043,12 +2044,12 @@ const HALAMAN = {
       ['6A1',1,5,'ke-kanan','6A'],['6A2',1,6,'ke-kanan','6A'],['6B',1,7,'ke-bawah','6B'],
       ['1',2,1,'ke-kanan'],['2',2,2,'ke-kanan'],['3',2,3,'ke-kanan k3'],['5',2,4,'ke-kanan'],['6',2,5,'ke-atas'],['4',2,6,'ke-kiri'],['7',2,7,'ke-bawah'],
       ['10A',3,3,'ke-kanan'],['10B',3,4,''],['10',3,5,'ke-kiri'],['9',3,6,'ke-kiri'],['8',3,7,'ke-kiri']];
-    const MENUNGGU=new Set(['9','10','10A','10B']);
+    const MENUNGGU=new Set(['10','10A','10B']);
     if(!L[alurPilih])alurPilih='6A1';
-    const kotak=([k,r,c,arah,label])=>{const x=L[k];if(!x)return '';const kls=MENUNGGU.has(k)?'':x.ok?' ok':' beda';
+    const kotak=([k,r,c,arah,label])=>{const x=L[k];if(!x)return '';const kls=x.admin?' admin':MENUNGGU.has(k)?'':x.ok?' ok':' beda';
       return `<button type="button" class="alur-k ${arah}${kls}${k===alurPilih?' kini':''}" style="grid-row:${r};grid-column:${c}" data-alur="${esc(k)}" aria-pressed="${k===alurPilih}"><em>${esc(label||k)}</em><i aria-hidden="true"></i><strong>${esc(x.judul)}</strong><span>${esc(x.isi)}</span></button>`;};
     const peta=`<section class="tabelwadah"><h3>Alur Faktur Svarna–NDS · ${esc(namaMasa(periodePilihan))} · ${jml(A.pesanan)} pesanan</h3>`+
-      `<p class="alur-ket"><span><i style="background:var(--good)"></i>sesuai</span><span><i style="background:#d9822b"></i>ada yang beda / menunggu keputusan</span><span><i style="background:var(--muted)"></i>belum tersambung</span></p>`+
+      `<p class="alur-ket"><span><i style="background:var(--good)"></i>sesuai</span><span><i style="background:#d9822b"></i>ada yang beda / menunggu keputusan</span><span><i style="background:#2f6fb2"></i>dikerjakan admin</span><span><i style="background:var(--muted)"></i>belum tersambung</span></p>`+
       `<div class="alur-wadah"><div class="alur-peta" role="group" aria-label="Alur 10 langkah">${TATA.map(kotak).join('')}</div></div></section>`;
     const KAT={'1':['K8'],'2':['K3'],'3':['K4'],'4':['K5'],'5':['K6','K7'],'7':['K1','K2']}[alurPilih];
     const kat=A.kategori.filter(x=>!KAT||KAT.includes(x.kode));
