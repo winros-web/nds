@@ -2495,11 +2495,9 @@ const HALAMAN = {
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, m=' class="ejb-m"', sp='<th class="ejb-s" rowspan="2" aria-hidden="true"></th>';
     const head=`<thead><tr><th rowspan="2" class="rfp-judul" style="text-align:left">JENIS PPN</th><th colspan="2" class="rfp-judul">ACCURATE NDS</th>${sp}<th colspan="4" class="rfp-judul ejb-m">EKUALISASI (ACCURATE) VS (CORETAX)</th>${sp}<th colspan="2" class="rfp-judul">CORETAX NDS</th></tr>`+
       `<tr>${th('Dokumen')}${th('PPN')}${th('Sama',m)}${th('Selisih',m)}${th('Terjelaskan',m)}${th('Sisa',m)}${th('Faktur pajak')}${th('PPN')}</tr></thead>`;
-    const kotak=`<div class="pj-angka rfp-kotak ejb-kotak"><div><span>PPN keluaran Accurate</span><b>${rp(r.keluaran.ppnA)}</b><small>Coretax ${r.keluaran.ada?rp(r.keluaran.ppnC):'belum ada'}</small></div>`+
-      `<div><span>PPN masukan Accurate</span><b>${rp(r.masukan.ppnA)}</b><small>Coretax ${r.masukan.ada?rp(r.masukan.ppnC):'belum ada'}</small></div>`+
-      `<div class="${H.audit&&Math.abs(H.sisa)<100?'':'pj-setor'}"><span>Selisih belum terjelaskan</span><b>${H.audit?rp(H.sisa):'Belum diaudit'}</b><small>BOT AUDIT EKUALISASI tiap jam</small></div>`+
-      `<div class="${kbC>0?'pj-setor':''}"><span>PPN kurang (lebih) bayar</span><b>${rp(lp?.kurang_bayar??kbC)}</b><small>${lp?'draf SPT Masa PPN (BOT LAPOR PAJAK)':'menurut Coretax NDS'}</small></div>`+
-      `<div class="${st&&/SUDAH/.test(st.status_lapor||'')?'':'pj-setor'}"><span>SPT Masa PPN</span><b>${esc(st?.status_lapor||'Belum terbaca')}</b><small>${st?esc((st.status_bayar||'')+' · tenggat '+tglR(st.tenggat_lapor)):'status belum terbaca bot'}</small></div></div>`;
+    /* 4 kotak = 4 jenis PPN (developer 15 Des 2026, ganti 5 kotak ringkasan): PPN Accurate, di bawahnya Coretax + selisih */
+    const kotak=`<div class="pj-angka rfp-kotak ejb-kotak" style="grid-template-columns:repeat(4,minmax(0,1fr))">`+['keluaran','persediaan','layanan','iklan'].map(k=>{const v=r[k],ok=v.ada&&Math.abs(sel(k))<=10;
+      return `<div class="${ok?'':'pj-setor'}"><span>${esc(NAMA[k])}</span><b>${rp(v.ppnA)}</b><small>${v.ada?'Coretax '+rp(v.ppnC)+' · selisih '+rp(sel(k)):'Coretax belum ada faktur pajak'}</small></div>`;}).join('')+'</div>';
     const GOL={EKSEKUSI:'ok',KEPUTUSAN:'peringatan','BUKAN SELISIH':'netral'};
     const kartuDari=new Map(),kartuJenis=new Map();
     for(const e of DATA.eksekutor?.butir||[])if(e.keputusan_id){kartuDari.set(e.jenis+'|'+(e.nomor||''),e.keputusan_id);if(!kartuJenis.has(e.jenis))kartuJenis.set(e.jenis,e.keputusan_id);}
