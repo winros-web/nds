@@ -1357,7 +1357,7 @@ function saringRFP(blok){
   const f={};blok.querySelectorAll('[data-rfp]').forEach(e=>f[e.dataset.rfp]=e.value.trim().toLowerCase());
   const tot=[0,0,0,0];let n=0,semua=0;
   blok.querySelectorAll('table.rfp tbody tr').forEach(tr=>{semua++;
-    const ok=(!f.p||tr.dataset.p.includes(f.p))&&(!f.t||tr.dataset.t===f.t)&&(!f.c||tr.dataset.c.toLowerCase()===f.c)&&(!f.kp||tr.dataset.kp.toLowerCase()===f.kp)&&(!f.ie||tr.dataset.ie.toLowerCase()===f.ie);
+    const ok=(!f.p||tr.dataset.p.includes(f.p))&&(!f.t||tr.dataset.t===f.t)&&(!f.c||tr.dataset.c.toLowerCase()===f.c)&&(!f.kp||tr.dataset.kp.toLowerCase()===f.kp)&&(!f.ie||tr.dataset.ie.toLowerCase()===f.ie)&&(!f.k||(tr.dataset.k||'').toLowerCase()===f.k);
     tr.hidden=!ok;if(ok){n++;tr.cells[0].textContent=jml(n);tr.dataset.v.split(',').forEach((v,i)=>tot[i]+=+v);}});
   blok.querySelectorAll('tfoot [data-tot]').forEach(td=>td.textContent=jml(tot[+td.dataset.tot]));
   const o=blok.querySelector('.rfp-jumlah');if(o)o.textContent=o.textContent.replace(/^[\d.]+ dari [\d.]+/,jml(n)+' dari '+jml(semua));
@@ -2220,7 +2220,7 @@ const HALAMAN = {
     const tot=B.reduce((s,x)=>({h:s.h+x.h,j:s.j+x.pj,d:s.d+x.dp,n:s.n+(x.kp?x.pn:0)}),{h:0,j:0,d:0,n:0});
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, nKol=12+(KET?1:0)+(RT?1:0), r2=' rowspan="2"';
     const head=`<thead><tr><th colspan="${nKol}" class="rfp-judul">${esc(JD.toUpperCase())}</th></tr><tr>${th('No',r2)}${th('Tanggal '+DOK,r2)}${th(JL?'Pelanggan':'Pemasok',r2)}${th('Nomor '+DOK,r2)}${RT?th('Nomor faktur',r2):''}${th('Harga input',r2)}${th(JP,' colspan="3"')}${th('Pajak Pertambahan Nilai',` colspan="${KET?4:3}"`)}${th('Sub total',r2)}</tr><tr>${th(JP)}${th('Tarif DPP')}${th('DPP Nilai Lain')}${th('Kena PPN')}${KET?th('Keterangan'):''}${th('INC/EXC')}${th('PPN')}</tr></thead>`;
-    const rows=B.map((x,i)=>`<tr data-p="${esc((x.p+' '+(x.f||'')).toLowerCase())}" data-t="${esc(x.t||'')}" data-c="${esc(x.c||x.k||'')}" data-kp="${x.kp?'YA':'TIDAK'}" data-ie="${x.ks?'':x.inc||!x.kp?'INC':'EXC'}" data-v="${[x.h,x.pj,x.dp,x.kp?x.pn:0].map(v=>Math.round(v||0)).join(',')}"><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.c||x.k)}</td><td>${esc(x.p)}</td>${RT?'<td>'+esc(x.f||'—')+'</td>':''}<td>${a(x.h)}</td><td>${a(x.pj)}</td><td>${x.ks?'':'11/12'}</td><td>${x.ks?'':a(x.dp)}</td><td>${x.kp?'YA':'TIDAK'}</td>${KET?'<td>'+esc(x.ket)+'</td>':''}<td>${x.ks?'':x.inc||!x.kp?'INC':'EXC'}</td><td>${x.ks?'':a(x.pn)}</td><td>${a(x.h)}</td></tr>`).join('');
+    const rows=B.map((x,i)=>`<tr data-p="${esc((x.p+' '+(x.f||'')).toLowerCase())}" data-t="${esc(x.t||'')}" data-c="${esc(x.c||x.k||'')}" data-kp="${x.kp?'YA':'TIDAK'}"${KET?` data-k="${esc(x.ket)}"`:''} data-ie="${x.ks?'':x.inc||!x.kp?'INC':'EXC'}" data-v="${[x.h,x.pj,x.dp,x.kp?x.pn:0].map(v=>Math.round(v||0)).join(',')}"><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.c||x.k)}</td><td>${esc(x.p)}</td>${RT?'<td>'+esc(x.f||'—')+'</td>':''}<td>${a(x.h)}</td><td>${a(x.pj)}</td><td>${x.ks?'':'11/12'}</td><td>${x.ks?'':a(x.dp)}</td><td>${x.kp?'YA':'TIDAK'}</td>${KET?'<td>'+esc(x.ket)+'</td>':''}<td>${x.ks?'':x.inc||!x.kp?'INC':'EXC'}</td><td>${x.ks?'':a(x.pn)}</td><td>${a(x.h)}</td></tr>`).join('');
     const uniq=k=>[...new Set(B.map(k).filter(Boolean))].sort();
     const opsi=(l,arr,f=v=>v)=>`<option value="">Semua ${l}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(f(v))}</option>`).join('');
     const saring=`<div class="rfp-saring" role="search" aria-label="Saring ${esc(JD)}">`+
@@ -2229,6 +2229,7 @@ const HALAMAN = {
       `<label>${JL?'Pelanggan':'Pemasok'}<select data-rfp="c">${opsi(JL?'pelanggan':'pemasok',uniq(x=>x.c||x.k))}</select></label>`+
       `<label>Kena PPN<select data-rfp="kp">${opsi('',['YA','TIDAK'])}</select></label>`+
       `<label>INC/EXC<select data-rfp="ie">${opsi('',['INC','EXC'])}</select></label>`+
+      (KET?`<label>Keterangan<select data-rfp="k">${opsi('keterangan',uniq(x=>x.ket))}</select></label>`:'')+
       `<output class="rfp-jumlah" aria-live="polite">${jml(B.length)} dari ${jml(B.length)} ${DOK}</output>`+
       `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="${esc(JD+' NDS '+periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
     const catatan=RT?(JL?' Retur penjualan NDS tidak kena PPN (faktur asalnya PPN dilepas): Tarif DPP, DPP Nilai Lain, INC/EXC dan PPN dikosongkan, penjualan = harga input. Tanggal retur: retur dibuat sejak 14 Des 2026 = tanggal status Shopee final (dana ke pembeli); gagal kirim = tanggal Shopee gagal dikirim / mulai dikembalikan; retur lama sebelum 14 Des = tanggal barang masuk gudang retur WMS (dibiarkan).':' Retur pembelian ke Svarna memakai PPN seperti faktur pembeliannya.')
