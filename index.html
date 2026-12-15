@@ -2654,15 +2654,15 @@ const HALAMAN = {
     const ada=x=>x.bp?true:H.baca?false:null, sama=x=>x.bp?Math.abs(x.bp.d-x.d)<=1&&Math.abs(x.bp.n-x.n)<=1:null, yn=v=>v==null?'-':v?'ya':'tidak';
     const V=x=>[x.d,x.ppn,x.n2,x.n,x.bp?.d,x.bp?.n].map(v=>Math.round(v||0));
     const rows=R.map((x,i)=>`<tr data-p="${esc((x.no+' '+x.ref).toLowerCase())}" data-t="${esc(x.t)}" data-c="${esc(x.j)}" data-fp="${yn(ada(x))}" data-ds="${yn(sama(x))}" data-v="${V(x).join(',')}">`+
-      `<td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.no)}</td><td style="white-space:nowrap">${esc(x.ref)}</td><td class="utuh">${esc(x.j)}</td><td style="white-space:nowrap">${esc(x.kd||'-')}</td><td>${a(x.d)}</td><td>${a(x.ppn)}</td>`+SP+
-      `<td class="ejb-e">${a(x.n2)}</td>`+yt(!!x.skb)+`<td class="ejb-e">${a(x.n)}</td>`+yt(ada(x))+yt(sama(x))+SP+
+      `<td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.no)}</td><td style="white-space:nowrap">${esc(x.ref)}</td><td class="utuh">${esc(x.j)}</td><td style="white-space:nowrap">${esc(x.kd||'-')}</td><td>${a(x.d)}</td><td>${a(x.n2)}</td>`+SP+
+      yt(!!x.skb)+`<td class="ejb-e">${a(x.n)}</td>`+yt(ada(x))+yt(sama(x))+SP+
       (x.bp?`<td class="utuh">${tgl(x.bp.t)}</td><td>${esc(x.bp.no||'-')}</td><td>${a(x.bp.d)}</td><td>${a(x.bp.n)}</td>`:k.repeat(4))+`</tr>`).join('');
     const tot=Array(6).fill(0);R.forEach(x=>V(x).forEach((v,i)=>tot[i]+=v));
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, m=' class="ejb-m"', sp='<th class="ejb-s" rowspan="2" aria-hidden="true"></th>';
-    const head=`<thead><tr><th colspan="8" class="rfp-judul">FAKTUR PAJAK SHOPEE (CORETAX)</th>${sp}<th colspan="5" class="rfp-judul ejb-m">EKUALISASI PPH 23</th>${sp}<th colspan="4" class="rfp-judul">BUKTI POTONG UNIFIKASI NDS</th></tr>`+
-      `<tr>${th('No')}${th('Tanggal')}${th('Nomor faktur pajak')}${th('Nomor referensi')}${th('Jenis jasa')}${th('Kode objek')}${th('Dasar pengenaan')}${th('PPN')}${th('PPh 23 2% tanpa SKB',m)}${th('SKB berlaku',m)}${th('PPh 23 terutang',m)}${th('Bukti potong ada',m)}${th('Nilai sama',m)}${th('Tanggal bukti potong')}${th('Nomor bukti potong')}${th('Dasar pengenaan')}${th('PPh 23')}</tr></thead>`;
+    const head=`<thead><tr><th colspan="8" class="rfp-judul">FAKTUR PAJAK SHOPEE (CORETAX)</th>${sp}<th colspan="4" class="rfp-judul ejb-m">EKUALISASI PPH 23</th>${sp}<th colspan="4" class="rfp-judul">BUKTI POTONG UNIFIKASI NDS</th></tr>`+
+      `<tr>${th('No')}${th('Tanggal')}${th('Nomor faktur pajak')}${th('Nomor referensi')}${th('Jenis jasa')}${th('Kode objek')}${th('Dasar pengenaan')}${th('PPh 23 2% tanpa SKB')}${th('SKB berlaku',m)}${th('PPh 23 terutang',m)}${th('Bukti potong ada',m)}${th('Nilai sama',m)}${th('Tanggal bukti potong')}${th('Nomor bukti potong')}${th('Dasar pengenaan')}${th('PPh 23')}</tr></thead>`;
     const T=i=>`data-tot="${i}">${a(tot[i])}</td>`;
-    const foot=`<tfoot><tr><th scope="row" colspan="6">Jumlah</th><td ${T(0)}<td ${T(1)}${SP}<td class="ejb-e" ${T(2)}<td class="ejb-e"></td><td class="ejb-e" ${T(3)}<td class="ejb-e"></td><td class="ejb-e"></td>${SP}<td></td><td></td><td ${T(4)}<td ${T(5)}</tr></tfoot>`;
+    const foot=`<tfoot><tr><th scope="row" colspan="6">Jumlah</th><td ${T(0)}<td ${T(2)}${SP}<td class="ejb-e"></td><td class="ejb-e" ${T(3)}<td class="ejb-e"></td><td class="ejb-e"></td>${SP}<td></td><td></td><td ${T(4)}<td ${T(5)}</tr></tfoot>`;
     const pil=(kd,l,o)=>`<label>${l}<select data-rfp="${kd}"><option value="">Semua</option>${o.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></label>`;
     const saring=`<div class="rfp-saring" role="search" aria-label="Saring ${esc(JD)}">`+
       `<label>Cari nomor<input type="search" data-rfp="p" placeholder="faktur pajak atau referensi" autocomplete="off"></label>`+
