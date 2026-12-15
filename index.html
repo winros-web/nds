@@ -2030,7 +2030,7 @@ const HALAMAN = {
   /* BIAYA MARKETPLACE > Rincian Biaya per Pesanan (developer 15 Des 2026): potongan Shopee per pesanan 4 toko NDS.
      Data DATA.biaya_mp (bangun_data.py baca_biaya_mp, dari pesanan_rinci.json Bot Shopee NDS). Masa = tanggal pesanan dibuat. */
   biaya_mp() { return this._tabRincian('Rincian Biaya per Pesanan','wallet',()=>this._biayaMP(),()=>this._jalurBiayaMP()); },
-  _BMP:[['adm','Biaya administrasi'],['proses','Biaya proses pesanan'],['layanan','Biaya layanan'],['ongkir_xtra','Biaya gratis ongkir XTRA'],['premi','Premi'],['hemat','Program hemat biaya kirim'],['ongkir','Ongkir ditanggung penjual'],['lain','Biaya lainnya']],
+  _BMP:[['adm','Biaya administrasi'],['proses','Biaya proses pesanan'],['layanan','Biaya layanan'],['ongkir_xtra','Biaya gratis ongkir XTRA'],['afiliasi','Komisi afiliasi'],['premi','Premi'],['hemat','Program hemat biaya kirim'],['ongkir','Ongkir ditanggung penjual'],['lain','Biaya lainnya']],
   _jalurBiayaMP() {
     const R=DATA.biaya_mp?.masa?.[periodePilihan];
     if(!R)return kosong('Jalur biaya marketplace untuk '+namaMasa(periodePilihan)+' belum tersedia.');
@@ -2038,24 +2038,37 @@ const HALAMAN = {
     const L=[
       ['Tarik rincian biaya Shopee per pesanan dari 4 toko NDS',true,`${jml(R.length)} pesanan`],
       ['Biaya pesanan sudah final (dana dilepas Shopee)',!blm,blm?`${jml(blm)} pesanan belum selesai, biaya masih estimasi Shopee`:'semua final'],
-      ['Biaya marketplace dicatat di Accurate NDS',false,'belum disandingkan'],
+      ['Biaya marketplace di laporan keuangan Accurate NDS = Shopee, selisih terjelaskan',!!DATA.biaya_mp.lk?.[periodePilihan]?.baris.every(x=>Math.abs(x.sisa)<=1),(l=>l?(n=>n?`${jml(n)} jenis biaya belum terjelaskan`:'semua selisih terjelaskan')(l.baris.filter(x=>Math.abs(x.sisa)>1).length):'laporan keuangan belum tersedia')(DATA.biaya_mp.lk?.[periodePilihan])],
       ['Faktur pajak masukan biaya dari Shopee di Coretax NDS',false,'belum disandingkan']
     ].map(([teks,selesai,ket])=>({teks,selesai,ket}));
     return this._jalurTabel(L,null,'Biaya marketplace Shopee 4 toko NDS untuk pesanan '+esc(namaMasa(periodePilihan))+'.',
       x=>x.selesai?null:/^Biaya pesanan sudah final/.test(x.teks)?'!Menunggu pesanan selesai di Shopee':'!Tahap berikutnya, menunggu arahan developer');
+  },
+  /* developer 16 Des 2026 (BUJANG): rangkuman biaya vs laporan keuangan Accurate NDS, di atas rincian per pesanan. DATA.biaya_mp.lk */
+  _biayaVsLK() {
+    const L=DATA.biaya_mp?.lk?.[periodePilihan]; if(!L)return '';
+    const a=v=>jml(Math.round(v||0)), B=L.baris, T=k=>B.reduce((t,x)=>t+(x[k]||0),0), bln=namaMasa(periodePilihan);
+    const th=l=>`<th scope="col">${esc(l)}</th>`, kr=' style="text-align:left;white-space:normal"';
+    const sb=x=>[...x.sb.map(([j,n,c])=>`${esc(j)}${/di luar rincian/.test(j)?'':' ('+jml(c)+' pesanan)'}: ${a(n)}`),...(Math.abs(x.sisa)>1?[`<b class="ejb-t">belum terjelaskan: ${a(x.sisa)}</b>`]:[])].join('<br>')||'sama';
+    const rows=B.filter(x=>x.d||x.s||x.lk).map(x=>`<tr><td${kr}>${esc(x.nm)}</td><td${kr}>${x.ak.map(([n,m])=>esc(n+' '+m)).join('<br>')||'-'}</td><td>${a(x.d)}</td><td>${a(x.s)}</td><td>${a(x.lk)}</td><td class="ejb-e">${a(x.lk-x.s)}</td><td${kr}>${sb(x)}</td></tr>`).join('');
+    const total=T('lk'), beda=Math.abs(total-L.total)>1;
+    const foot=`<tfoot><tr><th scope="row" colspan="2">Jumlah beban marketplace</th><td>${a(T('d'))}</td><td>${a(T('s'))}</td><td>${a(L.total)}</td><td class="ejb-e">${a(L.total-T('s'))}</td><td${kr}>${beda?`<b class="ejb-t">jumlah akun ${a(total)} tidak sama dengan total laporan</b>`:''}</td></tr></tfoot>`;
+    const sumber=L.resmi?`laba rugi Accurate NDS ${bln}, ditarik ${L.ambil.replace('T',' ')}`:`${bln} masih berjalan, dijumlah dari Penerimaan dan Kas Accurate NDS (laba rugi ditarik bot sesudah bulan berakhir)`;
+    return bungkusTabel('Rangkuman biaya vs laporan keuangan · '+bln,`<table class="rfp ejb"><thead><tr>${['Biaya','Akun laporan keuangan','Pesanan dibuat bulan ini (rincian di bawah)','Dana dilepas bulan ini (Shopee)','Laporan keuangan (Accurate NDS)','Selisih','Penyebab selisih'].map(th).join('')}</tr></thead><tbody>${rows}</tbody>${foot}</table>`)+
+      `<p class="kecil">Laporan keuangan: ${esc(sumber)}. Accurate mencatat biaya saat dana dilepas Shopee, jadi selisih dihitung terhadap kolom Dana dilepas bulan ini, bukan terhadap pesanan yang dibuat bulan ini.</p>`;
   },
   _biayaMP() {
     const JD='Rincian Biaya per Pesanan', R=DATA.biaya_mp?.masa?.[periodePilihan], K=this._BMP;
     if(!R)return kosong(JD+' untuk '+namaMasa(periodePilihan)+' belum tersedia.');
     const a=v=>v?jml(Math.round(v)):'0', tgl=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'-';
     const bi=x=>K.reduce((s,[k])=>s+(x[k]||0),0), ANG=x=>[x.harga,x.refund,x.voucher,...K.map(([k])=>x[k]),bi(x),x.pph22,x.hasil].map(v=>Math.round(v||0));
-    const tot=Array(14).fill(0);R.forEach(x=>ANG(x).forEach((v,i)=>tot[i]+=v));
+    const tot=Array(15).fill(0);R.forEach(x=>ANG(x).forEach((v,i)=>tot[i]+=v));
     const rows=R.map((x,i)=>`<tr data-p="${esc(x.p.toLowerCase())}" data-t="${esc(x.t)}" data-c="${esc(x.k)}" data-k="${esc(x.st)}" data-v="${ANG(x).join(',')}">`+
       `<td>${jml(i+1)}</td><td>${esc(x.k)}</td><td>${esc(x.p)}</td><td class="utuh">${tgl(x.t)}</td><td class="utuh">${tgl(x.s)}</td><td>${esc(x.st)}</td>`+
-      ANG(x).map((v,j)=>`<td${j===11?' class="ejb-e"':''}>${a(v)}</td>`).join('')+`</tr>`).join('');
+      ANG(x).map((v,j)=>`<td${j===12?' class="ejb-e"':''}>${a(v)}</td>`).join('')+`</tr>`).join('');
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, r2=' rowspan="2"';
-    const head=`<thead><tr><th colspan="20" class="rfp-judul">RINCIAN BIAYA MARKETPLACE PER PESANAN (SHOPEE)</th></tr>`+
-      `<tr>${th('No',r2)}${th('Toko',r2)}${th('Nomor pesanan',r2)}${th('Tanggal pesanan',r2)}${th('Tanggal dana dilepas',r2)}${th('Status',r2)}${th('Harga produk',r2)}${th('Pengembalian dana',r2)}${th('Voucher penjual',r2)}<th scope="col" colspan="9" class="ejb-m">BIAYA MARKETPLACE</th>${th('PPh 22',r2)}${th('Total penghasilan',r2)}</tr>`+
+    const head=`<thead><tr><th colspan="21" class="rfp-judul">RINCIAN BIAYA MARKETPLACE PER PESANAN (SHOPEE)</th></tr>`+
+      `<tr>${th('No',r2)}${th('Toko',r2)}${th('Nomor pesanan',r2)}${th('Tanggal pesanan',r2)}${th('Tanggal dana dilepas',r2)}${th('Status',r2)}${th('Harga produk',r2)}${th('Pengembalian dana',r2)}${th('Voucher penjual',r2)}<th scope="col" colspan="10" class="ejb-m">BIAYA MARKETPLACE</th>${th('PPh 22',r2)}${th('Total penghasilan',r2)}</tr>`+
       `<tr>${K.map(([,l])=>th(l)).join('')}<th scope="col" class="ejb-m">Total biaya</th></tr></thead>`;
     const foot=`<tfoot><tr><th scope="row" colspan="6">Jumlah</th>${tot.map((v,i)=>`<td data-tot="${i}">${a(v)}</td>`).join('')}</tr></tfoot>`;
     const uniq=k=>[...new Set(R.map(k).filter(Boolean))].sort();
@@ -2067,14 +2080,14 @@ const HALAMAN = {
       `<label>Status<select data-rfp="k">${opsi('status',uniq(x=>x.st))}</select></label>`+
       `<output class="rfp-jumlah" aria-live="polite">${jml(R.length)} dari ${jml(R.length)} pesanan</output>`+
       `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="${esc('Rincian Biaya Marketplace per Pesanan NDS '+periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
-    const bersih=tot[0]-tot[1], pr=bersih?(tot[11]/bersih*100).toLocaleString('id-ID',{maximumFractionDigits:1})+'%':'-';
+    const bersih=tot[0]-tot[1], pr=bersih?(tot[12]/bersih*100).toLocaleString('id-ID',{maximumFractionDigits:1})+'%':'-';
     const kotak=`<div class="pj-angka rfp-kotak ejb-kotak"><div><span>Pesanan</span><b>${jml(R.length)}</b><small>${jml(R.filter(x=>x.st==='SELESAI').length)} selesai, ${jml(R.filter(x=>x.st==='BATAL').length)} batal</small></div>`+
       `<div><span>Harga produk bersih</span><b>${rp(bersih)}</b><small>setelah pengembalian dana</small></div>`+
-      `<div class="pj-setor"><span>Total biaya marketplace</span><b>${rp(tot[11])}</b><small>${pr} dari harga produk bersih</small></div>`+
-      `<div><span>PPh 22 dipotong Shopee</span><b>${rp(tot[12])}</b><small>dipotong dari penghasilan</small></div>`+
-      `<div><span>Total penghasilan</span><b>${rp(tot[13])}</b><small>dana dari Shopee ke saldo</small></div></div>`;
+      `<div class="pj-setor"><span>Total biaya marketplace</span><b>${rp(tot[12])}</b><small>${pr} dari harga produk bersih</small></div>`+
+      `<div><span>PPh 22 dipotong Shopee</span><b>${rp(tot[13])}</b><small>dipotong dari penghasilan</small></div>`+
+      `<div><span>Total penghasilan</span><b>${rp(tot[14])}</b><small>dana dari Shopee ke saldo</small></div></div>`;
     const ket=`<p class="kecil">Potongan Shopee per pesanan 4 toko NDS (KAZERA, STAR, WINSTON, OK) untuk pesanan yang dibuat ${esc(namaMasa(periodePilihan))}, dari rincian penghasilan Shopee (Bot Shopee NDS). Biaya ditulis positif = dipotong Shopee. Ongkir ditanggung penjual = ongkir ke jasa kirim dikurangi potongan ongkir Shopee dan ongkir dibayar pembeli. Pesanan yang belum selesai masih estimasi Shopee. Diperbarui tiap 10 menit, terakhir ${esc((DATA.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
-    return ket+kotak+`<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' pesanan',`<table class="rfp ejb">${head}<tbody>${rows}</tbody>${foot}</table>`)+'</div>';
+    return ket+kotak+this._biayaVsLK()+`<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' pesanan',`<table class="rfp ejb">${head}<tbody>${rows}</tbody>${foot}</table>`)+'</div>';
   },
   /* EKUALISASI > Ekualisasi PPN (developer 15 Des 2026 "kartu PPN di dalam modul ekualisasi"): PPN keluaran dan masukan
      Accurate NDS vs Coretax NDS per masa, penyebab selisih BOT AUDIT EKUALISASI (E1-E4), status setor/lapor SPT Masa PPN.
