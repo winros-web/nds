@@ -1182,11 +1182,12 @@ function pilihPPN(el){
   const kot=el.closest('.ppn-kotak'),w=byId('konten'),k=el.getAttribute('aria-pressed')==='true'?'':el.dataset.ppn,t=w.querySelector('table.ppn-ek');
   kot.querySelectorAll('[data-ppn]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ppn===k)));
   if(t){t.querySelectorAll('tr.rinci-isi').forEach(x=>x.remove());
-    t.querySelectorAll('tr.baris-rinci').forEach(tr=>{tr.setAttribute('aria-expanded','false');tr.hidden=!!k&&tr.dataset.rinci!==k;});
+    t.querySelectorAll('tr.baris-rinci').forEach(tr=>{tr.setAttribute('aria-expanded','false');tr.hidden=!!k&&(tr.dataset.ppnK||tr.dataset.rinci)!==k;});
     if(t.tFoot)t.tFoot.hidden=!!k;}
   w.querySelectorAll('tr[data-ppn-sebab]').forEach(tr=>tr.hidden=!!k&&tr.dataset.ppnSebab!==k);
   const sb=w.querySelector('.ppn-sebab');if(sb)sb.hidden=!!k&&!sb.querySelector('tr[data-ppn-sebab]:not([hidden])');
-  const tr=k&&t?.querySelector('tr.baris-rinci[data-rinci="'+k+'"]');if(tr)bukaRinci(tr);}
+  const tr=k&&t?.querySelector('tr.baris-rinci[data-ppn-k="'+k+'"]');
+  if(tr)bukaRinci(tr).then(()=>{if(k==='lepas')tr.nextElementSibling?.querySelector('.rinci-chip button[data-saring^="PPN lepas"]')?.click();});}
 document.addEventListener('click',e=>{const el=e.target.closest?.('.ppn-kotak [data-ppn]');if(el)pilihPPN(el);});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.ppn-kotak [data-ppn]')){e.preventDefault();pilihPPN(e.target);}});
 
@@ -2462,13 +2463,22 @@ const HALAMAN = {
   _ppnHitung() {
     const {bulan,hit,ct}=dataPpnBulanan(), M=periodePilihan; if(!bulan.includes(M))return null;
     const r=hit(M), KODE={E1:'persediaan',E2:'layanan',E3:'iklan',E4:'keluaran'}, botE=(DATA.audit?.bot||[]).filter(x=>x.sumber==='ekualisasi');
+    /* PPN keluaran dipisah 2 (developer 15 Des 2026): Penjualan (faktur kena PPN, PPN Accurate asli) dan Dilepas (faktur diretur,
+       PPN dilepas sehingga tidak masuk lampiran; nilainya = PPN bila faktur itu kena pajak). Sumber DATA.nds_jual rincian (kp, h, n). */
+    const NJ=DATA.nds_jual?.masa?.[M]?.rincian||[], tx=NJ.filter(x=>x.kp), lps=NJ.filter(x=>!x.kp);
+    r.lepas={nA:lps.length,ppnA:Math.round(lps.reduce((s,x)=>s+(x.h||0),0)/1.11*11/12*0.12),nC:0,ppnC:0,ada:r.keluaran.ada,lepas:true};
+    if(NJ.length)r.keluaran={...r.keluaran,nA:tx.length,ppnA:tx.reduce((s,x)=>s+(x.n||0),0)};
+    /* toleransi pembulatan: Rp1 per faktur pajak, minimal Rp10 */
+    for(const k of Object.keys(r))r[k].tol=Math.max(10,r[k].nC||0);
     const angkaRp=s=>{const m=String(s).match(/(-?)Rp(-?)([\d.,]+)/);return m?(m[1]||m[2]?-1:1)*Number(m[3].replace(/[.,]/g,'')):0;};
     const J={};
     for(const x of botE)for(const m of String(x.ringkas||'').matchAll(/(\d{4}-\d\d): Accurate [^/]+\/ Coretax [^/]+\/ selisih [^/]+\/ terjelaskan ([^/]+)\/ sisa (\S+)/g))
       if(m[1]===M)J[KODE[x.kode]]={jelas:angkaRp(m[2]),sisa:angkaRp(m[3])};
     const MS=['persediaan','layanan','iklan'], jm=f=>MS.some(k=>J[k])?MS.reduce((s,k)=>s+(J[k]?.[f]||0),0):undefined;
     J.masukan={jelas:jm('jelas'),sisa:jm('sisa')};
-    const sebab=botE.flatMap(x=>(x.temuan||[]).filter(t=>String(t.tanggal||'').startsWith(M)).map(t=>({...t,jk:KODE[x.kode],bag:x.nama.replace(/^BOT AUDIT EKUALISASI /,'')})));
+    const sebab=botE.flatMap(x=>(x.temuan||[]).filter(t=>String(t.tanggal||'').startsWith(M)).map(t=>({...t,jk:KODE[x.kode]==='keluaran'&&/lepas/i.test(t.jenis||'')?'lepas':KODE[x.kode],bag:x.nama.replace(/^BOT AUDIT EKUALISASI /,'')})));
+    const jlp=sebab.filter(t=>t.jk==='lepas').reduce((s,t)=>s+(+t.nilai||0),0);
+    if(J.keluaran){J.lepas={jelas:jlp,sisa:0};J.keluaran={jelas:J.keluaran.jelas-jlp,sisa:J.keluaran.sisa};}
     const lp=(DATA.lapor_pajak?.masa||[]).find(x=>x.masa===M), st=(lp?.status||[]).find(x=>x.jenis==='PPN');
     const sel=k=>r[k].ppnA-r[k].ppnC, sisa=['persediaan','layanan','iklan','keluaran'].reduce((s,k)=>s+(J[k]?.sisa||0),0);
     const th=+M.slice(0,4), bl=+M.slice(5,7), lj=bl===12?(th+1)+'-01':th+'-'+String(bl+1).padStart(2,'0');
@@ -2477,7 +2487,7 @@ const HALAMAN = {
   _jalurPPN() {
     const H=this._ppnHitung();
     if(!H)return kosong('Jalur ekualisasi PPN untuk '+namaMasa(periodePilihan)+' belum tersedia.');
-    const {r,sel,st}=H, sama=k=>r[k].ada&&Math.abs(sel(k))<=10, ket=(k,l)=>r[k].ada?(sama(k)?(sel(k)?'sama (beda pembulatan '+rp(sel(k))+')':'sama'):'selisih '+rp(sel(k))):l;
+    const {r,sel,st}=H, sama=k=>r[k].ada&&Math.abs(sel(k))<=r[k].tol, ket=(k,l)=>r[k].ada?(sama(k)?(sel(k)?'sama (beda pembulatan '+rp(sel(k))+')':'sama'):'selisih '+rp(sel(k))):l;
     const L=[
       ['Tarik PPN Accurate NDS dan faktur pajak Coretax NDS',true,`${jml(r.persediaan.nA)} faktur pembelian, ${jml(r.keluaran.nA)} faktur penjualan`],
       ['PPN masukan persediaan (faktur pajak Svarna) = Accurate',sama('persediaan'),ket('persediaan','faktur pajak Svarna belum ada di Coretax NDS')],
@@ -2495,13 +2505,13 @@ const HALAMAN = {
     const JD='Ekualisasi PPN', H=this._ppnHitung();
     if(!H)return kosong(JD+' untuk '+namaMasa(periodePilihan)+' belum tersedia.');
     const {r,J,sel,st,lp}=H, M=periodePilihan, a=v=>v==null?'-':jml(Math.round(v)), SP='<td class="ejb-s" aria-hidden="true"></td>';
-    const NAMA={keluaran:'PPN keluaran · Penjualan',persediaan:'PPN masukan · Persediaan (Svarna)',layanan:'PPN masukan · Biaya layanan Shopee',iklan:'PPN masukan · Biaya iklan Shopee',masukan:'Jumlah PPN masukan'};
-    const RINCI={keluaran:'keluaran',persediaan:'persediaan',layanan:'layanan',iklan:'iklan',masukan:'gabungan'};
-    const yt=k=>!r[k].ada?'<td class="ejb-e ejb-k">-</td>':Math.abs(sel(k))<=10?'<td class="ejb-e ejb-y">YA</td>':'<td class="ejb-e ejb-t">TIDAK</td>';
-    const rows=['keluaran','persediaan','layanan','iklan','masukan'].map(k=>{const v=r[k];
-      return `<tr class="baris-rinci${k==='masukan'?' baris-jumlah':''}" data-rinci="${RINCI[k]}" data-masa="${M}" tabindex="0" aria-expanded="false" title="Klik untuk rincian per dokumen"><th scope="row" style="text-align:left">${esc(NAMA[k])}</th>`+SP+
+    const NAMA={keluaran:'PPN keluaran · Penjualan',lepas:'PPN keluaran Dilepas · Penjualan - Retur',persediaan:'PPN masukan · Persediaan (Svarna)',layanan:'PPN masukan · Biaya layanan Shopee',iklan:'PPN masukan · Biaya iklan Shopee',masukan:'Jumlah PPN masukan'};
+    const RINCI={keluaran:'keluaran',lepas:'keluaran',persediaan:'persediaan',layanan:'layanan',iklan:'iklan',masukan:'gabungan'};
+    const yt=k=>r[k].lepas?'<td class="ejb-e ejb-y">DILEPAS</td>':!r[k].ada?'<td class="ejb-e ejb-k">-</td>':Math.abs(sel(k))<=r[k].tol?'<td class="ejb-e ejb-y">YA</td>':'<td class="ejb-e ejb-t">TIDAK</td>';
+    const rows=['keluaran','lepas','persediaan','layanan','iklan','masukan'].map(k=>{const v=r[k];
+      return `<tr class="baris-rinci${k==='masukan'?' baris-jumlah':''}" data-rinci="${RINCI[k]}" data-ppn-k="${k}" data-masa="${M}" tabindex="0" aria-expanded="false" title="Klik untuk rincian per dokumen"><th scope="row" style="text-align:left">${esc(NAMA[k])}</th>`+SP+
         `<td>${v.nA==null?'-':a(v.nA)}</td><td>${a(v.ppnA)}</td>`+SP+yt(k)+
-        `<td class="ejb-e${r[k].ada&&Math.abs(sel(k))>10?' ejb-t':''}">${r[k].ada?a(sel(k)):'<span class="ejb-k">belum ada</span>'}</td><td class="ejb-e">${a(J[k]?.jelas)}</td><td class="ejb-e${Math.abs(J[k]?.sisa||0)>=100?' ejb-t':''}">${a(J[k]?.sisa)}</td>`+SP+
+        `<td class="ejb-e${r[k].ada&&!r[k].lepas&&Math.abs(sel(k))>r[k].tol?' ejb-t':''}">${r[k].ada?a(sel(k)):'<span class="ejb-k">belum ada</span>'}</td><td class="ejb-e">${a(J[k]?.jelas)}</td><td class="ejb-e${Math.abs(J[k]?.sisa||0)>=100?' ejb-t':''}">${a(J[k]?.sisa)}</td>`+SP+
         `<td>${v.ada?a(v.nC):'-'}</td><td>${v.ada?a(v.ppnC):'-'}</td></tr>`;}).join('');
     const kbA=r.keluaran.ppnA-r.masukan.ppnA, kbC=r.keluaran.ppnC-r.masukan.ppnC;
     const foot=`<tfoot><tr><th scope="row" style="text-align:left">PPN kurang (lebih) bayar</th>${SP}<td></td><td>${a(kbA)}</td>${SP}<td class="ejb-e"></td><td class="ejb-e">${a(kbA-kbC)}</td><td class="ejb-e"></td><td class="ejb-e"></td>${SP}<td></td><td>${a(kbC)}</td></tr></tfoot>`;
@@ -2509,8 +2519,8 @@ const HALAMAN = {
     const head=`<thead><tr><th rowspan="2" class="rfp-judul" style="text-align:left">JENIS PPN</th>${sp}<th colspan="2" class="rfp-judul">ACCURATE NDS</th>${sp}<th colspan="4" class="rfp-judul ejb-m">EKUALISASI (ACCURATE) VS (CORETAX)</th>${sp}<th colspan="2" class="rfp-judul">CORETAX NDS</th></tr>`+
       `<tr>${th('Dokumen')}${th('PPN')}${th('Sama',m)}${th('Selisih',m)}${th('Terjelaskan',m)}${th('Sisa',m)}${th('Faktur pajak')}${th('PPN')}</tr></thead>`;
     /* 4 kotak = 4 jenis PPN (developer 15 Des 2026, ganti 5 kotak ringkasan): PPN Accurate, di bawahnya Coretax + selisih */
-    const kotak=`<style>#isi .ppn-kotak>[data-ppn]{cursor:pointer;transition:opacity .2s}#isi .ppn-kotak>[aria-pressed=true]{outline:2px solid var(--nds-ring,#1f7a6c);outline-offset:-2px}#isi .ppn-kotak:has([aria-pressed=true])>[aria-pressed=false]{opacity:.5}</style><div class="pj-angka rfp-kotak ejb-kotak ppn-kotak" role="group" aria-label="Pilih jenis PPN" style="grid-template-columns:repeat(4,minmax(0,1fr))">`+['keluaran','persediaan','layanan','iklan'].map(k=>{const v=r[k],ok=v.ada&&Math.abs(sel(k))<=10;
-      return `<div class="${ok?'':'pj-setor'}" data-ppn="${k}" role="button" tabindex="0" aria-pressed="false" title="Klik: tampilkan jenis ini saja; klik lagi: semua"><span>${esc(NAMA[k])}</span><b>${rp(v.ppnA)}</b><small>${v.ada?'Coretax '+rp(v.ppnC)+' · selisih '+rp(sel(k)):'Coretax belum ada faktur pajak'}</small></div>`;}).join('')+'</div>';
+    const kotak=`<style>#isi .ppn-kotak{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:1100px){#isi .ppn-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}#isi .ppn-kotak>[data-ppn]{cursor:pointer;transition:opacity .2s}#isi .ppn-kotak>[aria-pressed=true]{outline:2px solid var(--nds-ring,#1f7a6c);outline-offset:-2px}#isi .ppn-kotak:has([aria-pressed=true])>[aria-pressed=false]{opacity:.5}</style><div class="pj-angka rfp-kotak ejb-kotak ppn-kotak" role="group" aria-label="Pilih jenis PPN">`+['keluaran','lepas','persediaan','layanan','iklan'].map(k=>{const v=r[k],ok=v.lepas||v.ada&&Math.abs(sel(k))<=v.tol;
+      return `<div class="${ok?'':'pj-setor'}" data-ppn="${k}" role="button" tabindex="0" aria-pressed="false" title="Klik: tampilkan jenis ini saja; klik lagi: semua"><span>${esc(NAMA[k])}</span><b>${rp(v.ppnA)}</b><small>${v.lepas?jml(v.nA)+' faktur diretur · tidak masuk lampiran':v.ada?'Coretax '+rp(v.ppnC)+' · selisih '+rp(sel(k)):'Coretax belum ada faktur pajak'}</small></div>`;}).join('')+'</div>';
     const GOL={EKSEKUSI:'ok',KEPUTUSAN:'peringatan','BUKAN SELISIH':'netral'};
     const kartuDari=new Map(),kartuJenis=new Map();
     for(const e of DATA.eksekutor?.butir||[])if(e.keputusan_id){kartuDari.set(e.jenis+'|'+(e.nomor||''),e.keputusan_id);if(!kartuJenis.has(e.jenis))kartuJenis.set(e.jenis,e.keputusan_id);}
