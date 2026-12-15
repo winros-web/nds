@@ -2599,7 +2599,9 @@ const HALAMAN = {
     const th=+periodePilihan.slice(0,4), bl=+periodePilihan.slice(5,7), lj=bl===12?(th+1)+'-01':th+'-'+String(bl+1).padStart(2,'0');
     return {R,baca,d,n2:j(x=>x.n2),n:j(x=>x.n),ppn:j(x=>x.ppn),skb:R.filter(x=>x.skb).length,ada:R.filter(x=>x.bp).length,lain:E.bupot_lain,
       bd:R.filter(x=>x.bp&&(Math.abs(x.bp.d-x.d)>1||Math.abs(x.bp.n-x.n)>1)).length,
-      biaya:[['Biaya platform, layanan, afiliasi',ac('layanan'),d-ikl],['Iklan',ac('iklan'),ikl]],lj};
+      biaya:[['Biaya platform, layanan, afiliasi',ac('layanan'),d-ikl],['Iklan',ac('iklan'),ikl]],lj,
+      /* BEN 15 Des 2026: SPT Masa PPh Unifikasi dari daftar SPT Coretax NDS; bukti potong yang belum masuk SPT (dibuat sesudah lapor) */
+      spt:E.spt||null,sptBaca:!!E.spt_terbaca,blm:[...R.map(x=>x.bp),...E.bupot_lain].filter(b=>b&&b.lapor===false).length};
   },
   /* XML impor BPPU Coretax (eBupot > BPPU > Impor Data), susunan elemen mengikuti templat DJP BpuBulk. Satu bukti potong per
      faktur pajak; yang sudah punya bukti potong tidak ikut. SKB: fasilitas TaxExAr23, tarif 0. */
@@ -2623,10 +2625,16 @@ const HALAMAN = {
       ['Bukti potong PPh 23 dibuat untuk setiap faktur pajak, termasuk yang nihil karena SKB',H.baca&&H.ada===n,H.baca?`${jml(H.ada)} dari ${jml(n)} sudah`:nb],
       ['Dasar dan PPh 23 di bukti potong = faktur pajak',H.baca&&H.ada===n&&!H.bd,H.baca?(H.bd?`${jml(H.bd)} bukti potong beda nilai`:H.ada===n?'semua sama':'menunggu bukti potong'):nb],
       ['Setor PPh 23 paling lambat tanggal 15 '+namaMasa(H.lj),!H.n,H.n?`terutang ${rp(H.n)}`:'nihil, tidak ada setoran dari faktur Shopee'],
-      ['Lapor SPT Masa PPh Unifikasi paling lambat tanggal 20 '+namaMasa(H.lj),false,nb]
+      ['Lapor SPT Masa PPh Unifikasi paling lambat tanggal 20 '+namaMasa(H.lj),!!H.spt&&!H.blm,this._sptPPh23(H)]
     ].map(([teks,selesai,ket])=>({teks,selesai,ket}));
     return this._jalurTabel(L,null,'PPh 23 atas jasa Shopee masa '+esc(namaMasa(periodePilihan))+', per faktur pajak. Bukti potong tetap dibuat walau nihil karena SKB: PER-11/PJ/2025 Pasal 20 ayat (2) huruf a angka 1.',
-      x=>x.selesai?null:/^Biaya di Accurate/.test(x.teks)?'!Catat biaya yang belum ada di Accurate NDS':/^(Bukti|Dasar|Lapor)/.test(x.teks)?'!Dikerjakan di Coretax NDS':'!Setor lewat kode billing Coretax');
+      x=>x.selesai?null:/^Biaya di Accurate/.test(x.teks)?'!Catat biaya yang belum ada di Accurate NDS':/^Lapor/.test(x.teks)&&H.spt&&H.blm?'!Lapor SPT pembetulan di Coretax NDS':/^(Bukti|Dasar|Lapor)/.test(x.teks)?'!Dikerjakan di Coretax NDS':'!Setor lewat kode billing Coretax');
+  },
+  _sptPPh23(H) {
+    const t=v=>esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4));
+    if(!H.spt)return H.sptBaca?'belum dilaporkan':'belum terbaca bot, cek di Coretax';
+    const v=H.spt.ke?'pembetulan ke-'+H.spt.ke:'normal';
+    return `dilaporkan ${t(H.spt.t)} (${v}, ${esc(H.spt.bpe)})`+(H.blm?`; ${jml(H.blm)} bukti potong dibuat sesudah lapor, perlu SPT pembetulan`:'');
   },
   _ekualPPh23() {
     const JD='PPh 23 Unifikasi', H=this._pph23Hitung();
@@ -2658,7 +2666,8 @@ const HALAMAN = {
       `<div><span>PPh 23 2% tanpa SKB</span><b>${rp(H.n2)}</b><small>pembanding bila SKB tidak berlaku</small></div>`+
       `<div class="${H.n?'pj-setor':''}"><span>PPh 23 terutang</span><b>${rp(H.n)}</b><small>${no.length?'SKB '+esc(no.join(', ')):'tidak ada SKB'}</small></div>`+
       `<div class="${H.baca&&H.ada===R.length?'':'pj-setor'}"><span>Bukti potong dibuat NDS</span><b>${H.baca?jml(H.ada)+' dari '+jml(R.length):'Belum terbaca'}</b><small>${H.baca?(H.lain.length?jml(H.lain.length)+' bukti potong tanpa pasangan':'Coretax NDS'):'cek menu bukti potong di Coretax'}</small></div>`+
-      `<div class="pj-setor"><span>Batas lapor SPT Unifikasi</span><b>20 ${esc(namaMasa(H.lj))}</b><small>status lapor belum terbaca bot</small></div></div>`;
+      (H.spt?`<div class="${H.blm?'pj-setor':''}"><span>SPT Masa PPh Unifikasi</span><b>${H.blm?'Perlu pembetulan':'Dilaporkan'}</b><small>${this._sptPPh23(H)}</small></div></div>`
+        :`<div class="pj-setor"><span>Batas lapor SPT Unifikasi</span><b>20 ${esc(namaMasa(H.lj))}</b><small>${this._sptPPh23(H)}</small></div></div>`);
     const ket=`<p class="kecil">Faktur pajak jasa Shopee ke NDS (Coretax NDS) disandingkan dengan bukti potong PPh 23 yang dibuat NDS di SPT Masa PPh Unifikasi. Dasar pengenaan = harga jual sebelum PPN, bukan DPP Nilai Lain. Selama SKB Shopee berlaku PPh 23 nihil, tetapi bukti potong tetap dibuat (PER-11/PJ/2025 Pasal 20 ayat (2) huruf a angka 1). Kode objek adalah usulan, cocokkan dengan pilihan di Coretax. Diperbarui tiap 10 menit, terakhir ${esc((DATA.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
     const bi=`<section class="tabelwadah"><h3>Biaya Accurate NDS vs faktur pajak Shopee</h3><p class="kecil">Biaya Accurate dibagi 1,11 karena dicatat termasuk PPN.</p><div class="scroll"><table>${kepala(['Jenis biaya','Accurate NDS','Faktur pajak','Selisih','Status'])}<tbody>${H.biaya.map(([l,x,f])=>{const ok=Math.abs(x-f)<=10;return `<tr><th scope="row">${esc(l)}</th><td>${a(x)}</td><td>${a(f)}</td><td>${a(x-f)}</td><td><span class="pil ${ok?'':'peringatan'}"><i></i>${ok?'SAMA':'BEDA'}</span></td></tr>`;}).join('')}</tbody></table></div></section>`;
     const G=[...R.reduce((t,x)=>{const g=t.get(x.kd+x.j)||[x.kd||'-',x.j,0,0,0,0,0];[1,x.d,x.n2,x.n,x.bp?1:0].forEach((v,i)=>g[i+2]+=v);return t.set(x.kd+x.j,g);},new Map()).values()].sort((x,y)=>x[0].localeCompare(y[0])||y[3]-x[3]);
