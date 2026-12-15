@@ -2499,14 +2499,14 @@ const HALAMAN = {
     const RINCI={keluaran:'keluaran',persediaan:'persediaan',layanan:'layanan',iklan:'iklan',masukan:'gabungan'};
     const yt=k=>!r[k].ada?'<td class="ejb-e ejb-k">-</td>':Math.abs(sel(k))<=10?'<td class="ejb-e ejb-y">YA</td>':'<td class="ejb-e ejb-t">TIDAK</td>';
     const rows=['keluaran','persediaan','layanan','iklan','masukan'].map(k=>{const v=r[k];
-      return `<tr class="baris-rinci${k==='masukan'?' baris-jumlah':''}" data-rinci="${RINCI[k]}" data-masa="${M}" tabindex="0" aria-expanded="false" title="Klik untuk rincian per dokumen"><th scope="row" style="text-align:left">${esc(NAMA[k])}</th>`+
+      return `<tr class="baris-rinci${k==='masukan'?' baris-jumlah':''}" data-rinci="${RINCI[k]}" data-masa="${M}" tabindex="0" aria-expanded="false" title="Klik untuk rincian per dokumen"><th scope="row" style="text-align:left">${esc(NAMA[k])}</th>`+SP+
         `<td>${v.nA==null?'-':a(v.nA)}</td><td>${a(v.ppnA)}</td>`+SP+yt(k)+
         `<td class="ejb-e${r[k].ada&&Math.abs(sel(k))>10?' ejb-t':''}">${r[k].ada?a(sel(k)):'<span class="ejb-k">belum ada</span>'}</td><td class="ejb-e">${a(J[k]?.jelas)}</td><td class="ejb-e${Math.abs(J[k]?.sisa||0)>=100?' ejb-t':''}">${a(J[k]?.sisa)}</td>`+SP+
         `<td>${v.ada?a(v.nC):'-'}</td><td>${v.ada?a(v.ppnC):'-'}</td></tr>`;}).join('');
     const kbA=r.keluaran.ppnA-r.masukan.ppnA, kbC=r.keluaran.ppnC-r.masukan.ppnC;
-    const foot=`<tfoot><tr><th scope="row" style="text-align:left">PPN kurang (lebih) bayar</th><td></td><td>${a(kbA)}</td>${SP}<td class="ejb-e"></td><td class="ejb-e">${a(kbA-kbC)}</td><td class="ejb-e"></td><td class="ejb-e"></td>${SP}<td></td><td>${a(kbC)}</td></tr></tfoot>`;
+    const foot=`<tfoot><tr><th scope="row" style="text-align:left">PPN kurang (lebih) bayar</th>${SP}<td></td><td>${a(kbA)}</td>${SP}<td class="ejb-e"></td><td class="ejb-e">${a(kbA-kbC)}</td><td class="ejb-e"></td><td class="ejb-e"></td>${SP}<td></td><td>${a(kbC)}</td></tr></tfoot>`;
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, m=' class="ejb-m"', sp='<th class="ejb-s" rowspan="2" aria-hidden="true"></th>';
-    const head=`<thead><tr><th rowspan="2" class="rfp-judul" style="text-align:left">JENIS PPN</th><th colspan="2" class="rfp-judul">ACCURATE NDS</th>${sp}<th colspan="4" class="rfp-judul ejb-m">EKUALISASI (ACCURATE) VS (CORETAX)</th>${sp}<th colspan="2" class="rfp-judul">CORETAX NDS</th></tr>`+
+    const head=`<thead><tr><th rowspan="2" class="rfp-judul" style="text-align:left">JENIS PPN</th>${sp}<th colspan="2" class="rfp-judul">ACCURATE NDS</th>${sp}<th colspan="4" class="rfp-judul ejb-m">EKUALISASI (ACCURATE) VS (CORETAX)</th>${sp}<th colspan="2" class="rfp-judul">CORETAX NDS</th></tr>`+
       `<tr>${th('Dokumen')}${th('PPN')}${th('Sama',m)}${th('Selisih',m)}${th('Terjelaskan',m)}${th('Sisa',m)}${th('Faktur pajak')}${th('PPN')}</tr></thead>`;
     /* 4 kotak = 4 jenis PPN (developer 15 Des 2026, ganti 5 kotak ringkasan): PPN Accurate, di bawahnya Coretax + selisih */
     const kotak=`<style>#isi .ppn-kotak>[data-ppn]{cursor:pointer;transition:opacity .2s}#isi .ppn-kotak>[aria-pressed=true]{outline:2px solid var(--nds-ring,#1f7a6c);outline-offset:-2px}#isi .ppn-kotak:has([aria-pressed=true])>[aria-pressed=false]{opacity:.5}</style><div class="pj-angka rfp-kotak ejb-kotak ppn-kotak" role="group" aria-label="Pilih jenis PPN" style="grid-template-columns:repeat(4,minmax(0,1fr))">`+['keluaran','persediaan','layanan','iklan'].map(k=>{const v=r[k],ok=v.ada&&Math.abs(sel(k))<=10;
