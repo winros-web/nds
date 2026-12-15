@@ -2297,9 +2297,34 @@ const HALAMAN = {
     if(bag==='jalur')return nav+this._jalurJual();
     return nav+this._rincianFaktur('jual');
   },
-  rincian_beli() { return this._rincianFaktur('beli'); },
-  rretur_jual() { return this._rincianFaktur('rjual'); },
-  rretur_beli() { return this._rincianFaktur('rbeli'); },
+  /* sub modul Jalur Penyelesaian di Rincian Faktur Pembelian & Rincian Retur (developer 15 Des 2026) */
+  _tabRincian(label, ikon, isi, jalur) {
+    const dasar='#'+MENU+'='+periodePilihan, bag=bagianRute;
+    const tab=(k,ik,l)=>`<a href="${dasar}${k?'~'+k:''}"${bag===k?' aria-current="page"':''}>${icon(ik)}${l}</a>`;
+    const nav=`<nav class="dua-kartu" aria-label="Isi modul">${tab('',ikon,label)}${tab('jalur','list-checks','Jalur Penyelesaian')}</nav>`;
+    return nav+(bag==='jalur'?jalur():isi());
+  },
+  _jalurTabel(P, lanjutan, pengantar) {
+    if(!P||!P.length)return kosong('Jalur penyelesaian belum tersedia.');
+    const selesai=P.filter(x=>x.selesai).length, pct=Math.round(selesai/P.length*100);
+    const pil=(ok,y,n)=>`<span class="pil ${ok?'':'peringatan'}"><i></i>${ok?y:n}</span>`;
+    return `<section class="tabelwadah"><h3>Jalur penyelesaian</h3>${pengantar?`<p class="kecil">${pengantar}</p>`:''}<div class="kep-progres" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Pengerjaan ${pct}%"><span class="kep-bar"><i style="width:${pct}%"></i></span><b>${pct}%</b><span class="kecil">${jml(selesai)} dari ${jml(P.length)} langkah</span></div>`+
+      `<div class="scroll"><table>${kepala(['Langkah','Status','Keterangan'])}<tbody>${P.map((x,i)=>`<tr><th scope="row">${i+1}. ${esc(x.teks)}</th><td>${pil(x.selesai,'SELESAI','BELUM')}</td><td class="uraian">${esc(x.ket)}</td></tr>`).join('')}</tbody></table></div>`+
+      (lanjutan&&lanjutan.length?`<h3 style="margin-top:22px">Tahap berikutnya</h3><div class="scroll"><table>${kepala(['Pekerjaan','Status','Jumlah'])}<tbody>${lanjutan.map(x=>`<tr><th scope="row">${esc(x.teks)}</th><td>${pil(x.selesai,'SELESAI','MENUNGGU')}</td><td>${jml(x.jumlah)}</td></tr>`).join('')}</tbody></table></div>`:'')+`</section>`;
+  },
+  rincian_beli() {
+    return this._tabRincian('Rincian Faktur Pembelian','sheet',()=>this._rincianFaktur('beli'),()=>{
+      const P=(DATA.svarna_ppn?.masa||[]).find(x=>x.masa===periodePilihan)?.pembelian;
+      return P?this._jalurTabel(P.jalur,P.lanjutan,'Faktur Pembelian NDS dari Svarna '+esc(namaMasa(periodePilihan))+', diperiksa terhadap Faktur Penjualan Svarna, scan pickup WMS dan harga Shopee x 65%.'):kosong('Jalur Faktur Pembelian (NDS) untuk '+namaMasa(periodePilihan)+' belum tersedia.');});
+  },
+  rretur_jual() {
+    return this._tabRincian('Rincian Retur Penjualan','package',()=>this._rincianFaktur('rjual'),
+      ()=>this._jalurTabel(DATA.jalur_retur?.jual,null,'Aturan Retur Penjualan NDS diperiksa langsung ke salinan Accurate NDS dan Monitor Retur Penjualan (semua masa). Penanggung jawab: Agen Retur NDS.'));
+  },
+  rretur_beli() {
+    return this._tabRincian('Rincian Retur Pembelian','package',()=>this._rincianFaktur('rbeli'),
+      ()=>this._jalurTabel(DATA.jalur_retur?.beli,null,'Aturan Retur Pembelian NDS ke Svarna diperiksa langsung ke salinan Accurate NDS (semua masa). Penanggung jawab: Agen Retur NDS.'));
+  },
   nds_beli() {
     const S=DATA.svarna_ppn;
     const m=(S?.masa||[]).find(x=>x.masa===periodePilihan), P=m?.pembelian;
