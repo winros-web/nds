@@ -1219,10 +1219,10 @@ const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di at
   ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','ekual_jb','rincian_jb']],
   ['BIAYA MARKETPLACE',['biaya_mp']],
   ['EKUALISASI',['ekual_ppn','ekual_pph22','ekual_pph23']],
-  ['MODUL LAMA',['alur_svnds','keputusan','retur','shopee','mapping','accurate','nds_jual','nds_beli','ekualisasi','posisi','svarna_ppn','svarna','pajak_impor','coretax_svarna','pajak_ekualisasi','pajak_control','pajak_kertas','pajak_status','pajak_spt','ringkasan','penjualan','audit','eksekutor','jalur']]
+  ['MODUL LAMA',['alur_svnds','keputusan','retur','shopee','mapping','accurate','nds_jual','nds_beli','ekualisasi','posisi','svarna_ppn','svarna','pajak_impor','coretax_svarna','pajak_ekualisasi','pajak_control','pajak_kertas','pajak_status','pajak_spt','ringkasan','audit','eksekutor','jalur']]
 ];
 const JUDUL_NDS={
-  ringkasan:'Kontrol bulanan',penjualan:'Analisis penjualan',jalur:'Jalur penyelesaian',svarna:'Accurate ↔ Svarna',coretax_svarna:'Coretax Svarna ↔ NDS',
+  ringkasan:'Kontrol bulanan',jalur:'Jalur penyelesaian',svarna:'Accurate ↔ Svarna',coretax_svarna:'Coretax Svarna ↔ NDS',
   shopee:'Arus saldo Shopee',mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
   accurate:'Penjualan & pembelian NDS',ekualisasi:'Accurate ↔ Shopee',pajak_ekualisasi:'Accurate ↔ Coretax',
   pajak_status:'Setor dan lapor',pajak_kertas:'Kertas kerja SPT',pajak_impor:'Berkas impor Coretax',pajak_spt:'Daftar SPT',pajak_control:'Kontrol NDS ↔ Svarna',
@@ -1251,36 +1251,6 @@ function nilaiPerToko() {
 function totalMetrik(toko,ambil,m,b){
   const nilai=toko.map(t=>ambil(m,b,t));
   return nilai.length&&nilai.every(Number.isFinite)?nilai.reduce((s,v)=>s+v,0):null;
-}
-function laporanUtama(){
-  if(!validMasa(periodePilihan))return kosong('Belum ada data bulanan yang bisa dianalisis.');
-  const b=periodePilihan, lalu=geserMasa(b,-1), t=DATA.toko||[], ambil=nilaiPerToko();
-  const total=(m,bl)=>totalMetrik(t,ambil,m,bl);
-  const kpi=Object.entries(metrikBulanan).map(([m,[nama]])=>{
-    const v=total(m,b),p=total(m,lalu),d=selisih(v,p);
-    return `<div class="an-metrik"><dt>${nama}</dt><dd>${fmtMetrik(m,v)}</dd><small>${d===null?'Pembanding belum tersedia':beda(m,d)+' dibanding '+bln(lalu)}</small></div>`;
-  }).join('');
-  const m=metrikAktif, nama=metrikBulanan[m][0];
-  const tombol=Object.entries(metrikBulanan).map(([key,[label]])=>`<button type="button" data-metrik="${key}" aria-pressed="${m===key}">${key==='faktur'?'Faktur':label}</button>`).join('');
-  function baris(toko,v,p,foot=false){
-    const d=selisih(v,p);
-    return `<tr><th scope="row">${esc(toko)}</th><td data-label="${esc(bln(b))}">${fmtMetrik(m,v)}</td><td data-label="${esc(bln(lalu))}">${fmtMetrik(m,p)}</td><td data-label="Perubahan" class="${!foot&&d<0?'an-turun':''}">${beda(m,d)}</td><td data-label="Perubahan (%)">${rasio(persen(v,p))}</td></tr>`;
-  }
-  const tabel=`<table class="an-toko"><thead><tr>${['Toko',bln(b),bln(lalu),'Perubahan','%'].map(k=>'<th scope="col">'+esc(k)+'</th>').join('')}</tr></thead><tbody>`+
-    t.map(s=>baris(s,ambil(m,b,s),ambil(m,lalu,s))).join('')+'</tbody><tfoot>'+baris('Total toko',total(m,b),total(m,lalu),true)+'</tfoot></table>';
-  const seri=Array.from({length:6},(_,i)=>{const bl=geserMasa(b,i-5);return {bl,v:total(m,bl)};});
-  const max=Math.max(1,...seri.map(x=>Math.max(0,x.v||0))),min=Math.min(0,...seri.map(x=>x.v||0)), rentang=max-min,zero=100*(-min)/rentang;
-  const tren=seri.map(({bl,v})=>{
-    const pos=v<0?100*(v-min)/rentang:zero;
-    const bar=Number.isFinite(v)?`<i style="left:${pos}%;width:${100*Math.abs(v)/rentang}%"></i>`:'';
-    const isi=`<span>${bln(bl)}</span><span class="an-track" aria-hidden="true">${bar}</span><strong>${fmtMetrik(m,v)}</strong>`;
-    return Number.isFinite(v)?`<a href="#penjualan=${bl}" ${bl===b?'aria-current="date"':''}>${isi}</a>`:`<div>${isi}</div>`;
-  }).join('');
-  return `<dl id="ikhtisar" class="an-kpi">${kpi}</dl>
-    <section class="an-lembar"><div class="an-heading"><h2>Perbandingan per toko</h2><div class="an-tabs" role="group" aria-label="Angka yang dibandingkan">${tombol}</div></div>
-    ${t.length?tabel:kosong('Daftar toko belum tersedia.')}</section>
-    <div class="an-bawah"><section class="an-lembar"><h2>Tren ${nama.toLowerCase()}</h2><div class="an-tren">${tren}</div></section>
-    <section class="an-lembar"><h2>Telusuri bulan ini</h2><div class="an-tautan">${[['accurate','Penjualan dan pembelian','receipt'],['ekualisasi','Selisih saldo Shopee','wallet'],['pajak_ekualisasi','Selisih PPN Coretax','scale']].map(([id,l,i])=>`<a href="#${id}=${b}">${icon(i)}<span>${l}</span>${icon('arrow-up-right')}</a>`).join('')}</div></section></div>`;
 }
 function posisiKini() {
   const a=DATA.accurate;
@@ -1322,7 +1292,7 @@ function gambarMenu() {
   byId('cakupanNds').textContent=MENU==='retur'?(periodePilihan&&periodePilihan<bulanKini()?'Rumah retur: posisi per akhir '+namaMasa(periodePilihan)+' (cut off). ':'Rumah retur: posisi terkini. ')+'Tabel retur per toko mengikuti laporan retur tiap toko.':terkini?'Posisi terakhir saat data diperbarui.':riwayat?'Riwayat seluruh bulan':MENU==='ringkasan'&&periodePilihan?'Perbandingan buku dan tindak lanjut · '+namaMasa(periodePilihan):MENU==='penjualan'&&periodePilihan?
     ((periodePilihan===bulanKini()?'Bulan berjalan. ':'')+'Pembanding: '+namaMasa(geserMasa(periodePilihan,-1))+' sebulan penuh.'):'';
   byId('cakupanNds').hidden=!byId('cakupanNds').textContent;
-  byId('aksiRingkas').hidden=MENU!=='penjualan'||!periodePilihan;
+  byId('aksiRingkas').hidden=true;  /* modul Analisis penjualan dibuang (developer 16 Des 2026) */
   byId('riwayatBulan').hidden=!REKON.has(MENU);
   byId('riwayatBulan').href='#'+MENU+'='+(riwayat?periodePilihan:'semua');
   byId('riwayatBulan').textContent=riwayat?'Kembali ke bulan pilihan':'Semua bulan';
@@ -1797,7 +1767,7 @@ const HALAMAN = {
       (kepLembar==='menunggu'&&daftar.some(b=>(b.pilihan||[]).length)?'<p class="kecil kep-petunjuk">Klik salah satu pilihan untuk memutuskan. Keputusan langsung tersimpan dan dijalankan agen.</p>':'')+
       `<div role="tabpanel">${daftar.length?'<div class="kep-daftar">'+daftar.map(kartu).join('')+'</div>':kosong(KOSONG[kepLembar])}</div>`;
   },
-  ringkasan:kontrolBulanan, penjualan:laporanUtama,
+  ringkasan:kontrolBulanan,
   jalur:()=>jalurBulanan(), svarna:bukuSvarna, posisi:posisiKini,
   /* ===== EKUALISASI DIROMBAK (developer 13 Des 2026): pola Dashboard Svarna =====
      halaman utama = tabel "Per bulan" (satu baris satu bulan, status CLOSE / BERJALAN) -> klik bulan -> halaman bulan itu (#menu=YYYY-MM). */
