@@ -1214,13 +1214,14 @@ function daftarPeriode() {
   return [...mas].filter(validMasa).sort();
 }
 const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di atas, semua modul sebelumnya di MODUL LAMA */
+  ['KEPUTUSAN',['keputusan']],  /* developer 16 Des 2026: Keputusan jadi modul sendiri, paling atas */
   ['MONITOR',['monitor_retur','pickup_wms','pickup_tanpa_scan','control','bot']],
   ['PENJUALAN',['rincian_jual','ringkas_jual','rretur_jual']],
   ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','ekual_jb','rincian_jb']],
   ['BIAYA MARKETPLACE',['biaya_mp']],
   ['EKUALISASI',['ringkasan','ekual_ppn','ekual_pph22','ekual_pph23']],  /* developer 16 Des 2026: Ringkasan Ekualisasi pindah dari MODUL LAMA */
   ['PAJAK',['pajak_status','pajak_spt']],  /* developer 16 Des 2026: modul PAJAK = Setor dan lapor + Daftar SPT */
-  ['MODUL LAMA',['alur_svnds','keputusan','mapping','audit','eksekutor','jalur']]
+  ['MODUL LAMA',['alur_svnds','mapping','audit','eksekutor','jalur']]
 ];
 const JUDUL_NDS={
   ringkasan:'Ringkasan Ekualisasi',jalur:'Jalur penyelesaian',
@@ -1228,7 +1229,7 @@ const JUDUL_NDS={
 
   pajak_status:'Setor dan lapor',pajak_spt:'Daftar SPT',
   alur_svnds:'Alur Svarna–NDS',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_ppn:'Ekualisasi PPN',ekual_pph22:'Ekualisasi PPh 22',ekual_pph23:'PPh 23 Unifikasi',monitor_retur:'Retur Penjualan',
-  keputusan:'Perlu keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',bot:'Status bot'
+  keputusan:'Keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',bot:'Status bot'
 };
 const LAPORAN_TERKINI=new Set(['keputusan','audit','eksekutor','bot','pajak_spt','pickup_wms']);
 const REKON=new Set(['pajak_ekualisasi']);
