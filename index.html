@@ -1043,7 +1043,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', coretax_svarna:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', svarna_ppn:'receipt', rumah_jual:'receipt', nds_beli:'receipt', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_pph22:'scale', pickup_tanpa_scan:'truck'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', coretax_svarna:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', svarna_ppn:'receipt', rumah_jual:'receipt', nds_beli:'receipt', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_pph22:'scale', ekual_pph23:'scale', pickup_tanpa_scan:'truck'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1221,7 +1221,7 @@ const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di at
   ['PENJUALAN',['rincian_jual','ringkas_jual','rretur_jual','pickup_tanpa_scan']],
   ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','ekual_jb','rincian_jb']],
   ['BIAYA MARKETPLACE',['biaya_mp']],
-  ['EKUALISASI',['ekual_pph22']],
+  ['EKUALISASI',['ekual_pph22','ekual_pph23']],
   ['MODUL LAMA',['alur_svnds','keputusan','bot','rumah_jual','pickup_wms','control','retur','shopee','mapping','accurate','nds_jual','nds_beli','ekualisasi','posisi','svarna_ppn','svarna','pajak_impor','coretax_svarna','pajak_ekualisasi','pajak_control','pajak_kertas','pajak_status','pajak_spt','ringkasan','penjualan','audit','eksekutor','jalur']]
 ];
 const JUDUL_NDS={
@@ -1229,7 +1229,7 @@ const JUDUL_NDS={
   shopee:'Arus saldo Shopee',mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
   accurate:'Penjualan & pembelian NDS',ekualisasi:'Accurate ↔ Shopee',pajak_ekualisasi:'Accurate ↔ Coretax',
   pajak_status:'Setor dan lapor',pajak_kertas:'Kertas kerja SPT',pajak_impor:'Berkas impor Coretax',pajak_spt:'Daftar SPT',pajak_control:'Kontrol NDS ↔ Svarna',
-  rumah_jual:'Rumah penjualan',alur_svnds:'Alur Svarna–NDS',svarna_ppn:'Faktur Penjualan (Svarna)',nds_jual:'Faktur Penjualan (NDS)',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_pph22:'Ekualisasi PPh 22',monitor_retur:'Retur Penjualan',nds_beli:'Faktur Pembelian (NDS)',
+  rumah_jual:'Rumah penjualan',alur_svnds:'Alur Svarna–NDS',svarna_ppn:'Faktur Penjualan (Svarna)',nds_jual:'Faktur Penjualan (NDS)',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_pph22:'Ekualisasi PPh 22',ekual_pph23:'PPh 23 Unifikasi',monitor_retur:'Retur Penjualan',nds_beli:'Faktur Pembelian (NDS)',
   keputusan:'Perlu keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',posisi:'Piutang dan utang',retur:'Retur penjualan dan pembelian',bot:'Status bot'
 };
 const LAPORAN_TERKINI=new Set(['keputusan','audit','eksekutor','posisi','bot','pajak_spt','pickup_wms']);
@@ -2492,6 +2492,69 @@ const HALAMAN = {
       `<div class="${tdk?'pj-setor':''}"><span>Pesanan tidak sesuai</span><b>${jml(tdk)}</b><small>${jml(H.bm)} beda masa, ${jml(H.bn)} beda nilai</small></div></div>`;
     const ket=`<p class="kecil">PPh 22 yang dipotong Shopee per pesanan 4 toko NDS (rincian penghasilan Shopee, Bot Shopee NDS) disandingkan dengan potongan akun 110502 Uang Muka PPh 22 - Marketplace di Penerimaan Accurate NDS untuk nomor pesanan yang sama. Baris = pesanan yang dana dilepas atau Penerimaannya bertanggal ${esc(namaMasa(periodePilihan))}; kotak hanya menjumlah yang bertanggal masa ini. Bukti potong diambil dari Coretax NDS (Bot Coretax NDS). Diperbarui tiap 10 menit, terakhir ${esc((DATA.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
     return ket+kotak+`<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' pesanan',`<table class="rfp ejb">${head}<tbody>${rows}</tbody>${foot}</table>`)+'</div>';
+  },
+  /* EKUALISASI > PPh 23 Unifikasi (developer 15 Des 2026): faktur pajak jasa Shopee (Coretax NDS) vs bukti potong PPh 23 yang
+     dibuat NDS. Data DATA.ekual_pph23 (bangun_data.py baca_ekual_pph23). bupot_terbaca=false: bot belum bisa membaca menu
+     bukti potong terbit, jadi statusnya BELUM TERBACA, bukan TIDAK ADA. */
+  ekual_pph23() { return this._tabRincian('PPh 23 Unifikasi','scale',()=>this._ekualPPh23(),()=>this._jalurPPh23()); },
+  _pph23Hitung() {
+    const E=DATA.ekual_pph23?.masa?.[periodePilihan]; if(!E||!(E.fp.length||E.bupot_lain.length))return null;
+    const R=E.fp, baca=E.bupot_terbaca, j=f=>R.reduce((t,x)=>t+(f(x)||0),0), B=DATA.beban_ppn||{};
+    const ac=k=>Object.values(B[k]?.[periodePilihan]||{}).reduce((t,v)=>t+v,0)/1.11;
+    const ikl=j(x=>x.j==='Iklan'?x.d:0), d=j(x=>x.d);
+    const th=+periodePilihan.slice(0,4), bl=+periodePilihan.slice(5,7), lj=bl===12?(th+1)+'-01':th+'-'+String(bl+1).padStart(2,'0');
+    return {R,baca,d,n2:j(x=>x.n2),n:j(x=>x.n),ppn:j(x=>x.ppn),skb:R.filter(x=>x.skb).length,ada:R.filter(x=>x.bp).length,lain:E.bupot_lain,
+      bd:R.filter(x=>x.bp&&(Math.abs(x.bp.d-x.d)>1||Math.abs(x.bp.n-x.n)>1)).length,
+      biaya:[['Biaya platform, layanan, afiliasi',ac('layanan'),d-ikl],['Iklan',ac('iklan'),ikl]],lj};
+  },
+  _jalurPPh23() {
+    const H=this._pph23Hitung();
+    if(!H)return kosong('Jalur PPh 23 Unifikasi untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    const n=H.R.length, sel=H.biaya.filter(([,a,f])=>Math.abs(a-f)>10), nb='belum terbaca bot, cek di Coretax';
+    const L=[
+      ['Tarik faktur pajak jasa Shopee dari Coretax NDS',true,`${jml(n)} faktur pajak, ${rp(H.d)}`],
+      ['SKB PPh 23 Shopee berlaku pada tanggal faktur pajak',H.skb===n,H.skb===n?'semua tercakup, PPh 23 nihil':`${jml(n-H.skb)} faktur di luar masa SKB, PPh 23 ${rp(H.n)}`],
+      ['Biaya di Accurate NDS = faktur pajak Shopee (sebelum PPN)',!sel.length,sel.length?sel.map(([l,a,f])=>l+' selisih '+rp(a-f)).join('; '):'sama'],
+      ['Bukti potong PPh 23 dibuat untuk setiap faktur pajak, termasuk yang nihil karena SKB',H.baca&&H.ada===n,H.baca?`${jml(H.ada)} dari ${jml(n)} sudah`:nb],
+      ['Dasar dan PPh 23 di bukti potong = faktur pajak',H.baca&&H.ada===n&&!H.bd,H.baca?(H.bd?`${jml(H.bd)} bukti potong beda nilai`:H.ada===n?'semua sama':'menunggu bukti potong'):nb],
+      ['Setor PPh 23 paling lambat tanggal 15 '+namaMasa(H.lj),!H.n,H.n?`terutang ${rp(H.n)}`:'nihil, tidak ada setoran dari faktur Shopee'],
+      ['Lapor SPT Masa PPh Unifikasi paling lambat tanggal 20 '+namaMasa(H.lj),false,nb]
+    ].map(([teks,selesai,ket])=>({teks,selesai,ket}));
+    return this._jalurTabel(L,null,'PPh 23 atas jasa Shopee masa '+esc(namaMasa(periodePilihan))+', per faktur pajak. Bukti potong tetap dibuat walau nihil karena SKB: PER-11/PJ/2025 Pasal 20 ayat (2) huruf a angka 1.',
+      x=>x.selesai?null:/^Biaya di Accurate/.test(x.teks)?'!Catat biaya yang belum ada di Accurate NDS':/^(Bukti|Dasar|Lapor)/.test(x.teks)?'!Dikerjakan di Coretax NDS':'!Setor lewat kode billing Coretax');
+  },
+  _ekualPPh23() {
+    const JD='PPh 23 Unifikasi', H=this._pph23Hitung();
+    if(!H)return kosong(JD+' untuk '+namaMasa(periodePilihan)+' belum tersedia: belum ada faktur pajak jasa Shopee di Coretax NDS. Shopee menerbitkannya di akhir bulan.');
+    const R=H.R, a=v=>jml(Math.round(v||0)), tgl=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'-', SP='<td class="ejb-s" aria-hidden="true"></td>', k='<td class="ejb-k">-</td>';
+    const yt=v=>v==null?'<td class="ejb-e ejb-k">-</td>':v?'<td class="ejb-e ejb-y">YA</td>':'<td class="ejb-e ejb-t">TIDAK</td>';
+    const ada=x=>x.bp?true:H.baca?false:null, sama=x=>x.bp?Math.abs(x.bp.d-x.d)<=1&&Math.abs(x.bp.n-x.n)<=1:null, yn=v=>v==null?'-':v?'ya':'tidak';
+    const V=x=>[x.d,x.ppn,x.n2,x.n,x.bp?.d,x.bp?.n].map(v=>Math.round(v||0));
+    const rows=R.map((x,i)=>`<tr data-p="${esc((x.no+' '+x.ref).toLowerCase())}" data-t="${esc(x.t)}" data-c="${esc(x.j)}" data-fp="${yn(ada(x))}" data-ds="${yn(sama(x))}" data-v="${V(x).join(',')}">`+
+      `<td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.no)}</td><td style="white-space:nowrap">${esc(x.ref)}</td><td class="utuh">${esc(x.j)}</td><td style="white-space:nowrap">${esc(x.kd||'-')}</td><td>${a(x.d)}</td><td>${a(x.ppn)}</td>`+SP+
+      `<td class="ejb-e">${a(x.n2)}</td>`+yt(!!x.skb)+`<td class="ejb-e">${a(x.n)}</td>`+yt(ada(x))+yt(sama(x))+SP+
+      (x.bp?`<td class="utuh">${tgl(x.bp.t)}</td><td>${esc(x.bp.no||'-')}</td><td>${a(x.bp.d)}</td><td>${a(x.bp.n)}</td>`:k.repeat(4))+`</tr>`).join('');
+    const tot=Array(6).fill(0);R.forEach(x=>V(x).forEach((v,i)=>tot[i]+=v));
+    const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, m=' class="ejb-m"', sp='<th class="ejb-s" rowspan="2" aria-hidden="true"></th>';
+    const head=`<thead><tr><th colspan="8" class="rfp-judul">FAKTUR PAJAK SHOPEE (CORETAX)</th>${sp}<th colspan="5" class="rfp-judul ejb-m">EKUALISASI PPH 23</th>${sp}<th colspan="4" class="rfp-judul">BUKTI POTONG UNIFIKASI NDS</th></tr>`+
+      `<tr>${th('No')}${th('Tanggal')}${th('Nomor faktur pajak')}${th('Nomor referensi')}${th('Jenis jasa')}${th('Kode objek')}${th('Dasar pengenaan')}${th('PPN')}${th('PPh 23 2% tanpa SKB',m)}${th('SKB berlaku',m)}${th('PPh 23 terutang',m)}${th('Bukti potong ada',m)}${th('Nilai sama',m)}${th('Tanggal bukti potong')}${th('Nomor bukti potong')}${th('Dasar pengenaan')}${th('PPh 23')}</tr></thead>`;
+    const T=i=>`data-tot="${i}">${a(tot[i])}</td>`;
+    const foot=`<tfoot><tr><th scope="row" colspan="6">Jumlah</th><td ${T(0)}<td ${T(1)}${SP}<td class="ejb-e" ${T(2)}<td class="ejb-e"></td><td class="ejb-e" ${T(3)}<td class="ejb-e"></td><td class="ejb-e"></td>${SP}<td></td><td></td><td ${T(4)}<td ${T(5)}</tr></tfoot>`;
+    const pil=(kd,l,o)=>`<label>${l}<select data-rfp="${kd}"><option value="">Semua</option>${o.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></label>`;
+    const saring=`<div class="rfp-saring" role="search" aria-label="Saring ${esc(JD)}">`+
+      `<label>Cari nomor<input type="search" data-rfp="p" placeholder="faktur pajak atau referensi" autocomplete="off"></label>`+
+      pil('c','Jenis jasa',[...new Set(R.map(x=>x.j))].sort().map(v=>[v,v]))+pil('fp','Bukti potong ada',[['ya','YA'],['tidak','TIDAK'],['-','- (belum terbaca)']])+
+      `<output class="rfp-jumlah" aria-live="polite">${jml(R.length)} dari ${jml(R.length)} faktur pajak</output>`+
+      `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="${esc(JD+' NDS '+periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
+    const no=[...new Set(R.map(x=>x.skb).filter(Boolean))];
+    const kotak=`<div class="pj-angka rfp-kotak ejb-kotak"><div><span>Faktur pajak jasa Shopee</span><b>${rp(H.d)}</b><small>${jml(R.length)} faktur pajak, sebelum PPN</small></div>`+
+      `<div><span>PPh 23 2% tanpa SKB</span><b>${rp(H.n2)}</b><small>pembanding bila SKB tidak berlaku</small></div>`+
+      `<div class="${H.n?'pj-setor':''}"><span>PPh 23 terutang</span><b>${rp(H.n)}</b><small>${no.length?'SKB '+esc(no.join(', ')):'tidak ada SKB'}</small></div>`+
+      `<div class="${H.baca&&H.ada===R.length?'':'pj-setor'}"><span>Bukti potong dibuat NDS</span><b>${H.baca?jml(H.ada)+' dari '+jml(R.length):'Belum terbaca'}</b><small>${H.baca?(H.lain.length?jml(H.lain.length)+' bukti potong tanpa pasangan':'Coretax NDS'):'cek menu bukti potong di Coretax'}</small></div>`+
+      `<div class="pj-setor"><span>Batas lapor SPT Unifikasi</span><b>20 ${esc(namaMasa(H.lj))}</b><small>status lapor belum terbaca bot</small></div></div>`;
+    const ket=`<p class="kecil">Faktur pajak jasa Shopee ke NDS (Coretax NDS) disandingkan dengan bukti potong PPh 23 yang dibuat NDS di SPT Masa PPh Unifikasi. Dasar pengenaan = harga jual sebelum PPN, bukan DPP Nilai Lain. Selama SKB Shopee berlaku PPh 23 nihil, tetapi bukti potong tetap dibuat (PER-11/PJ/2025 Pasal 20 ayat (2) huruf a angka 1). Kode objek adalah usulan, cocokkan dengan pilihan di Coretax. Diperbarui tiap 10 menit, terakhir ${esc((DATA.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
+    const bi=`<section class="tabelwadah"><h3>Biaya Accurate NDS vs faktur pajak Shopee</h3><p class="kecil">Biaya Accurate dibagi 1,11 karena dicatat termasuk PPN.</p><div class="scroll"><table>${kepala(['Jenis biaya','Accurate NDS','Faktur pajak','Selisih','Status'])}<tbody>${H.biaya.map(([l,x,f])=>{const ok=Math.abs(x-f)<=10;return `<tr><th scope="row">${esc(l)}</th><td>${a(x)}</td><td>${a(f)}</td><td>${a(x-f)}</td><td><span class="pil ${ok?'':'peringatan'}"><i></i>${ok?'SAMA':'BEDA'}</span></td></tr>`;}).join('')}</tbody></table></div></section>`;
+    return ket+kotak+`<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' faktur pajak',`<table class="rfp ejb">${head}<tbody>${rows}</tbody>${foot}</table>`)+'</div>'+bi;
   },
   rincian_jb() { return this._tabRincian('Rincian Penjualan Svarna','sheet',()=>this._rincianJB(),()=>this._jalurRincianSV()); },
   _jalurRincianSV() {
