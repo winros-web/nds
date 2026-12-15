@@ -2239,6 +2239,14 @@ const HALAMAN = {
   },
 
   monitor_retur() {
+    /* developer 15 Des 2026 "saya minta kan rumahnya": kartu Rumah Retur (alur Shopee -> SR -> WMS -> PRT -> nota retur) | Monitor per pesanan */
+    const dasar='#'+MENU+'='+periodePilihan, bag=bagianRute;
+    const tab=(k,ik,l)=>`<a href="${dasar}${k?'~'+k:''}"${bag===k?' aria-current="page"':''}>${icon(ik)}${l}</a>`;
+    const nav=`<nav class="dua-kartu" aria-label="Isi modul">${tab('','package','Rumah Retur')}${tab('monitor','activity','Monitor per Pesanan')}</nav>`;
+    if(bag!=='monitor')return nav+(rumahRetur()||kosong('Data rumah retur belum tersedia.'));
+    return nav+this._monitorRetur();
+  },
+  _monitorRetur() {
     /* MONITOR > RETUR PENJUALAN (developer 15 Des 2026): per pesanan Shopee retur/batal -> SR -> PRT -> barang kembali WMS */
     const M=DATA.monitor_retur;
     if(!M)return kosong('Monitor Retur Penjualan belum tersedia.');
