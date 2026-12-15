@@ -2470,12 +2470,12 @@ const HALAMAN = {
       `<td>${jml(i+1)}</td><td>${esc(x.k||'-')}</td><td>${esc(x.p)}</td>`+
       (x.sh?`<td class="utuh">${tgl(x.sh.t)}</td><td>${a(x.sh.dp)}</td><td>${a(x.sh.n)}</td>`:k.repeat(3))+SP+
       yt(x.ms)+yt(x.ns)+`<td class="ejb-e${Math.abs(sel(x))>1?' ejb-t':''}">${a(sel(x))}</td>`+SP+
-      (x.ac?`<td class="utuh">${tgl(x.ac.t)}</td><td>${esc(x.ac.no)}</td><td>${a(x.ac.n)}</td>`:k.repeat(3))+`</tr>`).join('');
+      (x.ac?`<td class="utuh">${tgl(x.ac.t)}</td><td>${esc(x.ac.no)}</td><td>${a(x.ac.n)}</td><td class="utuh${x.ms===false?' ejb-t':''}" style="white-space:nowrap">${esc(namaMasa((x.ac.t||'').slice(0,7)))}</td>`:k.repeat(4))+`</tr>`).join('');
     const tot=[0,0,0,0];R.forEach(x=>[x.sh?.dp,x.sh?.n,x.ac?.n,sel(x)].forEach((v,i)=>tot[i]+=v||0));
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, r2=' rowspan="2"', m=' class="ejb-m"';
-    const head=`<thead><tr><th colspan="3" class="rfp-judul">PESANAN</th><th colspan="3" class="rfp-judul">PPH 22 DIPOTONG SHOPEE</th><th class="ejb-s" rowspan="2" aria-hidden="true"></th><th colspan="3" class="rfp-judul ejb-m">EKUALISASI (SHOPEE) VS (ACCURATE)</th><th class="ejb-s" rowspan="2" aria-hidden="true"></th><th colspan="3" class="rfp-judul">PENERIMAAN ACCURATE NDS</th></tr>`+
-      `<tr>${th('No')}${th('Toko')}${th('Nomor pesanan')}${th('Tanggal dana dilepas')}${th('Dasar pengenaan')}${th('PPh 22')}${th('Masa sama',m)}${th('Nilai sama',m)}${th('Selisih',m)}${th('Tanggal penerimaan')}${th('Nomor penerimaan')}${th('PPh 22 (110502)')}</tr></thead>`;
-    const foot=`<tfoot><tr><th scope="row" colspan="4">Jumlah</th><td data-tot="0">${a(tot[0])}</td><td data-tot="1">${a(tot[1])}</td>${SP}<td class="ejb-e"></td><td class="ejb-e"></td><td class="ejb-e" data-tot="3">${a(tot[3])}</td>${SP}<td></td><td></td><td data-tot="2">${a(tot[2])}</td></tr></tfoot>`;
+    const head=`<thead><tr><th colspan="3" class="rfp-judul">PESANAN</th><th colspan="3" class="rfp-judul">PPH 22 DIPOTONG SHOPEE</th><th class="ejb-s" rowspan="2" aria-hidden="true"></th><th colspan="3" class="rfp-judul ejb-m">EKUALISASI (SHOPEE) VS (ACCURATE)</th><th class="ejb-s" rowspan="2" aria-hidden="true"></th><th colspan="4" class="rfp-judul">PENERIMAAN ACCURATE NDS</th></tr>`+
+      `<tr>${th('No')}${th('Toko')}${th('Nomor pesanan')}${th('Tanggal dana dilepas')}${th('Dasar pengenaan')}${th('PPh 22')}${th('Masa sama',m)}${th('Nilai sama',m)}${th('Selisih',m)}${th('Tanggal penerimaan')}${th('Nomor penerimaan')}${th('PPh 22 (110502)')}${th('Masa')}</tr></thead>`;
+    const foot=`<tfoot><tr><th scope="row" colspan="4">Jumlah</th><td data-tot="0">${a(tot[0])}</td><td data-tot="1">${a(tot[1])}</td>${SP}<td class="ejb-e"></td><td class="ejb-e"></td><td class="ejb-e" data-tot="3">${a(tot[3])}</td>${SP}<td></td><td></td><td data-tot="2">${a(tot[2])}</td><td></td></tr></tfoot>`;
     const uniq=f=>[...new Set(R.map(f).filter(Boolean))].sort();
     const opsi=(l,arr)=>`<option value="">Semua ${l}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
     const yn=(kd,l)=>`<label>${l}<select data-rfp="${kd}"><option value="">Semua</option><option value="ya">YA</option><option value="tidak">TIDAK</option><option value="-">- (satu sisi)</option></select></label>`;
