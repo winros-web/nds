@@ -179,7 +179,7 @@ table.rfp th,table.rfp td{text-align:center;vertical-align:middle}table.rfp thea
 .rfp-saring .rfp-unduh{margin-left:auto;gap:6px}
 #isi .rfp-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .rfp-kotak>div,#isi .rfp-kotak :is(span,b,small){text-align:center!important}@media(max-width:1100px){#isi .rfp-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:790px){#isi .rfp-kotak{grid-template-columns:1fr}}
 #isi .mr-kotak{grid-template-columns:repeat(5,minmax(0,1fr))}#isi .pj-angka.mr-kotak .pj-setor b{color:var(--bad)}#isi table.mr td.uraian{white-space:normal;min-width:180px;text-align:left!important}#isi table.mr td.mr-periksa b{color:var(--bad)}#isi table.mr td.mr-lengkap b{color:var(--good)}@media(max-width:1100px){#isi .mr-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* EKUALISASI JUAL/BELI (SVD-NDS) developer 15 Des 2026 */#isi table.rfp.ejb th.ejb-m{background:#eef0f2!important;color:#2b3136!important}#isi table.rfp.ejb tbody td.ejb-e{background:#f6f7f8!important}#isi table.rfp.ejb :is(th,td).ejb-a{border-left:3px solid var(--line)}#isi table.rfp.ejb td.ejb-t{color:var(--bad);font-weight:700}#isi table.rfp.ejb td.ejb-y{color:var(--good);font-weight:650}#isi table.rfp.ejb td.ejb-k{color:var(--muted)}#isi table.rfp.ejb :is(th,td).ejb-s{width:22px;min-width:22px;max-width:22px;padding:0!important;background:var(--panel)!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important}#isi table.rfp.ejb tbody tr:hover>td.ejb-s{background:var(--panel)!important}#isi .ejb-kotak{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:12px}#isi .ejb-kotak>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:118px}#isi .ejb-kotak :is(span,b,small){text-align:center!important;width:100%}#isi .ejb-kotak b{white-space:nowrap;font-variant-numeric:tabular-nums}#isi #konten .ejb-kotak .nds-nominal{text-align:center!important}@media(max-width:1100px){#isi .ejb-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* EKUALISASI JUAL/BELI (SVD-NDS) developer 15 Des 2026 */#isi table.rfp.ejb th.ejb-m{background:#eef0f2!important;color:#2b3136!important}#isi table.rfp.ejb tbody td.ejb-e{background:#f6f7f8!important}#isi table.rfp.ejb :is(th,td).ejb-a{border-left:3px solid var(--line)}#isi table.rfp.ejb td.ejb-t{color:var(--bad);font-weight:700}#isi table.rfp.ejb td.ejb-y{color:var(--good);font-weight:650}#isi table.rfp.ejb td.ejb-k{color:var(--muted)}/* tabel rincian bertahap 200 baris (developer 15 Des 2026: halaman berat) */.rfp-blok:not([data-siap]) table.rfp tbody tr:nth-child(n+201),table.rfp tbody tr.lewat{display:none}.rfp-lagi{display:flex;gap:10px;justify-content:center;margin:12px 0 4px}.rfp-lagi[hidden]{display:none}#isi table.rfp.ejb :is(th,td).ejb-s{width:22px;min-width:22px;max-width:22px;padding:0!important;background:var(--panel)!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important}#isi table.rfp.ejb tbody tr:hover>td.ejb-s{background:var(--panel)!important}#isi .ejb-kotak{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:12px}#isi .ejb-kotak>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:118px}#isi .ejb-kotak :is(span,b,small){text-align:center!important;width:100%}#isi .ejb-kotak b{white-space:nowrap;font-variant-numeric:tabular-nums}#isi #konten .ejb-kotak .nds-nominal{text-align:center!important}@media(max-width:1100px){#isi .ejb-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <meta name="nds-desain" content="meraia-samudra-20261212">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1336,7 +1336,7 @@ function gambarMenu() {
   if(pindah&&decision)kepLembar=decision.status||'menunggu';
   if(!terkini&&!riwayat&&!periodePilihan)konten.innerHTML=kosong('Belum ada data bulanan yang bisa ditampilkan.');
   else if(pajak&&DATA.lapor_pajak&&!masaPajakTerpilih().length)konten.innerHTML=kosong('Data pelaporan untuk '+namaMasa(periodePilihan)+' belum tersedia.');
-  else konten.innerHTML=HALAMAN[MENU]();
+  else {konten.innerHTML=HALAMAN[MENU]();konten.querySelectorAll('.rfp-blok').forEach(saringRFP);}
   /* DUA KARTU (developer 13 Des 2026): modul Accurate <-> Shopee / Coretax / Svarna dan Penjualan & pembelian NDS
      masing-masing punya kartu "Ekualisasi" dan "Jalur Penyelesaian" (temuan sumber itu, bulan yang dipilih) */
   const sumberModul={ekualisasi:'shopee',pajak_ekualisasi:'coretax',svarna:'svarna',accurate:'lain'}[MENU];
@@ -1356,14 +1356,20 @@ function gambarMenu() {
 function pilihPeriode(value){if(validMasa(value)){if(location.hash==='#'+MENU+'='+value)gambarMenu();else location.hash=MENU+'='+value;}}
 /* saring tabel Rincian Faktur (developer 15 Des 2026): baris disembunyikan, nomor & jumlah dihitung ulang */
 function saringRFP(blok){
+  const BATAS=+blok.dataset.batas||200;blok.dataset.siap='1';
   const f={};blok.querySelectorAll('[data-rfp]').forEach(e=>f[e.dataset.rfp]=e.value.trim().toLowerCase());
   const tot=Array(12).fill(0);let n=0,semua=0;
   blok.querySelectorAll('table.rfp tbody tr').forEach(tr=>{semua++;
     const ok=(!f.p||tr.dataset.p.includes(f.p))&&(!f.t||tr.dataset.t===f.t)&&(!f.c||tr.dataset.c.toLowerCase()===f.c)&&(!f.kp||tr.dataset.kp.toLowerCase()===f.kp)&&(!f.ie||tr.dataset.ie.toLowerCase()===f.ie)&&(!f.k||(tr.dataset.k||'').toLowerCase()===f.k)&&['ms','ds','ps'].every(k=>!f[k]||(tr.dataset[k]||'-')===f[k]);
-    tr.hidden=!ok;if(ok){n++;tr.cells[0].textContent=jml(n);tr.querySelectorAll('td.no2').forEach(td=>td.textContent=jml(n));tr.dataset.v.split(',').forEach((v,i)=>tot[i]+=+v);}});
+    tr.hidden=!ok;tr.classList.toggle('lewat',ok&&n>=BATAS);if(ok){n++;if(n>BATAS)return tr.dataset.v.split(',').forEach((v,i)=>tot[i]+=+v);tr.cells[0].textContent=jml(n);tr.querySelectorAll('td.no2').forEach(td=>td.textContent=jml(n));tr.dataset.v.split(',').forEach((v,i)=>tot[i]+=+v);}});
   blok.querySelectorAll('tfoot [data-tot]').forEach(td=>td.textContent=jml(tot[+td.dataset.tot]));
   const o=blok.querySelector('.rfp-jumlah');if(o)o.textContent=o.textContent.replace(/^[\d.]+ dari [\d.]+/,jml(n)+' dari '+jml(semua));
+  let L=blok.querySelector('.rfp-lagi');
+  if(!L){L=document.createElement('div');L.className='rfp-lagi';blok.querySelector('table.rfp')?.closest('section,.tabelwadah,div')?.after(L);}
+  L.hidden=n<=BATAS;L.innerHTML=n>BATAS?`<span class="kecil">tampil ${jml(BATAS)} dari ${jml(n)} baris</span><button type="button" class="unduh" data-rfp-lagi="200">Tampilkan 200 lagi</button><button type="button" class="unduh" data-rfp-lagi="semua">Tampilkan semua</button>`:'';
 }
+document.addEventListener('click',e=>{const t=e.target.closest?.('[data-rfp-lagi]');if(!t)return;const blok=t.closest('.rfp-blok');
+  blok.dataset.batas=t.dataset.rfpLagi==='semua'?1e9:(+blok.dataset.batas||200)+200;saringRFP(blok);});
 for(const ev of ['input','change'])document.addEventListener(ev,e=>{const el=e.target.closest?.('[data-rfp]');if(el)saringRFP(el.closest('.rfp-blok'));});
 /* unduh Excel Rincian Faktur (developer 15 Des 2026): baris yang tampil (ikut saringan) -> .xlsx, jumlah pakai rumus */
 const _crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
