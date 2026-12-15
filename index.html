@@ -1025,7 +1025,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', pickup_tanpa_scan:'truck'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_bpe:'receipt',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', pickup_tanpa_scan:'truck'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1220,14 +1220,14 @@ const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di at
   ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','ekual_jb','rincian_jb']],
   ['BIAYA MARKETPLACE',['biaya_mp']],
   ['EKUALISASI',['ringkasan','ekual_ppn','ekual_pph22','ekual_pph23']],  /* developer 16 Des 2026: Ringkasan Ekualisasi pindah dari MODUL LAMA */
-  ['PAJAK',['pajak_status','pajak_spt']],  /* developer 16 Des 2026: modul PAJAK = Setor dan lapor + Daftar SPT */
+  ['PAJAK',['pajak_status','pajak_spt','pajak_bpe']],  /* developer 16 Des 2026: modul PAJAK = Setor dan lapor + Daftar SPT */
   ['MODUL LAMA',['alur_svnds','mapping','audit','eksekutor','jalur']]
 ];
 const JUDUL_NDS={
   ringkasan:'Ringkasan Ekualisasi',jalur:'Jalur penyelesaian',
   mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
 
-  pajak_status:'Setor dan lapor',pajak_spt:'Daftar SPT',
+  pajak_status:'Setor dan lapor',pajak_spt:'Daftar SPT',pajak_bpe:'Rekap BPE dan NTPN',
   alur_svnds:'Alur Svarna–NDS',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_ppn:'Ekualisasi PPN',ekual_pph22:'Ekualisasi PPh 22',ekual_pph23:'PPh 23 Unifikasi',monitor_retur:'Retur Penjualan',
   keputusan:'Keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',bot:'Status bot'
 };
@@ -2448,12 +2448,56 @@ const HALAMAN = {
     return this._tabRincian('Rincian Retur Pembelian','package',()=>this._rincianFaktur('rbeli'),
       ()=>this._jalurTabel(DATA.jalur_retur?.beli,null,'Aturan Retur Pembelian NDS ke Svarna diperiksa langsung ke salinan Accurate NDS (semua masa). Penanggung jawab: Agen Retur NDS.',x=>x.selesai?null:'!Ditunda: retur di-skip developer'));
   },
+  /* PAJAK > Daftar SPT (developer 16 Des 2026 "dikasi keterangan untuk pajak apa"). Sumber DATA.pajak_bpe_ntpn.bpe
+     (bangun_data.py baca_pajak_bpe_ntpn, menu spt Coretax NDS); cadangan DATA.lapor_pajak.spt. */
+  _SPT:{ICT_WT:['SPT Masa PPh Unifikasi','PPh Pasal 22, 23, 26 dan PPh Final (4 ayat 2) yang dipotong/dipungut NDS dari pihak lain, termasuk bukti potong (BPPU) yang diterbitkan','tanggal 20 bulan berikutnya'],
+        ICT_WIT:['SPT Masa PPh Pasal 21/26','PPh Pasal 21/26 atas gaji, honor dan imbalan orang pribadi yang dipotong NDS','tanggal 20 bulan berikutnya'],
+        VAT:['SPT Masa PPN','PPN keluaran (penjualan) dikurangi PPN masukan (pembelian dan biaya) satu masa','akhir bulan berikutnya'],
+        ICT_CIT:['SPT Tahunan PPh Badan','PPh Badan setahun (laba kena pajak NDS)','akhir bulan ke-4 setelah tahun pajak']},
+  _sptBaris() {
+    const B=DATA.pajak_bpe_ntpn?.bpe; if(B)return B;
+    return (DATA.lapor_pajak?.spt||[]).map(r=>{const kp=String(r.TaxPeriodCode||''),no=String(r.ReturnSheetNumber||''),ke=no.split('/').pop();
+      return {kode:r.TaxTypeCode,masa:kp.length===8?kp.slice(4)+'-'+kp.slice(2,4):kp,ke:/^\d+$/.test(ke)?+ke:0,t:String(r.ReceiptDate||r.ReturnDate||'').slice(0,10),bpe:'',no,status:r.ReturnSheetStatusCode,batas:String(r.ExpectedReturnDate||'').slice(0,10)};});
+  },
   pajak_spt() {
-    const L=DATA.lapor_pajak;
-    if(!L)return kosong('Data BOT LAPOR PAJAK belum tersedia.');
-    if(!L.spt_terbaca||!L.spt.length)return kosong('Daftar SPT NDS di Coretax belum bisa ditarik: halaman SPT Dilaporkan akun NDS belum memanggil API daftar. BEN sedang memetakan ulang; sementara status lapor dibaca dari tenggat.');
-    const kunci=[...new Set(L.spt.flatMap(x=>Object.keys(x)))].slice(0,8);
-    return bungkusTabel('SPT dilaporkan di Coretax',`<table>${kepala(kunci)}<tbody>${L.spt.map(x=>'<tr>'+kunci.map(k=>'<td>'+esc(x[k]??'')+'</td>').join('')+'</tr>').join('')}</tbody></table>`);
+    const R=this._sptBaris(), J=this._SPT;
+    if(!R.length)return kosong('Daftar SPT NDS di Coretax belum tersedia. Status lapor per masa ada di kartu Setor dan lapor.');
+    const jenis=k=>J[k]?.[0]||k, isi=k=>J[k]?.[1]||'-';
+    const akhir={};R.forEach(x=>{const k=x.kode+'|'+x.masa;if(!akhir[k]||x.ke>akhir[k].ke)akhir[k]=x;});
+    const urut=[...R].sort((a,b)=>b.masa.localeCompare(a.masa)||String(a.kode).localeCompare(b.kode)||b.ke-a.ke);
+    const kr=' style="text-align:left;white-space:normal"';
+    const rows=urut.map(x=>`<tr><td>${esc(namaMasa(x.masa))}</td><td${kr}><b>${esc(jenis(x.kode))}</b></td><td${kr}>${esc(isi(x.kode))}</td><td>${x.ke?'Pembetulan ke-'+x.ke:'Normal'}</td><td class="utuh">${esc(tglR(x.t))}</td><td>${akhir[x.kode+'|'+x.masa]===x?'<b style="color:var(--good)">Berlaku</b>':'Diganti pembetulan'}</td><td class="utuh">${esc(x.bpe||'-')}</td><td class="utuh">${esc(x.no||'-')}</td></tr>`).join('');
+    const ket=`<p class="kecil">SPT (Surat Pemberitahuan) yang sudah dilaporkan NDS di Coretax. Arti tiap jenis: `+
+      Object.keys(J).map(k=>`<b>${esc(J[k][0])}</b> = ${esc(J[k][1])}, batas lapor ${esc(J[k][2])}`).join('; ')+
+      `. Satu masa bisa punya lebih dari satu baris bila SPT dibetulkan; yang berlaku pembetulan terakhir. SPT yang belum dilaporkan ada di kartu Setor dan lapor.</p>`;
+    return ket+bungkusTabel('SPT dilaporkan di Coretax · '+jml(R.length)+' SPT',`<table class="rfp ejb">${kepala(['Masa pajak','Jenis SPT','Pajak yang dilaporkan','Normal / pembetulan','Tanggal lapor','Keterangan','Nomor BPE','Nomor SPT'])}<tbody>${rows}</tbody></table>`);
+  },
+  /* PAJAK > Rekap BPE dan NTPN (developer 16 Des 2026). BPE dari menu spt Coretax, NTPN dari buku besar Coretax
+     (ReferenceType Payment); kewajiban yang belum ada NTPN/BPE dari DATA.lapor_pajak.masa[].status. */
+  pajak_bpe() {
+    const D=DATA.pajak_bpe_ntpn;
+    if(!D)return kosong('Rekap BPE dan NTPN belum tersedia: data Coretax NDS belum terbaca oleh dashboard.');
+    const J=this._SPT, jenis=k=>J[k]?.[0]||k||'-', kr=' style="text-align:left;white-space:normal"';
+    const akhir={};D.bpe.forEach(x=>{const k=x.kode+'|'+x.masa;if(!akhir[k]||x.ke>akhir[k].ke)akhir[k]=x;});
+    const KODE={'PPN':'VAT','PPh 21':'ICT_WIT','PPh 21/26':'ICT_WIT','PPh Unifikasi':'ICT_WT'};
+    const belum=[];(DATA.lapor_pajak?.masa||[]).forEach(m=>(m.status||[]).forEach(st=>{
+      const kode=KODE[st.jenis]; if(/BERJALAN/.test(st.status_bayar+st.status_lapor))return;
+      if(/BELUM/.test(st.status_bayar||'')&&(st.perlu_bayar||0)>0)belum.push(['NTPN',m.masa,st.jenis,rp(st.perlu_bayar)+' belum disetor, batas setor '+tglR(st.tenggat_setor)]);
+      if(kode&&!akhir[kode+'|'+m.masa])belum.push(['BPE',m.masa,jenis(kode),'SPT belum dilaporkan, batas lapor '+tglR(st.tenggat_lapor)]);
+    }));
+    const totSetor=D.ntpn.reduce((t,x)=>t+(x.jumlah||0),0), nBerlaku=Object.keys(akhir).length;
+    const kotak=`<div class="pj-angka"><div><span>BPE (SPT diterima DJP)</span><b>${jml(nBerlaku)}</b><small>${jml(D.bpe.length)} BPE termasuk pembetulan</small></div>`+
+      `<div><span>NTPN (setoran masuk kas negara)</span><b>${jml(D.ntpn.length)}</b><small>jumlah setoran ${rp(totSetor)}</small></div>`+
+      `<div${belum.length?' class="pj-setor"':''}><span>Belum ada BPE / NTPN</span><b>${jml(belum.length)}</b><small>${belum.length?'lihat tabel paling bawah':'semua kewajiban lengkap'}</small></div></div>`;
+    const tBpe=bungkusTabel('Rekap BPE · Bukti Penerimaan Elektronik SPT',`<table class="rfp ejb">${kepala(['Masa pajak','Jenis SPT','Normal / pembetulan','Tanggal diterima','Nomor BPE','Keterangan','Nomor SPT'])}<tbody>${
+      D.bpe.map(x=>`<tr><td>${esc(namaMasa(x.masa))}</td><td${kr}><b>${esc(jenis(x.kode))}</b></td><td>${x.ke?'Pembetulan ke-'+x.ke:'Normal'}</td><td class="utuh">${esc(tglR(x.t))}</td><td class="utuh"><b>${esc(x.bpe||'-')}</b></td><td>${akhir[x.kode+'|'+x.masa]===x?'<b style="color:var(--good)">Berlaku</b>':'Diganti pembetulan'}</td><td class="utuh">${esc(x.no||'-')}</td></tr>`).join('')||'<tr><td colspan="7">Belum ada SPT dilaporkan.</td></tr>'}</tbody></table>`);
+    const tNtpn=bungkusTabel('Rekap NTPN · Nomor Transaksi Penerimaan Negara',`<table class="rfp ejb">${kepala(['Masa pajak','Jenis pajak','Kode setor (KAP-KJS)','Tanggal setor','NTPN','Jumlah setor','Dilaporkan di SPT'])}<tbody>${
+      D.ntpn.map(x=>{const s=akhir[x.spt+'|'+x.masa];return `<tr><td>${esc(namaMasa(x.masa))}</td><td${kr}><b>${esc(x.pajak)}</b></td><td class="utuh">${esc(x.kap+'-'+x.kjs)}</td><td class="utuh">${esc(tglR(x.t))}</td><td class="utuh"><b>${esc(x.ntpn)}</b></td><td>${jml(x.jumlah)}</td><td${kr}>${s?esc(jenis(x.spt))+'<br><small>'+esc(s.bpe||s.no)+'</small>':'<b class="ejb-t">SPT '+esc(jenis(x.spt))+' belum dilaporkan</b>'}</td></tr>`;}).join('')||'<tr><td colspan="7">Belum ada setoran tercatat di buku besar Coretax.</td></tr>'}</tbody>`+
+      `<tfoot><tr><th scope="row" colspan="5">Jumlah setoran</th><td>${jml(totSetor)}</td><td></td></tr></tfoot></table>`);
+    const tBelum=belum.length?bungkusTabel('Belum ada BPE / NTPN',`<table class="rfp ejb">${kepala(['Kurang','Masa pajak','Pajak','Keterangan'])}<tbody>${belum.map(([a,m,j,k])=>`<tr><td><b class="ejb-t">${esc(a)}</b></td><td>${esc(namaMasa(m))}</td><td${kr}>${esc(j)}</td><td${kr}>${esc(k)}</td></tr>`).join('')}</tbody></table>`):'';
+    const tk=D.tarik||{}, wkt=v=>v?new Date(v).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':'-';
+    const ket=`<p class="kecil"><b>BPE</b> (Bukti Penerimaan Elektronik) = tanda SPT sudah diterima DJP; satu SPT satu BPE, pembetulan mendapat BPE baru. <b>NTPN</b> (Nomor Transaksi Penerimaan Negara) = tanda setoran pajak sudah masuk kas negara; satu kode billing yang dibayar satu NTPN. Sumber: Coretax NDS (SPT ditarik ${esc(wkt(tk.spt))}, buku besar ${esc(wkt(tk['buku-besar']))}). Kode setor 411121 = PPh 21, 411122 = PPh 22, 411124 = PPh 23, 411127 = PPh 26, 411128 = PPh Final, 411211 = PPN dalam negeri.</p>`;
+    return ket+kotak+tBpe+tNtpn+tBelum;
   },
   bot() {
     const bots=(DATA.bot||[]).map(b=>{
