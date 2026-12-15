@@ -2350,16 +2350,18 @@ const HALAMAN = {
     const R=(DATA.ekual_jb?.masa?.[periodePilihan]||[]).filter(x=>x.sv);
     if(!R.length)return kosong('Jalur rincian penjualan Svarna untuk '+namaMasa(periodePilihan)+' belum tersedia.');
     const syarat=R.filter(x=>!(x.sv.tr==='11/12'&&x.sv.kp&&x.sv.ie==='INC')).length, fp=R.filter(x=>x.ct), tanpa=R.length-fp.length;
-    const bd=fp.filter(x=>Math.abs((x.ct.d||0)-(x.sv.d||0))>1).length, bp=fp.filter(x=>Math.abs((x.ct.n||0)-(x.sv.n||0))>1).length;
+    const bd=fp.filter(x=>Math.abs((x.ct.d||0)-(x.sv.d||0))>1||Math.abs((x.ct.n||0)-(x.sv.n||0))>1).length;
+    const bm=fp.filter(x=>(x.ct.t||'').slice(0,7)!==(x.sv.t||'').slice(0,7)).length, bt=fp.filter(x=>x.ct.t!==x.sv.t).length-bm;
+    /* JALUR PENYELESAIAN (developer 15 Des 2026): tiap langkah yang belum selesai punya kartu PERLU KEPUTUSAN (keputusan.json) */
     const L=[
-      ['Tarik Faktur Penjualan Svarna ke NDS dari Accurate Svarna',true,`${jml(R.length)} faktur`],
-      ['Syarat faktur: DPP 11/12, kena PPN, harga termasuk pajak',!syarat,syarat?`${jml(syarat)} faktur belum sesuai`:'semua sesuai'],
-      ['Faktur pajak keluaran Coretax APPROVED untuk setiap faktur',!tanpa,tanpa?`${jml(tanpa)} faktur belum punya faktur pajak (dikerjakan admin pajak)`:'semua sudah'],
-      ['DPP Nilai Lain Coretax = DPP Nilai Lain Svarna',!bd&&!tanpa,bd?`${jml(bd)} faktur beda DPP`:tanpa?'menunggu faktur pajak':'semua sama'],
-      ['PPN Coretax = PPN Svarna',!bp&&!tanpa,bp?`${jml(bp)} faktur beda PPN`:tanpa?'menunggu faktur pajak':'semua sama']
-    ].map(([teks,selesai,ket])=>({teks,selesai,ket}));
+      ['Tarik Faktur Penjualan Svarna ke NDS dari Accurate Svarna',true,`${jml(R.length)} faktur`,null],
+      ['Syarat faktur Svarna: DPP 11/12, kena PPN, harga termasuk pajak',!syarat,syarat?`${jml(syarat)} faktur belum sesuai`:'semua sesuai','rsv-syarat-faktur-svarna'],
+      ['Faktur pajak keluaran Coretax APPROVED untuk setiap faktur',!tanpa,tanpa?`${jml(tanpa)} faktur belum punya faktur pajak`:'semua sudah','wajar-e1-faktur-pajak-belum-terbit'],
+      ['Masa faktur pajak = masa faktur Svarna',!bm,(bm?`${jml(bm)} faktur pajak beda masa`:'semua masa sama')+(bt?`; ${jml(bt)} beda tanggal di bulan yang sama (informasi)`:''),'rsv-fp-beda-masa'],
+      ['DPP Nilai Lain dan PPN Coretax = Svarna (harga HJ - 35%)',!bd&&!tanpa,bd?`${jml(bd)} faktur pajak beda DPP/PPN (harga penuh)`:tanpa?'yang sudah ada sama; menunggu faktur pajak yang belum ada':'semua sama','rsv-fp-harga-penuh']
+    ].map(([teks,selesai,ket,kartu])=>({teks,selesai,ket,kartu}));
     return this._jalurTabel(L,null,'Faktur Penjualan Svarna ke NDS '+esc(namaMasa(periodePilihan))+' terhadap faktur pajak keluaran Coretax Svarna.',
-      x=>x.selesai?null:/^Faktur pajak keluaran/.test(x.teks)?'!Dikerjakan admin pajak (upload ulang)':/^(DPP|PPN) /.test(x.teks)?'!Menunggu faktur pajak':null);
+      x=>x.selesai?((DATA.keputusan?.butir||[]).some(b=>b.id===x.kartu&&b.status&&b.status!=='menunggu')?x.kartu:null):/^DPP/.test(x.teks)&&!bd?'!Menunggu faktur pajak':x.kartu);
   },
   /* RINCIAN JUAL BELI (developer 15 Des 2026): per pesanan, Faktur Penjualan Svarna | WMS diserahkan ke jasa | EKUALISASI |
      Shopee diserahkan ke jasa | Faktur Pembelian NDS. Data DATA.ekual_jb (svarna_lapor_ppn.py: b, tr, kp, ie, w, s). */
