@@ -123,6 +123,7 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 .rumah:focus-visible{outline:2px solid var(--act);outline-offset:2px}
 .rumah-pisah{flex:0 0 1px;align-self:stretch;margin:8px 6px;background:var(--line)}
 .rumah-pisah+.rumah::before{display:none}
+.rumah-grup{flex:2 0 220px;display:flex;flex-direction:column;align-items:stretch;border:1px dashed var(--line);border-radius:18px;padding:6px 4px 0;margin-right:4px}.rumah-grup>small{text-align:center;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted)}.rumah-grup>div{display:flex}.rumah-grup .rumah::before{display:none}.rumah-grup .rumah span{max-width:120px}
 #isi #konten .rumah-alur button.rumah{background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;min-height:0;translate:none;color:var(--muted)}
 #isi #konten .rumah-alur button.rumah.kini{background:color-mix(in srgb,var(--act) 14%,transparent)!important;color:var(--ink)}
 #isi #konten .rumah-alur button.rumah:hover span{color:var(--ink)}
@@ -1477,16 +1478,22 @@ const rumahRetur=()=>{
   const posisi=b=>{const L=b.langkah;if(!L.shopee.tgl||L.shopee.tgl>potong)return null;
     if(!lalu||b.rumah==='tidak_lanjut')return b.rumah;
     let r='shopee';for(const k of URUT.slice(1)){const l=L[k];if(!l.ada||(l.tgl||'')>potong)break;r=k;}return r;};
-  const POS=R.baris.map(b=>({...b,rumah:posisi(b)})).filter(b=>b.rumah);
+  /* RUMAH 1 dua kelompok (developer 15 Des 2026): PEMBATALAN / PENGIRIMAN GAGAL / PENGEMBALIAN | RETUR / REFUND (jenis dari Monitor Retur Penjualan) */
+  const JN=Object.fromEntries((DATA.monitor_retur?.baris||[]).map(x=>[x.sn,x.jenis||'']));
+  const satu=b=>String(JN[b.pesanan]||'').startsWith('PEMBATALAN')?'shopee_batal':'shopee_retur';
+  const POS=R.baris.map(b=>{const r=posisi(b);return {...b,rumah:r==='shopee'?satu(b):r};}).filter(b=>b.rumah);
   const hitung=k=>POS.filter(b=>b.rumah===k).length;
-  const alur=R.rumah.filter(r=>r.kode!=='tidak_lanjut').map(r=>({...r,jumlah:hitung(r.kode)})), lain0=R.rumah.find(r=>r.kode==='tidak_lanjut'), lain=lain0&&{...lain0,jumlah:hitung('tidak_lanjut')};
+  const SATU=[{kode:'shopee_batal',judul:'Pembatalan / Pengiriman Gagal / Pengembalian',ket:'Pesanan batal setelah diserahkan ke jasa kirim, gagal kirim, atau paket dikembalikan kurir; Retur Penjualan NDS belum diinput'},
+               {kode:'shopee_retur',judul:'Retur / Refund',ket:'Pembeli mengajukan retur / refund di Shopee; Retur Penjualan NDS belum diinput'}];
+  const alurAsli=R.rumah.filter(r=>r.kode!=='tidak_lanjut');
+  const alur=alurAsli.flatMap(r=>r.kode==='shopee'?SATU:[r]).map(r=>({...r,jumlah:hitung(r.kode)})), lain0=R.rumah.find(r=>r.kode==='tidak_lanjut'), lain=lain0&&{...lain0,jumlah:hitung('tidak_lanjut')};
   const semua=[...alur,...(lain?[lain]:[])];
   if(!semua.some(r=>r.kode===rumahPilih&&r.jumlah))rumahPilih=(alur.find(r=>r.jumlah)||alur[0]).kode;
   const tombol=r=>`<button type="button" class="rumah${r.kode===rumahPilih?' kini':''}${r.jumlah?'':' kosong'}" data-rumah="${esc(r.kode)}" aria-pressed="${r.kode===rumahPilih}"><b>${jml(r.jumlah)}</b><i></i><span>${esc(r.judul)}</span></button>`;
-  const pita=`<div class="rumah-alur" role="group" aria-label="Rumah retur">${alur.map(tombol).join('')}${lain?'<span class="rumah-pisah" aria-hidden="true"></span>'+tombol(lain):''}</div>`;
+  const pita=`<div class="rumah-alur" role="group" aria-label="Rumah retur"><div class="rumah-grup" role="group" aria-label="Rumah 1 Retur Shopee"><small>RUMAH 1 · RETUR SHOPEE</small><div>${alur.slice(0,2).map(tombol).join('')}</div></div>${alur.slice(2).map(tombol).join('')}${lain?'<span class="rumah-pisah" aria-hidden="true"></span>'+tombol(lain):''}</div>`;
   const kini=semua.find(r=>r.kode===rumahPilih), B=POS.filter(b=>b.rumah===rumahPilih);
   const tg=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'2-digit'}):'';
-  const langkah=b=>`<ol class="rumah-jejak">${alur.map(r=>{const l=b.langkah[r.kode]||{};const ada=l.ada&&(l.tgl||'')<=potong;return `<li class="${ada?'ada':''}${r.kode===b.rumah?' di-sini':''}" title="${esc(r.judul)}"><i></i><small>${ada?esc(tg(l.tgl)||'ada'):'—'}</small></li>`;}).join('')}</ol>`;
+  const langkah=b=>`<ol class="rumah-jejak">${alurAsli.map(r=>{const l=b.langkah[r.kode]||{};const ada=l.ada&&(l.tgl||'')<=potong;return `<li class="${ada?'ada':''}${r.kode===(b.rumah.startsWith('shopee')?'shopee':b.rumah)?' di-sini':''}" title="${esc(r.judul)}"><i></i><small>${ada?esc(tg(l.tgl)||'ada'):'—'}</small></li>`;}).join('')}</ol>`;
   const nomor=v=>v?esc(v).replace(/, /g,'<br>'):'—';
   const nomorL=l=>l.ada&&(l.tgl||'')<=potong?nomor(l.nomor):'—';  /* dokumen sesudah cut off belum ada pada posisi itu */
   const baris=B.map(b=>`<tr><th scope="row">${esc(b.pesanan)}</th><td>${esc(b.toko)}</td><td class="utuh">${esc(tg(lalu?(b.langkah[b.rumah]||b.langkah.shopee).tgl:b.sejak))||'—'}</td><td class="utuh">${langkah(b)}</td><td>${esc(b.status_shopee||'—')}${b.kirim_balik?'<br><small>'+esc(b.kirim_balik)+(b.resi?' · '+esc((b.kurir||'')+' '+b.resi):'')+'</small>':''}</td><td class="teks">${esc(b.barang||'')}</td><td>${b.nilai_retur_nds!=null?rp(b.nilai_retur_nds):b.dana!=null?rp(b.dana):'—'}</td><td class="teks utuh">${nomorL(b.langkah.retur_jual)}</td><td class="teks utuh">${nomorL(b.langkah.wms)}</td><td class="teks utuh">${nomorL(b.langkah.retur_beli)}</td><td class="teks utuh">${nomor(b.faktur_pajak_asal)}</td><td class="uraian">${lalu?'':b.catatan.length?'<span class="pil peringatan"><i></i>PERIKSA</span> '+esc(b.catatan.join('; ')):''}${!lalu&&(b.info||[]).length?'<small>'+esc(b.info.join('; '))+'</small>':''}</td></tr>`).join('');
@@ -2256,10 +2263,10 @@ const HALAMAN = {
     const ARTI={'PERIKSA':'ada langkah yang belum sesuai aturan','MENUNGGU BARANG KEMBALI':'SR sudah, PRT menunggu barang masuk gudang retur WMS','MENUNGGU STATUS SHOPEE':'status Shopee belum final, belum perlu SR','LENGKAP':'SR, PRT, PPN dilepas sudah benar','TIDAK PERLU RETUR':'dana ke penjual / dibatalkan / tanpa barang'};
     const kotak=`<div class="pj-angka rfp-kotak mr-kotak">`+HASIL.map(k=>`<div class="${k==='PERIKSA'&&n(k)?'pj-setor':''}"><span>${esc(k)}</span><b>${jml(n(k))}</b><small>${esc(ARTI[k])}</small></div>`).join('')+`</div>`;
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, r2=' rowspan="2"';
-    const head=`<thead><tr><th colspan="19" class="rfp-judul">MONITOR RETUR PENJUALAN</th></tr><tr>${th('No',r2)}${th('Toko',r2)}${th('Nomor pesanan',r2)}${th('Shopee',' colspan="3"')}${th('Faktur Penjualan',' colspan="3"')}${th('Retur Penjualan',' colspan="3"')}${th('Retur Pembelian',' colspan="3"')}${th('Barang kembali WMS',' colspan="2"')}${th('Hasil',r2)}${th('Keterangan',r2)}</tr>`+
+    const head=`<thead><tr><th colspan="20" class="rfp-judul">MONITOR RETUR PENJUALAN</th></tr><tr>${th('No',r2)}${th('Toko',r2)}${th('Nomor pesanan',r2)}${th('Jenis retur',r2)}${th('Shopee',' colspan="3"')}${th('Faktur Penjualan',' colspan="3"')}${th('Retur Penjualan',' colspan="3"')}${th('Retur Pembelian',' colspan="3"')}${th('Barang kembali WMS',' colspan="2"')}${th('Hasil',r2)}${th('Keterangan',r2)}</tr>`+
       `<tr>${th('Status retur')}${th('Solusi')}${th('Dana refund')}${th('Tanggal')}${th('Nilai')}${th('Kena PPN')}${th('Nomor retur')}${th('Tanggal')}${th('Nilai')}${th('Nomor retur')}${th('Tanggal')}${th('Nilai')}${th('Nomor RI')}${th('Masuk gudang')}</tr></thead>`;
     const kls={'PERIKSA':'mr-periksa','LENGKAP':'mr-lengkap'};
-    const rows=B.map((x,i)=>`<tr data-p="${esc(x.sn.toLowerCase())}" data-t="${esc(x.hasil.toLowerCase())}" data-c="${esc(x.toko)}" data-v="0"><td>${jml(i+1)}</td><td>${esc(x.toko)}</td><td>${esc(x.sn)}</td>`+
+    const rows=B.map((x,i)=>`<tr data-p="${esc(x.sn.toLowerCase())}" data-t="${esc(x.hasil.toLowerCase())}" data-c="${esc(x.toko)}" data-k="${esc(x.jenis||'')}" data-v="0"><td>${jml(i+1)}</td><td>${esc(x.toko)}</td><td>${esc(x.sn)}</td><td class="uraian">${esc(x.jenis||'')}</td>`+
       `<td class="uraian">${esc(x.status||'—')}</td><td class="uraian">${esc(x.solusi)}</td><td>${a(x.dana)}</td>`+
       `<td>${tg(x.f_tgl)}</td><td>${a(x.f_nilai)}</td><td>${x.f_tgl?(x.f_kp?'YA':'TIDAK'):''}</td>`+
       `<td>${esc(x.sr?.nomor||'')}</td><td>${tg(x.sr?.tanggal)}</td><td>${a(x.sr?.nilai)}</td>`+
@@ -2271,11 +2278,13 @@ const HALAMAN = {
     const saring=`<div class="rfp-saring" role="search" aria-label="Saring Monitor Retur Penjualan">`+
       `<label>Cari nomor pesanan<input type="search" data-rfp="p" placeholder="ketik nomor..." autocomplete="off"></label>`+
       `<label>Hasil<select data-rfp="t">${opsi('hasil',HASIL.filter(n))}</select></label>`+
+      `<label>Jenis retur<select data-rfp="k">${opsi('jenis',uniq(x=>x.jenis))}</select></label>`+
       `<label>Toko<select data-rfp="c">${opsi('toko',uniq(x=>x.toko))}</select></label>`+
       `<output class="rfp-jumlah" aria-live="polite">${jml(B.length)} dari ${jml(B.length)} pesanan</output>`+
       `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="Monitor Retur Penjualan NDS ${esc((DATA.dibuat||'').slice(0,10))}">${icon('download')}Unduh Excel</button></div>`;
     const aturan=`<p class="kecil">Semua pesanan NDS yang punya retur / pengembalian dana di Shopee (60 hari terakhir), batal sesudah keluar gudang, Retur Penjualan (SR), Retur Pembelian (PRT), atau faktur PPN dilepas. Aturan: SR dibuat bila status Shopee Dana Dikembalikan ke Pembeli / Banding Ditolak / Compensation Credited dengan barang, atau batal sesudah keluar gudang; PRT menunggu barang masuk gudang retur WMS; faktur yang diretur PPN dilepas; SR lama yang statusnya kini Dicairkan/Dibatalkan tetap lanjut (aturan K4). Disusun ulang tiap 10 menit, terakhir ${esc((DATA.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
-    return aturan+kotak+`<div class="rfp-blok">`+saring+bungkusTabel('Monitor Retur Penjualan · '+jml(B.length)+' pesanan',`<table class="rfp mr">${head}<tbody>${rows}</tbody></table>`)+'</div>';
+    const J=uniq(x=>x.jenis), jenis=J.length?`<div class="pj-angka rfp-kotak">`+J.map(j=>{const R=B.filter(x=>x.jenis===j);return `<div><span>${esc(j)}</span><b>${jml(R.length)}</b><small>${HASIL.filter(h=>R.some(x=>x.hasil===h)).map(h=>esc(h.toLowerCase())+' '+jml(R.filter(x=>x.hasil===h).length)).join(' · ')}</small></div>`;}).join('')+`</div>`:'';
+    return aturan+jenis+kotak+`<div class="rfp-blok">`+saring+bungkusTabel('Monitor Retur Penjualan · '+jml(B.length)+' pesanan',`<table class="rfp mr">${head}<tbody>${rows}</tbody></table>`)+'</div>';
   },
   _ringkasFaktur(jenis) {
     /* modul RINGKASAN PENJUALAN / PEMBELIAN (developer 15 Des 2026): rincian faktur dijumlah per pelanggan/pemasok & per tanggal */
