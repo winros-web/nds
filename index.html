@@ -745,6 +745,25 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
 #isi .an-arah {display:flex;justify-content:flex-end;margin:0 0 12px}
 #isi .an-dituju {outline:2px solid var(--an-accent);outline-offset:-2px}
 #isi .an-jalur tr>:first-child {width:29%}
+/* Ringkasan Ekualisasi (16 Des 2026) */
+#isi #konten .rk-kotak {grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){#isi #konten .rk-kotak {grid-template-columns:repeat(2,minmax(0,1fr))}}
+#isi .an-banding.rk tr>th:first-child {width:30%}
+#isi .an-banding :is(th,td) b {font-weight:700;font-size:15px}
+#isi .an-banding.rk tr>td:nth-child(5) {width:22%}
+#isi #konten .an-banding tr.rk-grup>th {background:none;padding:20px 9px 6px;font-size:12px;font-weight:750;letter-spacing:.06em;color:var(--an-quiet);border-bottom:1px solid var(--an-line)}
+#isi #konten .an-banding .an-status {white-space:normal}
+#isi #konten .an-status.rk-hijau {background:#dff2e5;color:#1d5136}
+#isi #konten .an-status.rk-kuning {background:#fdf0cf;color:#6b4a06}
+#isi #konten .an-status.rk-merah {background:#fbdfe0;color:#8f1a23}
+:root[data-tema=dark] #isi #konten .an-status.rk-hijau {background:#1e4534;color:#c4efd6}
+:root[data-tema=dark] #isi #konten .an-status.rk-kuning {background:#4a3b16;color:#ffe3a3}
+:root[data-tema=dark] #isi #konten .an-status.rk-merah {background:#532528;color:#ffc9cb}
+#isi .rk-temuan tr>:first-child {width:25%}
+#isi .rk-temuan tr>td:nth-child(2) {text-align:right}
+#isi .rk-temuan tr>td:nth-child(4) {width:30%}
+#isi .rk-lipat {margin-top:14px}
+#isi .rk-lipat[open] summary {margin-bottom:10px}
 #isi .an-jalur tr>:last-child {min-width:98px}
 @media(max-width:1199px) {
  #isi .an-banding:not(.an-jalur) {display:block}
@@ -754,6 +773,10 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
  #isi .an-banding:not(.an-jalur) tbody tr>:is(th,td) {display:block;border:none;background:none;max-width:100%;min-width:0;padding:0;text-align:left!important;white-space:normal}
  #isi .an-banding:not(.an-jalur) td[data-label]::before {content:attr(data-label);content:attr(data-label) / "";display:block;color:var(--an-quiet);font-size:11px}
  #isi .an-banding:not(.an-jalur) tr>th {grid-column:1/-1}
+ #isi #konten .an-banding.rk tr {width:auto}
+ #isi #konten .an-banding.rk tr>:is(th,td):nth-child(n) {width:auto}
+ #isi #konten .an-banding.rk tr.rk-grup {grid-column:1/-1;border:0;padding:8px 0 0}
+ #isi #konten .an-banding tr.rk-grup>th {padding:0;border:0}
 }
 @media(max-width:620px) {
  #isi .an-banding:not(.an-jalur) tbody td:last-child {grid-column:1/-1}
@@ -766,6 +789,9 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
  #isi .an-jalur tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid var(--an-line);padding:12px 0}
  #isi .an-jalur tbody tr>:is(th,td) {display:block;width:auto;min-width:0;background:none;border:0;padding:0}
  #isi .an-jalur tr>th,#isi .an-jalur tr>td:has(details[open]) {grid-column:1/-1}
+ #isi .rk-temuan tr>:is(th,td),#isi #konten .rk-temuan tr>:is(th,td):nth-child(n) {width:auto;text-align:left!important}
+ #isi .rk-temuan tr>td:is(:nth-child(4),:nth-child(5),:nth-child(6)) {grid-column:1/-1}
+ #isi .rk-temuan td[data-label]::before {content:attr(data-label);display:block;color:var(--an-quiet);font-size:11px}
 }
 </style>
 <style id="nds-tombol-timbul">
@@ -1508,14 +1534,31 @@ function tindakLanjutBulan(masa,cocok){
   return bungkusTabel('Temuan dan tindak lanjut','<table>'+kepala(['Temuan','Jumlah','Toko','Rencana Bot Eksekutor','Tindak lanjut'])+'<tbody>'+rows+'</tbody></table>',
     'Semua temuan audit diteruskan ke BOT EKSEKUTOR AUDIT. Yang aturannya sudah jelas diselesaikan bot; yang bot belum yakin masuk PERLU KEPUTUSAN.');
 }
+/* RINGKASAN EKUALISASI DIRAPIKAN (developer 16 Des 2026, BUJANG): kotak angka utama -> tabel per kelompok -> temuan digabung per jenis */
 function kartuSumber(x){
-  const n=x.teks||(x.beda==null?'Belum tersedia':jml(x.beda)+' '+x.satuan);
-  const url=linkBulan(x.menu,periodePilihan,x.bagian||'');
-  const sel=x.lepas?null:selisih(x.acc,x.lawan), periksa=!x.lepas&&(x.beda>0||Math.abs(sel)>(x.tol??0.5)||x.teks==='selisih');
-  return `<tr><th scope="row"><a href="${url}">${esc(x.nama)}</a><small>${esc(x.ket)}</small></th>
+  if(x.grup)return `<tr class="rk-grup"><th scope="colgroup" colspan="6">${esc(x.grup)}</th></tr>`;
+  const sel=selisih(x.acc,x.lawan), [kelas,teks]=statusSumber(x), merah=kelas==='rk-merah';
+  return `<tr${x.jumlah?' class="baris-jumlah"':''}><th scope="row"><b>${esc(x.nama)}</b>${x.ket?`<small>${esc(x.ket)}</small>`:''}</th>
     <td data-label="Accurate NDS">${rpKontrol(x.acc)}</td><td data-label="Pembanding">${rpKontrol(x.lawan)}</td>
-    <td data-label="Selisih"${!periksa&&x.tol!=null?' data-sama':''}><strong>${rpKontrol(sel)}</strong></td><td data-label="Perlu diperiksa"><span class="an-status ${periksa?'an-periksa':''}">${esc(n)}</span></td>
-    <td><a class="an-buka" href="${url}" aria-label="Buka rincian ${esc(x.nama)}">Buka ${icon('arrow-up-right')}</a></td></tr>`;
+    <td data-label="Selisih"${merah?'':' data-sama'}>${rpKontrol(sel)}</td><td data-label="Status">${teks?`<span class="an-status ${kelas}">${esc(teks)}</span>`:''}${x.sebab?`<small>${esc(x.sebab)}</small>`:''}</td>
+    <td>${x.url||x.menu?`<a class="an-buka" href="${x.url||linkBulan(x.menu,periodePilihan)}" aria-label="Buka rincian ${esc(x.nama)}">Buka ${icon('arrow-up-right')}</a>`:''}</td></tr>`;
+}
+/* Sama = dalam toleransi pembulatan; Terjelaskan = penyebab selisih sudah diketahui dan tidak perlu diubah; Perlu diperiksa = sisanya */
+function statusSumber(x){
+  if(x.jumlah&&!x.nilai)return ['',''];
+  const sel=selisih(x.acc,x.lawan);
+  if(sel==null||!Number.isFinite(sel))return ['an-kosong','Belum ada pembanding'];
+  if(Math.abs(sel)<=(x.tol??0.5)&&!(x.beda>0))return ['rk-hijau','Sama'];
+  return x.jelas?['rk-kuning','Terjelaskan']:['rk-merah','Perlu diperiksa'];
+}
+/* Saldo Shopee: BOT AUDIT SALDO SHOPEE (A12, mutasi terbaru); tanpa A12 memakai Excel ekualisasi per toko */
+function saldoShopee(b){
+  const a=(DATA.audit?.bot||[]).find(x=>x.kode==='A12'), n=v=>Number(v.replace(/[.,]/g,''));
+  const r=[...String(a?.ringkas||'').matchAll(/(\S+) (\d{4}-\d\d): Shopee Rp(-?[\d.,]+) \/ Accurate Rp(-?[\d.,]+)/g)].filter(m=>m[2]===b).map(m=>({toko:m[1],shopee:n(m[3]),accurate:n(m[4])}));
+  if(r.length){const beda=r.filter(x=>Math.abs(x.shopee-x.accurate)>0.5);
+    return {acc:jumlahValid(r,'accurate'),lawan:jumlahValid(r,'shopee'),beda:beda.length,ket:`${jml(r.length)} toko, mutasi sebulan`,sebab:beda.length?'Beda di '+beda.map(x=>x.toko).join(', '):''};}
+  const sh=buktiShopee(b), v=sh.rows;
+  return {acc:jumlahValid(v,'accurate'),lawan:jumlahValid(v,'shopee'),beda:jumlahValid(v,'beda_baris'),ket:cakupanShopee(v,b)+(sh.bentrok.length||sh.silang.length?' · ada rentang terpisah':''),sebab:''};
 }
 function buktiShopee(b) {
   const data=DATA.ekualisasi||[], grup=new Map(), silang=[], galat=[];
@@ -1551,32 +1594,61 @@ function cakupanShopee(rows,bulan) {
   return `${ks.size} dari ${(DATA.toko||[]).length} toko · s.d. ${rentang}`;
 }
 function bandingBulan(b){
-  const sh=buktiShopee(b), s=sh.rows;
-  const cap=cakupanShopee(s,b)+(sh.bentrok.length||sh.silang.length?' · ada rentang terpisah':'');
-  const banding=[{nama:'Shopee',ket:cap,menu:'jalur',bagian:'shopee',acc:jumlahValid(s,'accurate'),lawan:jumlahValid(s,'shopee'),beda:jumlahValid(s,'beda_baris'),satuan:'baris berbeda'}];
-  /* PPN ikut modul EKUALISASI PPN (developer 16 Des 2026): keluaran dipisah Penjualan/Dilepas, masukan per jenis, toleransi Rp1 per faktur */
+  const L=[{grup:'Uang dan penjualan'},{nama:'Saldo Shopee',url:'#audit=A12',...saldoShopee(b)}];
+  const sv=Object.values(DATA.audit?.banding_svarna?.bulan?.[b]||{}), bsv=jumlahValid(sv,'beda');
+  L.push({nama:'Pembelian dari Svarna',ket:'Pembelian NDS vs penjualan Svarna',menu:'ekual_jb',acc:jumlahValid(sv,'accurate'),lawan:jumlahValid(sv,'svarna'),beda:bsv,sebab:bsv?jml(bsv)+' pesanan berbeda':''});
+  const lk=DATA.biaya_mp?.lk?.[b];
+  if(lk){const sh=lk.baris.reduce((t,x)=>t+x.s,0), jenis=[...new Set(lk.baris.flatMap(x=>x.sb.map(y=>y[0])))];
+    L.push({nama:'Biaya marketplace',ket:'Beban di laporan keuangan vs potongan Shopee',menu:'biaya_mp',acc:lk.total,lawan:sh,jelas:lk.baris.every(x=>Math.abs(x.sisa)<=1&&!x.sb.some(y=>y[0]==='nilai beda')),sebab:lk.total===sh?'':jenis.join(', ')});}
+  /* PPN ikut modul EKUALISASI PPN (developer 16 Des 2026): toleransi Rp1 per faktur; faktur diretur (Dilepas) tidak masuk lampiran */
   const H=b===periodePilihan?HALAMAN._ppnHitung():null;
-  if(H){const {r,sel}=H, RB=DATA.rincian_beli?.masa?.[b]?.rincian||[];
-    const ket=k=>!r[k].ada?'Coretax belum ada':Math.abs(sel(k))<=r[k].tol?(sel(k)?'sama (pembulatan)':'sama'):'selisih';
-    const P=[['keluaran','PPN keluaran · Penjualan','Lampiran digunggung SPT Masa PPN'],['persediaan','PPN masukan · Persediaan (Svarna)','Faktur pajak Svarna di Coretax NDS'],
-      ['layanan','PPN masukan · Biaya layanan Shopee','Faktur pajak Shopee SPEI13/SPEI08'],['iklan','PPN masukan · Biaya iklan Shopee','Faktur pajak Shopee SPEI09']];
-    for(const [k,nama,src] of P){const v=r[k];
-      const beda=k==='persediaan'&&RB.length?RB.filter(x=>!x.ct||Math.abs((x.n||0)-(x.ct.n||0))>1).length:null;
-      banding.push({nama:'Coretax · '+nama,ket:src,menu:'ekual_ppn',bagian:'',acc:v.ppnA,lawan:v.ada?v.ppnC:null,tol:v.tol,beda,satuan:'faktur beda',teks:beda==null?ket(k):null});
-      if(k==='keluaran')banding.push({nama:'Coretax · PPN keluaran Dilepas',ket:'Faktur diretur, PPN dilepas · tidak masuk lampiran',menu:'ekual_ppn',bagian:'',acc:r.lepas.ppnA,lawan:null,lepas:true,teks:jml(r.lepas.nA)+' faktur diretur'});}
+  if(H){const {r}=H, sebab=k=>{const m=new Map();H.sebab.filter(t=>t.jk===k&&t.golongan!=='BUKAN SELISIH').forEach(t=>m.set(t.jenis,(m.get(t.jenis)||0)+1));return [...m].map(([j,n])=>jml(n)+' '+String(j).toLowerCase()).join(', ');};
+    const p=(k,nama,ket)=>{const v=r[k], x={nama,ket,menu:'ekual_ppn',acc:v.ppnA,lawan:v.ada?v.ppnC:null,tol:v.tol};return {...x,sebab:statusSumber(x)[0]==='rk-merah'?sebab(k):''};};
+    L.push({grup:'PPN (pembanding: Coretax dan draf SPT Masa PPN)'},p('keluaran','PPN keluaran','Penjualan'+(r.lepas.nA?`. ${jml(r.lepas.nA)} faktur diretur (PPN ${rpKontrol(r.lepas.ppnA)}) tidak dihitung`:'')),
+      p('persediaan','PPN masukan persediaan','Faktur pajak Svarna'),p('layanan','PPN masukan biaya layanan','Faktur pajak Shopee'),p('iklan','PPN masukan biaya iklan','Faktur pajak Shopee'));
+    if(r.keluaran.ada&&r.masukan.ada){const a=r.keluaran.ppnA-r.masukan.ppnA, c=r.keluaran.ppnC-r.masukan.ppnC;
+      L.push({nama:c<0?'PPN lebih bayar':'PPN kurang bayar',ket:'PPN keluaran dikurangi PPN masukan',menu:'pajak_status',acc:a,lawan:c,jumlah:true});}
   }
-  const sv=Object.values(DATA.audit?.banding_svarna?.bulan?.[b]||{});
-  banding.push({nama:'Svarna',ket:'Pembelian NDS ↔ penjualan Svarna',menu:'ekual_jb',acc:jumlahValid(sv,'accurate'),lawan:jumlahValid(sv,'svarna'),beda:jumlahValid(sv,'beda'),satuan:'pesanan berbeda'});
-  return banding;
+  const P=b===periodePilihan?HALAMAN._pph22Hitung():null;
+  if(P)L.push({grup:'PPh'},{nama:'PPh 22 dipotong Shopee',ket:'Uang muka PPh 22 (110502) vs potongan Shopee',menu:'ekual_pph22',acc:P.ac,lawan:P.sh,jelas:!P.hs&&!P.ha&&!P.bn,
+    sebab:[[P.bm,'beda masa'],[P.bn,'beda nilai'],[P.hs,'belum ada Penerimaan'],[P.ha,'tanpa data Shopee']].filter(([n])=>n).map(([n,t])=>jml(n)+' pesanan '+t).join(', ')});
+  return L;
 }
 function kontrolBulanan(){
   const b=periodePilihan;
   if(!b)return kosong('Belum ada periode untuk dibandingkan.');
-  const grup=bandingBulan(b), tunggu=DATA.keputusan?.menunggu;
-  return `<section class="an-lembar kontrol-utama"><div class="an-heading"><h2>Hasil ekualisasi</h2><a class="an-keputusan" href="#keputusan">Perlu keputusan Joe${Number.isFinite(tunggu)?' · '+jml(tunggu):''}</a></div>
-    <table class="an-banding"><thead><tr>${['Pembanding','Accurate NDS','Nilai pembanding','Selisih¹','Perlu diperiksa','Rincian'].map(h=>'<th scope="col">'+esc(h)+'</th>').join('')}</tr></thead><tbody>${grup.map(kartuSumber).join('')}</tbody></table>
-    <p class="an-cat">¹ Selisih = Accurate NDS dikurangi pembanding. Baris PPN sama dengan modul Ekualisasi PPN: sama bila selisih dalam pembulatan Rp1 per faktur pajak; PPN Dilepas (faktur diretur) tidak masuk lampiran sehingga tidak dibandingkan.</p></section>`+
-    jalurBulanan(true);
+  const L=bandingBulan(b), uji=L.filter(x=>!x.grup&&!x.jumlah), st=k=>uji.filter(x=>statusSumber(x)[0]===k), merah=st('rk-merah'), kur=L.find(x=>x.jumlah);
+  const lp=(DATA.lapor_pajak?.masa||[]).find(x=>x.masa===b), sp=(lp?.status||[]).find(x=>x.jenis==='PPN');
+  const tunggu=new Set(daftarJalur(b).filter(r=>r.putusan&&(r.putusan.status||'menunggu')==='menunggu').map(r=>r.putusan.id)).size, semua=DATA.keputusan?.menunggu;
+  const kotak=`<div class="pj-angka rfp-kotak ejb-kotak rk-kotak"><div><span>Sudah cocok</span><b>${jml(st('rk-hijau').length+st('rk-kuning').length)} dari ${jml(uji.length)}</b><small>${jml(st('rk-hijau').length)} sama, ${jml(st('rk-kuning').length)} selisih terjelaskan${st('an-kosong').length?', '+jml(st('an-kosong').length)+' belum ada pembanding':''}</small></div>`+
+    `<div class="${merah.length?'pj-setor':''}"><span>Perlu diperiksa</span><b>${jml(merah.length)}</b><small>${esc(merah.map(x=>x.nama).join(', ')||'tidak ada')}</small></div>`+
+    (kur?`<div><span>${esc(kur.nama)}</span><b>${rp(Math.abs(kur.lawan))}</b><small>menurut draf SPT${sp?`, ${esc(String(sp.status_bayar||'').toLowerCase())}, tenggat ${esc(tglPendekId(sp.tenggat_setor))}`:''}</small></div>`:'')+
+    `<div><span>Menunggu keputusan</span><b>${jml(tunggu)}</b><small>bulan ini${Number.isFinite(semua)?', '+jml(semua)+' untuk semua bulan':''}</small></div></div>`;
+  return kotak+`<section class="an-lembar kontrol-utama"><div class="an-heading"><h2>Hasil ekualisasi</h2></div>
+    <table class="an-banding rk"><thead><tr>${['Yang dibandingkan','Accurate NDS','Nilai pembanding','Selisih','Status','Rincian'].map(h=>'<th scope="col">'+esc(h)+'</th>').join('')}</tr></thead><tbody>${L.map(kartuSumber).join('')}</tbody></table>
+    <p class="an-cat">Selisih = Accurate NDS dikurangi pembanding. Sama: selisih paling banyak pembulatan Rp1 per faktur pajak. Terjelaskan: penyebab selisih sudah diketahui. Perlu diperiksa: masih ada yang harus dikerjakan.</p></section>`+
+    temuanRingkas(b);
+}
+/* temuan audit digabung per jenis + kartu keputusan; yang sudah selesai/wajar dilipat */
+function temuanRingkas(b){
+  const bot=new Map((DATA.audit?.bot||[]).map(x=>[x.kode,x])), G=new Map();
+  for(const r of daftarJalur(b)){
+    const d=r.putusan, st=d?(d.status||'menunggu'):r.h.golongan==='BUKAN SELISIH'?'selesai':'telaah', k=r.kode+'|'+(r.h.jenis||'')+'|'+(d?.id||'')+'|'+st;
+    if(!G.has(k))G.set(k,{kode:r.kode,jenis:r.h.jenis||'Temuan',d,st,n:0,toko:new Set(),h:r.h,a:r.aksi});
+    const g=G.get(k);g.n++;if(r.h.toko&&r.h.toko!=='SEMUA')g.toko.add(r.h.toko.replace(/ELECTRONIC OFFICIAL$/,'').replace(/^OKE?$/,'OK'));
+  }
+  const U={menunggu:0,telaah:1,diputuskan:2,dijalankan:3,selesai:4}, ST={menunggu:['rk-merah','Menunggu keputusan'],telaah:['rk-merah','Perlu ditelaah'],diputuskan:['rk-kuning','Sudah diputuskan, belum dijalankan'],dijalankan:['rk-kuning','Dijalankan, menunggu hasil audit'],selesai:['rk-hijau','Selesai atau wajar']};
+  const A=[...G.values()].sort((x,y)=>(U[x.st]??1)-(U[y.st]??1)||y.n-x.n), buka=A.filter(g=>g.st!=='selesai'), tutup=A.filter(g=>g.st==='selesai'), jn=a=>a.reduce((t,g)=>t+g.n,0);
+  const penuh=g=>{const x=bot.get(g.kode);return x&&(x.temuan||[]).length<(x.jumlah_temuan||0);};
+  const baris=g=>{const [c,t]=ST[g.st]||ST.telaah, nama=(bot.get(g.kode)?.nama||'Ekualisasi Saldo Shopee').replace(/^BOT (AUDIT )?/,''), ktr=g.h.keterangan||g.a?.temuan||'';
+    return `<tr><th scope="row"><b>${esc(g.jenis)}</b><small>${esc(g.kode)} · ${esc(nama)}</small></th><td data-label="Jumlah">${jml(g.n)}${penuh(g)?'+':''}</td><td data-label="Toko">${esc([...g.toko].join(', ')||'-')}</td>`+
+      `<td data-label="Contoh" class="uraian"><b>${esc(g.h.nomor||'')}</b><small>${esc(ktr.length>150?ktr.slice(0,147)+'...':ktr)}</small></td><td data-label="Status"><span class="an-status ${c}">${esc(t)}</span></td>`+
+      `<td>${g.d?`<a class="an-buka" href="${esc(linkPutusan(g.d.id))}">Kartu keputusan</a>`:`<a class="an-buka" href="#audit=${encodeURIComponent(g.kode)}">Hasil audit</a>`}</td></tr>`;};
+  const tabel=a=>`<table class="an-banding an-jalur rk-temuan"><thead><tr>${['Temuan','Jumlah','Toko','Contoh','Status','Rincian'].map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead><tbody>${a.map(baris).join('')}</tbody></table>`;
+  return `<section class="an-lembar"><div class="an-heading"><h2>Temuan yang masih berjalan · ${jml(jn(buka))}</h2><a class="an-buka" href="${linkBulan('jalur',b)}">Lihat per dokumen (${jml(jn(A))})</a></div>`+
+    (buka.length?tabel(buka):'<p class="kecil">Tidak ada temuan yang masih berjalan untuk bulan ini.</p>')+
+    (tutup.length?`<details class="rk-lipat"><summary>${jml(jn(tutup))} temuan sudah selesai atau wajar</summary>${tabel(tutup)}</details>`:'')+
+    `<p class="an-cat">Temuan digabung per jenis. Tanda + berarti jumlah sebenarnya lebih banyak; laporan audit hanya memuat sebagian.</p></section>`;
 }
 function tahapStatus(v){
   if(!v)return 'Perlu ditelaah';
@@ -1599,9 +1671,9 @@ function daftarJalur(b,filter=''){
   return [...groups.values()].flat().sort((a,c)=>Number(!!c.putusan&&c.putusan.status==='menunggu')-Number(!!a.putusan&&a.putusan.status==='menunggu')||String(c.h.tanggal).localeCompare(String(a.h.tanggal)));
 }
 let batasJalur=30;
-function jalurBulanan(ringkas=false,sumberTetap=''){
-  const b=periodePilihan, filter=sumberTetap||(!ringkas&&Object.hasOwn(tabSumber,bagianRute)?bagianRute:'');
-  const rows=daftarJalur(b,filter), batas=ringkas?4:batasJalur;
+function jalurBulanan(sumberTetap=''){
+  const b=periodePilihan, filter=sumberTetap||(Object.hasOwn(tabSumber,bagianRute)?bagianRute:'');
+  const rows=daftarJalur(b,filter), batas=batasJalur;
   const sel=r=>{
     const x=r.h,a=r.aksi,d=r.putusan;
     const status=d?.status==='selesai'&&!d.bukti_selesai?'Selesai menurut kartu':d?tahapStatus(d.status||'menunggu'):a?.status||x.golongan||'Perlu ditelaah';
@@ -1612,10 +1684,10 @@ function jalurBulanan(ringkas=false,sumberTetap=''){
       <td>${d?`<a class="an-buka" href="${esc(linkPutusan(d.id))}">Kartu keputusan</a>`:a?'<a class="an-buka" href="#eksekutor">Laporan eksekutor</a>':'<a class="an-buka" href="#audit='+encodeURIComponent(r.kode)+'">Hasil audit</a>'}</td></tr>`;
   };
   const filterUi=['',...Object.keys(tabSumber)].map(k=>`<a href="${linkBulan('jalur',b,k)}"${k===filter?' aria-current="page"':''}>${tabSumber[k]||'Semua'}</a>`).join('');
-  return `<section class="an-lembar"><div class="an-heading"><h2>${ringkas?'Temuan dan tindak lanjut':'Jalur penyelesaian'}</h2>${ringkas?`<a class="an-buka" href="${linkBulan('jalur',b)}">Lihat semua (${rows.length})</a>`:''}</div>
-    ${ringkas||sumberTetap?'':`<nav class="an-filter" aria-label="Sumber temuan">${filterUi}</nav>`}
+  return `<section class="an-lembar"><div class="an-heading"><h2>Jalur penyelesaian</h2></div>
+    ${sumberTetap?'':`<nav class="an-filter" aria-label="Sumber temuan">${filterUi}</nav>`}
     ${rows.length?`<table class="an-banding an-jalur"><thead><tr><th>Temuan</th><th>Dokumen</th><th>Tindak lanjut</th><th>Rincian</th></tr></thead><tbody>${rows.slice(0,batas).map(sel).join('')}</tbody></table>`:kosong('Belum ada temuan bertanggal '+namaMasa(b)+' pada laporan yang tersedia.')}
-    ${!ringkas&&rows.length>batas?'<button type="button" id="lagiJalur">Tampilkan 30 berikutnya</button>':''}
+    ${rows.length>batas?'<button type="button" id="lagiJalur">Tampilkan 30 berikutnya</button>':''}
     <p class="an-cat">Berdasarkan tanggal temuan dalam hasil audit dan putaran eksekutor terakhir. <a href="#audit">Buka laporan audit lengkap</a>.</p></section>`;
 }
 byId('konten').addEventListener('click',e=>{
