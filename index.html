@@ -1025,7 +1025,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_bpe:'receipt',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', pickup_tanpa_scan:'truck'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_bpe:'receipt',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', ekual_pph21:'scale', ekual_pph42:'scale', pickup_tanpa_scan:'truck'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1219,7 +1219,7 @@ const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di at
   ['PENJUALAN',['rincian_jual','ringkas_jual','rretur_jual']],
   ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','ekual_jb','rincian_jb']],
   ['BIAYA MARKETPLACE',['biaya_mp']],
-  ['EKUALISASI',['ringkasan','ekual_ppn','ekual_pph22','ekual_pph23']],  /* developer 16 Des 2026: Ringkasan Ekualisasi pindah dari MODUL LAMA */
+  ['EKUALISASI',['ringkasan','ekual_ppn','ekual_pph22','ekual_pph23','ekual_pph21','ekual_pph42']],  /* developer 16 Des 2026: Ringkasan Ekualisasi pindah dari MODUL LAMA */
   ['PAJAK',['pajak_status','pajak_spt','pajak_bpe']],  /* developer 16 Des 2026: modul PAJAK = Setor dan lapor + Daftar SPT */
   ['MODUL LAMA',['alur_svnds','mapping','audit','eksekutor','jalur']]
 ];
@@ -1228,7 +1228,7 @@ const JUDUL_NDS={
   mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
 
   pajak_status:'Setor dan lapor',pajak_spt:'Daftar SPT',pajak_bpe:'Rekap BPE dan NTPN',
-  alur_svnds:'Alur Svarna–NDS',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_ppn:'Ekualisasi PPN',ekual_pph22:'Ekualisasi PPh 22',ekual_pph23:'PPh 23 Unifikasi',monitor_retur:'Retur Penjualan',
+  alur_svnds:'Alur Svarna–NDS',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_ppn:'Ekualisasi PPN',ekual_pph22:'Ekualisasi PPh 22',ekual_pph23:'PPh 23 Unifikasi',ekual_pph21:'Ekualisasi PPh 21',ekual_pph42:'Ekualisasi PPh 4(2)',monitor_retur:'Retur Penjualan',
   keputusan:'Keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',bot:'Status bot'
 };
 const LAPORAN_TERKINI=new Set(['keputusan','audit','eksekutor','bot','pajak_spt','pickup_wms']);
@@ -2325,6 +2325,59 @@ const HALAMAN = {
     const gt=G.reduce((t,g)=>t.map((v,i)=>v+g[i+2]),[0,0,0,0,0]), bs=v=>H.baca?a(v):'-';
     const rekap=`<div class="rfp-blok" id="rekapPPh23">`+bungkusTabel('Rekap bukti potong per kode objek',`<table class="rfp ejb"><thead><tr><th colspan="8" class="rfp-judul">REKAP PPH 23 UNIFIKASI ${esc(namaMasa(periodePilihan))}</th></tr><tr>${['No','Kode objek','Jenis jasa','Jumlah faktur','Dasar pengenaan','PPh 23 2% tanpa SKB','PPh 23 terutang','Bukti potong dibuat'].map(l=>th(l)).join('')}</tr></thead><tbody>${G.map((g,i)=>`<tr data-p="" data-v="${g.slice(3,6).join(',')}"><td>${i+1}</td><td style="white-space:nowrap">${esc(g[0])}</td><td class="utuh">${esc(g[1])}</td><td>${a(g[2])}</td><td>${a(g[3])}</td><td>${a(g[4])}</td><td>${a(g[5])}</td><td>${bs(g[6])}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row" colspan="3">Jumlah</th><td>${a(gt[0])}</td><td>${a(gt[1])}</td><td>${a(gt[2])}</td><td>${a(gt[3])}</td><td>${bs(gt[4])}</td></tr></tfoot></table>`)+'</div>';
     return ket+kotak+rekap+`<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' faktur pajak',`<table class="rfp ejb">${head}<tbody>${rows}</tbody>${foot}</table>`)+'</div>'+bi;
+  },
+  /* EKUALISASI > PPh 21 dan PPh 4(2) (developer 16 Des 2026): Accurate NDS (akun Hutang PPh: kredit = dipotong, debit = disetor)
+     vs Coretax NDS (bukti potong yang diterbitkan NDS; Buku Besar: PPh terutang menurut SPT dan setoran; SPT yang dilaporkan).
+     Data DATA.ekual_pph21 / DATA.ekual_pph42 (bangun_data.py baca_ekual_pph_potput). PPh 4(2) dilaporkan di SPT Masa PPh Unifikasi. */
+  ekual_pph21() { return this._tabRincian('Ekualisasi PPh 21','scale',()=>this._ekualPot('pph21'),()=>this._jalurPot('pph21')); },
+  ekual_pph42() { return this._tabRincian('Ekualisasi PPh 4(2)','scale',()=>this._ekualPot('pph42'),()=>this._jalurPot('pph42')); },
+  _potHitung(k) {
+    const E=DATA['ekual_'+k]; if(!E)return null;
+    const M=periodePilihan, X=E.masa?.[M]||{acc:[],bupot:[],bb:[],spt:null}, s=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0), B=X.bupot.filter(x=>!x.batal);
+    const th=+M.slice(0,4), bl=+M.slice(5,7), lj=bl===12?(th+1)+'-01':th+'-'+String(bl+1).padStart(2,'0');
+    return {X,B,lj,nama:k==='pph21'?'PPh 21':'PPh 4(2)',spt:k==='pph21'?'SPT Masa PPh 21/26':'SPT Masa PPh Unifikasi',akun:Object.entries(E.akun||{}),
+      aPot:s(X.acc,x=>x.k==='potong'?x.n:0), aSet:s(X.acc,x=>x.k==='setor'?x.n:0), bN:s(B,x=>x.n), bD:s(B,x=>x.d),
+      cSet:s(X.bb,x=>x.n>0?x.n:0), cUtang:-s(X.bb,x=>x.n<0?x.n:0), baca:(E.bupot_terbaca||[]).includes(M),
+      sptBaca:!!E.spt_terbaca, blm:B.filter(x=>!x.lapor).length};
+  },
+  _sptPot(H) {
+    const t=v=>esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)), S=H.X.spt;
+    if(!S)return H.sptBaca?'belum dilaporkan':'belum terbaca bot, cek di Coretax';
+    return `dilaporkan ${t(S.t)} (${S.ke?'pembetulan ke-'+S.ke:'normal'}, ${esc(S.bpe)})`+(H.blm?`; ${jml(H.blm)} bukti potong belum masuk SPT, perlu SPT pembetulan`:'');
+  },
+  _jalurPot(k) {
+    const H=this._potHitung(k);
+    if(!H)return kosong('Jalur '+(k==='pph21'?'PPh 21':'PPh 4(2)')+' untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    const N=H.nama, ak=H.akun.length, nb='belum terbaca bot, cek di Coretax';
+    const L=[
+      ['Akun Hutang '+N+' ada di Accurate NDS',!!ak||!H.bN,ak?H.akun.map(([n,m])=>n+' '+m).join(', '):H.bN?'akun belum dibuat di Accurate NDS':'akun belum ada; belum diperlukan karena tidak ada pemotongan'],
+      ['Bukti potong '+N+' diterbitkan di Coretax NDS',H.baca,H.baca?(H.B.length?`${jml(H.B.length)} bukti potong, ${N} ${rp(H.bN)}`:'tidak ada bukti potong (tidak ada pemotongan)'):nb],
+      [N+' dipotong di Accurate NDS = bukti potong Coretax',ak&&Math.abs(H.aPot-H.bN)<=1||!ak&&!H.bN,`Accurate ${rp(H.aPot)}, Coretax ${rp(H.bN)}`+(Math.abs(H.aPot-H.bN)>1?', selisih '+rp(H.aPot-H.bN):'')],
+      ['Setor '+N+' paling lambat tanggal 15 '+namaMasa(H.lj),H.cSet>=H.bN,H.bN?`disetor ${rp(H.cSet)} dari ${rp(H.bN)}`:'nihil, tidak ada setoran'],
+      ['Setoran '+N+' dicatat di Accurate NDS = setoran Coretax',Math.abs(H.aSet-H.cSet)<=1,`Accurate ${rp(H.aSet)}, Coretax ${rp(H.cSet)}`],
+      ['Lapor '+H.spt+' paling lambat tanggal 20 '+namaMasa(H.lj),!!H.X.spt&&!H.blm,this._sptPot(H)]
+    ].map(([teks,selesai,ket])=>({teks,selesai,ket}));
+    return this._jalurTabel(L,null,N+' NDS masa '+esc(namaMasa(periodePilihan))+': Accurate NDS terhadap Coretax NDS.',
+      x=>x.selesai?null:/^Akun|dipotong di Accurate|dicatat di Accurate/.test(x.teks)?'!Catat di Accurate NDS':/^Setor /.test(x.teks)?'!Setor lewat kode billing Coretax':/^Lapor/.test(x.teks)&&H.X.spt?'!Lapor SPT pembetulan di Coretax NDS':'!Dikerjakan admin pajak di Coretax NDS');
+  },
+  _ekualPot(k) {
+    const H=this._potHitung(k), N=k==='pph21'?'PPh 21':'PPh 4(2)';
+    if(!H)return kosong('Ekualisasi '+N+' untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    const a=v=>jml(Math.round(v||0)), tgl=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'-', ak=H.akun.length;
+    const sam=t=>`<span class="pil ${t?'':'peringatan'}"><i></i>${t?'SAMA':'BEDA'}</span>`, kos=(j,t)=>`<section class="tabelwadah"><h3>${esc(j)}</h3><p class="kecil">${t}</p></section>`;
+    const samar=v=>{v=String(v||'');return v.length>8?v.slice(0,4)+'•'.repeat(v.length-8)+v.slice(-4):esc(v);};
+    const EQ=[['Dipotong: akun Hutang '+N+' (kredit) vs bukti potong',H.aPot,H.bN],['PPh terutang menurut SPT (Buku Besar Coretax)',H.aPot,H.cUtang],['Disetor: akun Hutang '+N+' (debit) vs setoran Buku Besar',H.aSet,H.cSet]];
+    const eq=bungkusTabel('Ekualisasi '+N+': Accurate NDS vs Coretax NDS',`<table>${kepala(['Uraian','Accurate NDS','Coretax NDS','Selisih','Status'])}<tbody>${EQ.map(([l,x,c])=>`<tr><th scope="row">${esc(l)}</th><td>${ak?a(x):'-'}</td><td>${a(c)}</td><td>${a(x-c)}</td><td>${sam(Math.abs(x-c)<=1)}</td></tr>`).join('')}</tbody></table>`,
+      ak?'Akun Accurate: '+H.akun.map(([n,m])=>n+' '+m).join(', ')+'.':'Akun Hutang '+N+' belum ada di Accurate NDS; nilai Accurate dianggap 0.');
+    const kotak=`<div class="pj-angka rfp-kotak ejb-kotak"><div class="${ak&&Math.abs(H.aPot-H.bN)<=1||!ak&&!H.bN?'':'pj-setor'}"><span>Accurate NDS: ${esc(N)} dipotong</span><b>${ak?rp(H.aPot):'Akun belum ada'}</b><small>${ak?'disetor '+rp(H.aSet):'Hutang '+esc(N)+' belum ada di Accurate'}</small></div>`+
+      `<div><span>Bukti potong Coretax NDS</span><b>${H.baca?rp(H.bN):'Belum terbaca'}</b><small>${H.baca?jml(H.B.length)+' bukti potong, dasar '+rp(H.bD):'cek menu eBupot di Coretax'}</small></div>`+
+      `<div class="${H.cSet>=H.bN?'':'pj-setor'}"><span>Disetor (Buku Besar Coretax)</span><b>${rp(H.cSet)}</b><small>batas setor 15 ${esc(namaMasa(H.lj))}</small></div>`+
+      `<div class="${H.X.spt&&!H.blm?'':'pj-setor'}"><span>${esc(H.spt)}</span><b>${H.X.spt?(H.blm?'Perlu pembetulan':'Dilaporkan'):'Belum lapor'}</b><small>${H.X.spt?this._sptPot(H):'batas lapor 20 '+esc(namaMasa(H.lj))}</small></div></div>`;
+    const JB='Bukti potong '+N+' diterbitkan NDS · '+jml(H.X.bupot.length), bp=H.X.bupot.length?bungkusTabel(JB,`<table>${kepala(['No','Tanggal','Nomor bukti potong','Jenis','Nama','NPWP/NIK','Kode objek','Dasar pengenaan','PPh','Status','Masuk SPT'])}<tbody>${H.X.bupot.map((x,i)=>`<tr><td>${i+1}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.no||'-')}</td><td class="utuh">${esc(x.jenis)}</td><td class="utuh">${esc(x.nama)}</td><td style="white-space:nowrap">${samar(x.npwp)}</td><td style="white-space:nowrap">${esc(x.kd||'-')}</td><td>${a(x.d)}</td><td>${a(x.n)}</td><td>${esc(x.st||'-')}</td><td>${x.batal?'-':sam(x.lapor).replace('SAMA','YA').replace('BEDA','BELUM')}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row" colspan="7">Jumlah (tanpa yang batal)</th><td>${a(H.bD)}</td><td>${a(H.bN)}</td><td></td><td></td></tr></tfoot></table>`):kos(JB,H.baca?'Tidak ada bukti potong '+esc(N)+' masa ini.':'Bukti potong belum terbaca bot.');
+    const JK='Buku Besar Coretax NDS · '+N+' masa ini', bb=H.X.bb.length?bungkusTabel(JK,`<table>${kepala(['Tanggal','Jenis','Referensi','Nilai'])}<tbody>${H.X.bb.map(x=>`<tr><td class="utuh">${tgl(x.t)}</td><td>${x.n>0?'Setoran':'PPh terutang menurut SPT'}</td><td>${esc(x.ref)}</td><td>${a(x.n)}</td></tr>`).join('')}</tbody></table>`):kos(JK,'Belum ada setoran atau PPh terutang di Buku Besar Coretax untuk masa ini.');
+    const JA='Transaksi akun Hutang '+N+' Accurate NDS', ac=H.X.acc.length?bungkusTabel(JA,`<table>${kepala(['Tanggal','Nomor','Jenis transaksi','Akun','Dipotong (kredit)','Disetor (debit)','Keterangan'])}<tbody>${H.X.acc.map(x=>`<tr><td class="utuh">${tgl(x.t)}</td><td>${esc(x.no)}</td><td>${esc(x.mod)}</td><td>${esc(x.akun)}</td><td>${x.k==='potong'?a(x.n):'-'}</td><td>${x.k==='setor'?a(x.n):'-'}</td><td class="uraian">${esc(x.ket)}</td></tr>`).join('')}</tbody></table>`):kos(JA,ak?'Belum ada transaksi di akun Hutang '+esc(N)+' masa ini.':'Akun Hutang '+esc(N)+' belum ada di Accurate NDS.');
+    const ket=`<p class="kecil">${esc(N)} NDS masa ${esc(namaMasa(periodePilihan))}: Accurate NDS (akun Hutang ${esc(N)}) disandingkan dengan Coretax NDS (bukti potong yang diterbitkan NDS, PPh terutang dan setoran di Buku Besar, ${esc(H.spt)}). NPWP/NIK disamarkan. Diperbarui tiap 10 menit, terakhir ${esc((DATA.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
+    return ket+kotak+eq+bp+bb+ac;
   },
   rincian_jb() { return this._tabRincian('Rincian Penjualan Svarna','sheet',()=>this._rincianJB(),()=>this._jalurRincianSV()); },
   _jalurRincianSV() {
