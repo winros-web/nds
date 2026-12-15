@@ -1179,8 +1179,9 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 /* KARTU DI DALAM KARTU (developer 15 Des 2026, Ekualisasi PPN): kotak jenis PPN diklik -> hanya jenis itu yang tampil
    (baris tabel + rincian per dokumen + penyebab selisih); klik kotak yang sama lagi -> semua jenis tampil kembali. */
 function pilihPPN(el){
-  const kot=el.closest('.ppn-kotak'),w=byId('konten'),k=el.getAttribute('aria-pressed')==='true'?'':el.dataset.ppn,t=w.querySelector('table.ppn-ek');
+  const kot=el.closest('.ppn-kotak'),w=byId('konten'),det=w.querySelector('.ppn-detail'),k=el.getAttribute('aria-pressed')==='true'?'':el.dataset.ppn,t=w.querySelector('table.ppn-ek');
   kot.querySelectorAll('[data-ppn]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ppn===k)));
+  if(det)det.hidden=!k;
   if(t){t.querySelectorAll('tr.rinci-isi').forEach(x=>x.remove());
     t.querySelectorAll('tr.baris-rinci').forEach(tr=>{tr.setAttribute('aria-expanded','false');tr.hidden=!!k&&(tr.dataset.ppnK||tr.dataset.rinci)!==k;});
     if(t.tFoot)t.tFoot.hidden=!!k;}
@@ -2459,7 +2460,9 @@ const HALAMAN = {
   /* EKUALISASI > Ekualisasi PPN (developer 15 Des 2026 "kartu PPN di dalam modul ekualisasi"): PPN keluaran dan masukan
      Accurate NDS vs Coretax NDS per masa, penyebab selisih BOT AUDIT EKUALISASI (E1-E4), status setor/lapor SPT Masa PPN.
      Data: dataPpnBulanan() + DATA.lapor_pajak + DATA.audit; baris jenis diklik -> rincian per dokumen (/api/rincian). */
-  ekual_ppn() { return this._tabRincian('Ekualisasi PPN','scale',()=>this._ekualPPN(),()=>this._jalurPPN()); },
+  /* developer 15 Des 2026: tabel per jenis PPN dipindah ke kartu sendiri RINGKASAN GABUNGAN EKUALISASI PPN; di kartu Ekualisasi PPN
+     tabel hanya muncul (satu baris) bila salah satu kotak jenis PPN diklik */
+  ekual_ppn() { return this._tabRincian('Ekualisasi PPN','scale',()=>this._ekualPPN(),()=>this._jalurPPN(),{k:'gabungan',ikon:'sheet',label:'Ringkasan Gabungan Ekualisasi PPN',isi:()=>this._ekualPPN(true)}); },
   _ppnHitung() {
     const {bulan,hit,ct}=dataPpnBulanan(), M=periodePilihan; if(!bulan.includes(M))return null;
     const r=hit(M), KODE={E1:'persediaan',E2:'layanan',E3:'iklan',E4:'keluaran'}, botE=(DATA.audit?.bot||[]).filter(x=>x.sumber==='ekualisasi');
@@ -2513,7 +2516,7 @@ const HALAMAN = {
     return this._jalurTabel(L,null,'Ekualisasi PPN NDS masa '+esc(namaMasa(periodePilihan))+': Accurate NDS terhadap Coretax NDS, per jenis PPN.',
       x=>x.selesai?null:/^PPN masukan biaya/.test(x.teks)&&!r[/iklan/.test(x.teks)?'iklan':'layanan'].ada?'!Menunggu faktur pajak Shopee':/^PPN/.test(x.teks)?'!Lihat penyebab di tab Ekualisasi PPN':/^Semua selisih/.test(x.teks)?'!Selisih KEPUTUSAN diajukan ke PERLU KEPUTUSAN':'!Dikerjakan admin pajak di Coretax NDS');
   },
-  _ekualPPN() {
+  _ekualPPN(gab=false) {
     const JD='Ekualisasi PPN', H=this._ppnHitung();
     if(!H)return kosong(JD+' untuk '+namaMasa(periodePilihan)+' belum tersedia.');
     const {r,J,sel,st,lp}=H, M=periodePilihan, a=v=>v==null?'-':jml(Math.round(v)), SP='<td class="ejb-s" aria-hidden="true"></td>';
@@ -2541,8 +2544,10 @@ const HALAMAN = {
     const sebab=H.sebab.length?bungkusTabel('Penyebab selisih (BOT AUDIT EKUALISASI)','<table class="tabel-sebab">'+kepala(['Bagian','Penyebab','Toko','Nomor','Keterangan','Nilai PPN','Tindak lanjut'])+'<tbody>'+
       H.sebab.map(t=>`<tr data-ppn-sebab="${esc(t.jk||'')}"><th scope="row">${esc(t.bag)}</th><td>${esc(t.jenis)}</td><td>${esc(t.toko||'')}</td><td class="kode">${esc(t.nomor||'')}</td><td class="uraian">${esc(t.keterangan||'')}</td><td>${t.nilai==null?'—':rp(t.nilai)}</td><td>${tindak(t)}</td></tr>`).join('')+'</tbody></table>',
       'EKSEKUSI = diperbaiki BOT EKSEKUTOR AUDIT; KEPUTUSAN = menunggu pilihan di menu PERLU KEPUTUSAN (klik Buka keputusan); BUKAN SELISIH = penyebab wajar.'):'';
-    const ket=`<p class="kecil">PPN NDS masa ${esc(namaMasa(M))}: Accurate NDS disandingkan dengan Coretax NDS. PPN Accurate = 12% x DPP nilai lain (nilai / 1,11 x 11/12). Coretax: faktur pajak masukan dari Svarna (persediaan) dan Shopee (layanan SPEI13/SPEI08, iklan SPEI09); keluaran = lampiran digunggung SPT Masa PPN. Selisih = Accurate - Coretax; Terjelaskan dan Sisa dari BOT AUDIT EKUALISASI. Klik kotak jenis PPN untuk menampilkan jenis itu saja beserta rincian per dokumennya (klik lagi untuk semua), atau klik baris jenis di tabel. Diperbarui tiap 10 menit, terakhir ${esc((DATA.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
-    return ket+kotak+bungkusTabel(JD+' · '+namaMasa(M),`<table class="rfp ejb ppn-ek">${head}<tbody>${rows}</tbody>${foot}</table>`)+(sebab?'<div class="ppn-sebab">'+sebab+'</div>':'');
+    const ket=`<p class="kecil">PPN NDS masa ${esc(namaMasa(M))}: Accurate NDS disandingkan dengan Coretax NDS. PPN Accurate = 12% x DPP nilai lain (nilai / 1,11 x 11/12). Coretax: faktur pajak masukan dari Svarna (persediaan) dan Shopee (layanan SPEI13/SPEI08, iklan SPEI09); keluaran = lampiran digunggung SPT Masa PPN. Selisih = Accurate - Coretax; Terjelaskan dan Sisa dari BOT AUDIT EKUALISASI. Klik kotak jenis PPN untuk melihat baris ekualisasi dan rincian per dokumen jenis itu (klik lagi untuk menutup). Tabel semua jenis ada di kartu Ringkasan Gabungan Ekualisasi PPN. Diperbarui tiap 10 menit, terakhir ${esc((DATA.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
+    const tabel=bungkusTabel((gab?'Ringkasan Gabungan Ekualisasi PPN':JD)+' · '+namaMasa(M),`<table class="rfp ejb ppn-ek">${head}<tbody>${rows}</tbody>${foot}</table>`);
+    if(gab)return `<p class="kecil">Ringkasan gabungan semua jenis PPN NDS masa ${esc(namaMasa(M))}: Accurate NDS vs Coretax NDS. Klik baris jenis untuk rincian per dokumen. Selisih = Accurate - Coretax; Terjelaskan dan Sisa dari BOT AUDIT EKUALISASI.</p>`+tabel;
+    return ket+kotak+'<div class="ppn-detail" hidden>'+tabel+'</div>'+(sebab?'<div class="ppn-sebab">'+sebab+'</div>':'');
   },
   /* EKUALISASI > Ekualisasi PPh 22 (developer 15 Des 2026): PPh 22 dipotong Shopee per pesanan vs potongan akun 110502 di
      Penerimaan Accurate NDS; bukti potong Coretax NDS per masa. Data DATA.ekual_pph22 (bangun_data.py baca_ekual_pph22). */
