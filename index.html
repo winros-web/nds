@@ -1425,6 +1425,10 @@ function unduhRFP(blok,nama){
   const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=nama+'.xlsx';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rfp-unduh]');if(b)unduhRFP(b.closest('.rfp-blok'),b.dataset.rfpUnduh);});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pph23]');if(!b)return;
+  if(b.dataset.pph23==='rekap')return unduhRFP(byId('rekapPPh23'),'Rekap PPh 23 Unifikasi NDS '+periodePilihan);
+  const x=HALAMAN._xmlPPh23();if(!x)return;
+  const u=URL.createObjectURL(new Blob([x],{type:'application/xml'})),l=document.createElement('a');l.href=u;l.download='Impor BPPU PPh 23 NDS '+periodePilihan+'.xml';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);});
 byId('periode').onchange=e=>pilihPeriode(e.target.value);
 for(const [id,step] of [['mundurBulan',1],['majuBulan',-1]])byId(id).onclick=()=>{
   const p=byId('periode');pilihPeriode(p.options[p.selectedIndex+step]?.value);
@@ -2507,6 +2511,17 @@ const HALAMAN = {
       bd:R.filter(x=>x.bp&&(Math.abs(x.bp.d-x.d)>1||Math.abs(x.bp.n-x.n)>1)).length,
       biaya:[['Biaya platform, layanan, afiliasi',ac('layanan'),d-ikl],['Iklan',ac('iklan'),ikl]],lj};
   },
+  /* XML impor BPPU Coretax (eBupot > BPPU > Impor Data), susunan elemen mengikuti templat DJP BpuBulk. Satu bukti potong per
+     faktur pajak; yang sudah punya bukti potong tidak ikut. SKB: fasilitas TaxExAr23, tarif 0. */
+  _xmlPPh23() {
+    const H=this._pph23Hitung(), R=(H?.R||[]).filter(x=>!x.bp);
+    if(!R.length||!R[0].pot||R.some(x=>!x.kd||x.pot!==R[0].pot))return '';
+    const [th,bl]=periodePilihan.split('-').map(Number), T=(k,v)=>`\t\t\t<${k}>${esc(v)}</${k}>\n`;
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<BpuBulk xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n\t<TIN>${esc(R[0].pot)}</TIN>\n\t<ListOfBpu>\n`+
+      R.map(x=>'\t\t<Bpu>\n'+T('TaxPeriodMonth',bl)+T('TaxPeriodYear',th)+T('CounterpartTin',x.npwp)+T('IDPlaceOfBusinessActivityOfIncomeRecipient',x.npwp+'000000')+
+        T('TaxCertificate',x.skb?'TaxExAr23':'N/A')+T('TaxObjectCode',x.kd)+T('TaxBase',x.d)+T('Rate',x.skb?0:2)+T('Document','TaxInvoice')+T('DocumentNumber',x.no)+T('DocumentDate',x.t)+
+        T('IDPlaceOfBusinessActivity',x.pot+'000000')+T('GovTreasurerOpt','N/A')+'\t\t\t<SP2DNumber xsi:nil="true"/>\n'+T('WithholdingDate',x.t)+'\t\t</Bpu>\n').join('')+'\t</ListOfBpu>\n</BpuBulk>\n';
+  },
   _jalurPPh23() {
     const H=this._pph23Hitung();
     if(!H)return kosong('Jalur PPh 23 Unifikasi untuk '+namaMasa(periodePilihan)+' belum tersedia.');
@@ -2545,7 +2560,9 @@ const HALAMAN = {
       `<label>Cari nomor<input type="search" data-rfp="p" placeholder="faktur pajak atau referensi" autocomplete="off"></label>`+
       pil('c','Jenis jasa',[...new Set(R.map(x=>x.j))].sort().map(v=>[v,v]))+pil('fp','Bukti potong ada',[['ya','YA'],['tidak','TIDAK'],['-','- (belum terbaca)']])+
       `<output class="rfp-jumlah" aria-live="polite">${jml(R.length)} dari ${jml(R.length)} faktur pajak</output>`+
-      `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="${esc(JD+' NDS '+periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
+      `<span style="display:flex;flex-wrap:wrap;gap:8px;margin-left:auto"><button type="button" class="unduh rfp-unduh" data-rfp-unduh="${esc(JD+' NDS '+periodePilihan)}">${icon('download')}Unduh Excel</button>`+
+      `<button type="button" class="unduh" data-pph23="rekap">${icon('download')}Unduh Rekap</button>`+
+      `<button type="button" class="unduh" data-pph23="xml"${this._xmlPPh23()?'':' disabled title="Semua bukti potong sudah ada, atau ada kode objek yang kosong"'}>${icon('download')}Unduh XML Impor</button></span></div>`;
     const no=[...new Set(R.map(x=>x.skb).filter(Boolean))];
     const kotak=`<div class="pj-angka rfp-kotak ejb-kotak"><div><span>Faktur pajak jasa Shopee</span><b>${rp(H.d)}</b><small>${jml(R.length)} faktur pajak, sebelum PPN</small></div>`+
       `<div><span>PPh 23 2% tanpa SKB</span><b>${rp(H.n2)}</b><small>pembanding bila SKB tidak berlaku</small></div>`+
@@ -2554,7 +2571,10 @@ const HALAMAN = {
       `<div class="pj-setor"><span>Batas lapor SPT Unifikasi</span><b>20 ${esc(namaMasa(H.lj))}</b><small>status lapor belum terbaca bot</small></div></div>`;
     const ket=`<p class="kecil">Faktur pajak jasa Shopee ke NDS (Coretax NDS) disandingkan dengan bukti potong PPh 23 yang dibuat NDS di SPT Masa PPh Unifikasi. Dasar pengenaan = harga jual sebelum PPN, bukan DPP Nilai Lain. Selama SKB Shopee berlaku PPh 23 nihil, tetapi bukti potong tetap dibuat (PER-11/PJ/2025 Pasal 20 ayat (2) huruf a angka 1). Kode objek adalah usulan, cocokkan dengan pilihan di Coretax. Diperbarui tiap 10 menit, terakhir ${esc((DATA.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
     const bi=`<section class="tabelwadah"><h3>Biaya Accurate NDS vs faktur pajak Shopee</h3><p class="kecil">Biaya Accurate dibagi 1,11 karena dicatat termasuk PPN.</p><div class="scroll"><table>${kepala(['Jenis biaya','Accurate NDS','Faktur pajak','Selisih','Status'])}<tbody>${H.biaya.map(([l,x,f])=>{const ok=Math.abs(x-f)<=10;return `<tr><th scope="row">${esc(l)}</th><td>${a(x)}</td><td>${a(f)}</td><td>${a(x-f)}</td><td><span class="pil ${ok?'':'peringatan'}"><i></i>${ok?'SAMA':'BEDA'}</span></td></tr>`;}).join('')}</tbody></table></div></section>`;
-    return ket+kotak+`<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' faktur pajak',`<table class="rfp ejb">${head}<tbody>${rows}</tbody>${foot}</table>`)+'</div>'+bi;
+    const G=[...R.reduce((t,x)=>{const g=t.get(x.kd+x.j)||[x.kd||'-',x.j,0,0,0,0,0];[1,x.d,x.n2,x.n,x.bp?1:0].forEach((v,i)=>g[i+2]+=v);return t.set(x.kd+x.j,g);},new Map()).values()].sort((x,y)=>x[0].localeCompare(y[0])||y[3]-x[3]);
+    const gt=G.reduce((t,g)=>t.map((v,i)=>v+g[i+2]),[0,0,0,0,0]), bs=v=>H.baca?a(v):'-';
+    const rekap=`<div class="rfp-blok" id="rekapPPh23">`+bungkusTabel('Rekap bukti potong per kode objek',`<table class="rfp ejb"><thead><tr><th colspan="8" class="rfp-judul">REKAP PPH 23 UNIFIKASI ${esc(namaMasa(periodePilihan))}</th></tr><tr>${['No','Kode objek','Jenis jasa','Jumlah faktur','Dasar pengenaan','PPh 23 2% tanpa SKB','PPh 23 terutang','Bukti potong dibuat'].map(l=>th(l)).join('')}</tr></thead><tbody>${G.map((g,i)=>`<tr data-p="" data-v="${g.slice(3,6).join(',')}"><td>${i+1}</td><td style="white-space:nowrap">${esc(g[0])}</td><td class="utuh">${esc(g[1])}</td><td>${a(g[2])}</td><td>${a(g[3])}</td><td>${a(g[4])}</td><td>${a(g[5])}</td><td>${bs(g[6])}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row" colspan="3">Jumlah</th><td>${a(gt[0])}</td><td>${a(gt[1])}</td><td>${a(gt[2])}</td><td>${a(gt[3])}</td><td>${bs(gt[4])}</td></tr></tfoot></table>`)+'</div>';
+    return ket+kotak+rekap+`<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' faktur pajak',`<table class="rfp ejb">${head}<tbody>${rows}</tbody>${foot}</table>`)+'</div>'+bi;
   },
   rincian_jb() { return this._tabRincian('Rincian Penjualan Svarna','sheet',()=>this._rincianJB(),()=>this._jalurRincianSV()); },
   _jalurRincianSV() {
