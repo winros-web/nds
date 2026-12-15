@@ -179,7 +179,8 @@ table.rfp th,table.rfp td{text-align:center;vertical-align:middle}table.rfp thea
 .rfp-saring .rfp-unduh{margin-left:auto;gap:6px}
 #isi .rfp-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .rfp-kotak>div,#isi .rfp-kotak :is(span,b,small){text-align:center!important}@media(max-width:1100px){#isi .rfp-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:790px){#isi .rfp-kotak{grid-template-columns:1fr}}
 #isi .mr-kotak{grid-template-columns:repeat(5,minmax(0,1fr))}#isi .pj-angka.mr-kotak .pj-setor b{color:var(--bad)}#isi table.mr td.uraian{white-space:normal;min-width:180px;text-align:left!important}#isi table.mr td.mr-periksa b{color:var(--bad)}#isi table.mr td.mr-lengkap b{color:var(--good)}@media(max-width:1100px){#isi .mr-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* EKUALISASI JUAL/BELI (SVD-NDS) developer 15 Des 2026 */#isi table.rfp.ejb th.ejb-m{background:#eef0f2!important;color:#2b3136!important}#isi table.rfp.ejb tbody td.ejb-e{background:#f6f7f8!important}#isi table.rfp.ejb :is(th,td).ejb-a{border-left:3px solid var(--line)}#isi table.rfp.ejb td.ejb-t{color:var(--bad);font-weight:700}#isi table.rfp.ejb td.ejb-y{color:var(--good);font-weight:650}#isi table.rfp.ejb td.ejb-k{color:var(--muted)}/* tabel rincian bertahap 200 baris (developer 15 Des 2026: halaman berat) */.rfp-blok:not([data-siap]) table.rfp tbody tr:nth-child(n+201),table.rfp tbody tr.lewat{display:none}.rfp-lagi{display:flex;gap:10px;justify-content:center;margin:12px 0 4px}.rfp-lagi[hidden]{display:none}#isi table.rfp.ejb :is(th,td).ejb-s{width:22px;min-width:22px;max-width:22px;padding:0!important;background:var(--panel)!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important}#isi table.rfp.ejb tbody tr:hover>td.ejb-s{background:var(--panel)!important}#isi .ejb-kotak{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:12px}#isi .ejb-kotak>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:118px}#isi .ejb-kotak :is(span,b,small){text-align:center!important;width:100%}#isi .ejb-kotak b{white-space:nowrap;font-variant-numeric:tabular-nums}#isi #konten .ejb-kotak .nds-nominal{text-align:center!important}@media(max-width:1100px){#isi .ejb-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* EKUALISASI JUAL/BELI (SVD-NDS) developer 15 Des 2026 */#isi table.rfp.ejb th.ejb-m{background:#eef0f2!important;color:#2b3136!important}#isi table.rfp.ejb tbody td.ejb-e{background:#f6f7f8!important}#isi table.rfp.ejb :is(th,td).ejb-a{border-left:3px solid var(--line)}#isi table.rfp.ejb td.ejb-t{color:var(--bad);font-weight:700}#isi table.rfp.ejb td.ejb-y{color:var(--good);font-weight:650}#isi table.rfp.ejb td.ejb-k{color:var(--muted)}/* tabel rincian bertahap 200 baris (developer 15 Des 2026: halaman berat) */.rfp-blok:not([data-siap]) table.rfp tbody tr:nth-child(n+201),table.rfp tbody tr.lewat{display:none}.rfp-lagi{display:flex;gap:10px;justify-content:center;margin:12px 0 4px}.rfp-lagi[hidden]{display:none}#isi table.rfp.ejb :is(th,td).ejb-s{width:22px;min-width:22px;max-width:22px;padding:0!important;background:var(--panel)!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important}#isi table.rfp.ejb tbody tr:hover>td.ejb-s{background:var(--panel)!important}#isi .ejb-kotak{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:12px}#isi .ejb-kotak>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:118px}#isi .ejb-kotak :is(span,b,small){text-align:center!important;width:100%}#isi .ejb-kotak b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#isi .pts-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:760px){#isi .pts-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}#isi #konten .ejb-kotak .nds-nominal{text-align:center!important}@media(max-width:1100px){#isi .ejb-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <meta name="nds-desain" content="meraia-samudra-20261212">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1042,7 +1043,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', coretax_svarna:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', svarna_ppn:'receipt', rumah_jual:'receipt', nds_beli:'receipt', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_pph22:'scale'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', coretax_svarna:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', svarna_ppn:'receipt', rumah_jual:'receipt', nds_beli:'receipt', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_pph22:'scale', pickup_tanpa_scan:'truck'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1217,7 +1218,7 @@ function daftarPeriode() {
 }
 const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di atas, semua modul sebelumnya di MODUL LAMA */
   ['MONITOR',['monitor_retur']],
-  ['PENJUALAN',['rincian_jual','ringkas_jual','rretur_jual']],
+  ['PENJUALAN',['rincian_jual','ringkas_jual','rretur_jual','pickup_tanpa_scan']],
   ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','ekual_jb','rincian_jb']],
   ['BIAYA MARKETPLACE',['biaya_mp']],
   ['EKUALISASI',['ekual_pph22']],
@@ -1228,7 +1229,7 @@ const JUDUL_NDS={
   shopee:'Arus saldo Shopee',mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
   accurate:'Penjualan & pembelian NDS',ekualisasi:'Accurate ↔ Shopee',pajak_ekualisasi:'Accurate ↔ Coretax',
   pajak_status:'Setor dan lapor',pajak_kertas:'Kertas kerja SPT',pajak_impor:'Berkas impor Coretax',pajak_spt:'Daftar SPT',pajak_control:'Kontrol NDS ↔ Svarna',
-  rumah_jual:'Rumah penjualan',alur_svnds:'Alur Svarna–NDS',svarna_ppn:'Faktur Penjualan (Svarna)',nds_jual:'Faktur Penjualan (NDS)',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',rretur_beli:'Rincian Retur Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_pph22:'Ekualisasi PPh 22',monitor_retur:'Retur Penjualan',nds_beli:'Faktur Pembelian (NDS)',
+  rumah_jual:'Rumah penjualan',alur_svnds:'Alur Svarna–NDS',svarna_ppn:'Faktur Penjualan (Svarna)',nds_jual:'Faktur Penjualan (NDS)',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_pph22:'Ekualisasi PPh 22',monitor_retur:'Retur Penjualan',nds_beli:'Faktur Pembelian (NDS)',
   keputusan:'Perlu keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',posisi:'Piutang dan utang',retur:'Retur penjualan dan pembelian',bot:'Status bot'
 };
 const LAPORAN_TERKINI=new Set(['keputusan','audit','eksekutor','posisi','bot','pajak_spt','pickup_wms']);
@@ -2320,6 +2321,46 @@ const HALAMAN = {
   ringkas_jual() { return this._tabRincian('Ringkasan Penjualan','scale',()=>this._ringkasFaktur('jual'),()=>this._jalurJual()); },
   ringkas_beli() { return this._tabRincian('Ringkasan Pembelian','scale',()=>this._ringkasFaktur('beli'),()=>this._jalurBeli()); },
   rincian_jual() { return this._tabRincian('Rincian Faktur Penjualan','sheet',()=>this._rincianFaktur('jual'),()=>this._jalurJual()); },
+  /* PICKUP WMS TANPA SCAN (developer 15 Des 2026, menu PENJUALAN): Faktur Penjualan NDS yang sudah ada tetapi belum ada scan
+     pickup WMS. Sumber DATA.nds_jual.masa[].rincian (w kosong) + DATA.pickup_wms (gudang, picking list, scan CPLS). */
+  pickup_tanpa_scan() { return this._tabRincian('Pickup WMS tanpa scan','truck',()=>this._pickupTanpaScan(),()=>this._jalurPickupTanpaScan()); },
+  _dataPickupTanpaScan() {
+    const m=DATA.nds_jual?.masa?.[periodePilihan]; if(!m)return null;
+    const W=new Map((DATA.pickup_wms?.baris||[]).map(r=>[r.pesanan,r]));
+    return (m.rincian||[]).filter(x=>!x.w).map(x=>({...x,g:W.get(x.p)||null}))
+      .sort((a,b)=>(a.g?.gudang||'~').localeCompare(b.g?.gudang||'~')||a.t.localeCompare(b.t)||a.p.localeCompare(b.p));
+  },
+  _pickupTanpaScan() {
+    const JD='Pickup WMS tanpa scan', R=this._dataPickupTanpaScan();
+    if(!R)return kosong(JD+' untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    const tgl=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'—', a=v=>jml(Math.round(v||0));
+    const ket=`<p class="kecil">Faktur Penjualan NDS ${esc(namaMasa(periodePilihan))} yang sudah dibuat tetapi <b>belum ada scan pickup di WMS</b>. Aturan: faktur penjualan NDS wajib ada scan pickup WMS; gudang diminta input pickup susulan. Barang per pesanan diambil dari Bot WMS NDS (picking list & scan CPLS)${DATA.pickup_wms?.wms_ditarik?', ditarik '+esc(new Date(DATA.pickup_wms.wms_ditarik).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}))+' WIB':''}. Penyelesaian dan kartu keputusan ada di tab Jalur Penyelesaian.</p>`;
+    if(!R.length)return ket+'<p class="kecil">Semua Faktur Penjualan NDS masa ini sudah punya scan pickup WMS.</p>';
+    const grup={};for(const x of R)(grup[x.g?.gudang||'GUDANG BELUM TERBACA']??=[]).push(x);
+    const urut=Object.keys(grup).sort((p,q)=>grup[q].length-grup[p].length||p.localeCompare(q));
+    const tot=R.reduce((s,x)=>s+(x.h||0),0), tua=Math.max(...R.map(x=>x.g?.umur||0));
+    const kotak=`<div class="pj-angka rfp-kotak ejb-kotak pts-kotak"><div class="pj-setor"><span>Faktur tanpa scan pickup</span><b>${jml(R.length)}</b><small>${esc(namaMasa(periodePilihan))}</small></div><div><span>Nilai faktur</span><b>${rp(tot)}</b><small>harga input (termasuk PPN)</small></div><div><span>Gudang</span><b>${jml(urut.length)}</b><small>${esc(urut.join(', '))}</small></div><div><span>Umur tertua</span><b>${jml(tua)} hari</b><small>sejak diserahkan ke jasa kirim</small></div></div>`;
+    const brg=x=>x.g?.barang?.length?x.g.barang.map(([k,,q])=>`${esc(k)} × ${jml(q)}`).join('<br>'):esc(x.b||'—');
+    const tabel=urut.map(g=>{const rows=grup[g].map((x,i)=>`<tr><td>${jml(i+1)}</td><th scope="row">${esc(x.p)}</th><td class="utuh">${tgl(x.t)}</td><td>${esc(x.k)}</td><td class="utuh">${tgl(x.s)}</td><td>${x.g?jml(x.g.umur)+' hari':'—'}</td><td class="uraian">${brg(x)}</td><td>${esc(x.g?.picking||'—')}</td><td>${esc(x.g?.cpls||'—')}</td><td>${a(x.h)}</td><td><span class="pil peringatan"><i></i>MENUNGGU PICKUP SUSULAN</span></td></tr>`).join('');
+      const jg=grup[g].reduce((s,x)=>s+(x.h||0),0);
+      return bungkusTabel(`${g} · ${jml(grup[g].length)} faktur`,'<table>'+kepala(['No','Nomor faktur / pesanan','Tanggal faktur','Toko','Diserahkan (Shopee)','Umur','Barang × qty','Picking list','Scan CPLS','Harga input','Status'])+'<tbody>'+rows+`</tbody><tfoot><tr><th scope="row" colspan="9">Jumlah</th><td>${a(jg)}</td><td></td></tr></tfoot></table>`);}).join('');
+    return ket+kotak+tabel;
+  },
+  _jalurPickupTanpaScan() {
+    const R=this._dataPickupTanpaScan();
+    if(!R)return kosong('Jalur pickup WMS tanpa scan untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    const n=R.length, gd=[...new Set(R.map(x=>x.g?.gudang).filter(Boolean))];
+    const K='penjualan-nds-faktur-tanpa-pickup-wms', d=(DATA.keputusan?.butir||[]).find(b=>b.id===K), putus=!!d&&d.status&&d.status!=='menunggu';
+    const L=[
+      ['Periksa Faktur Penjualan NDS terhadap scan pickup WMS',true,`${jml((DATA.nds_jual?.masa?.[periodePilihan]?.rincian||[]).length)} faktur diperiksa, ${jml(n)} tanpa scan pickup`,null],
+      ['Bot menahan faktur baru sampai pickup WMS masuk',true,'penjaga pickup dipasang 14 Des 2026 (faktur baru tanpa pickup = ditahan)',null],
+      ['Keputusan developer untuk faktur yang sudah terlanjur dibuat',!n||putus,!n?'tidak ada faktur tanpa scan':putus?'sudah diputuskan':`${jml(n)} faktur menunggu keputusan`,K],
+      ['Daftar barang per gudang dikirim ke cabang untuk pickup susulan',!n,!n?'tidak ada':`${jml(n)} faktur di ${jml(gd.length)} gudang: ${gd.join(', ')}`,K],
+      ['Faktur tanpa scan pickup WMS = 0',!n,n?`${jml(n)} faktur tersisa`:'semua faktur sudah punya pickup WMS',null]
+    ].map(([teks,selesai,ket,kartu])=>({teks,selesai,ket,kartu}));
+    return this._jalurTabel(L,null,'Faktur Penjualan NDS '+esc(namaMasa(periodePilihan))+' yang belum punya scan pickup WMS.',
+      x=>x.selesai?(x.kartu&&putus?x.kartu:null):x.kartu||'!Menunggu pickup susulan dari gudang');
+  },
   /* sub modul Jalur Penyelesaian di Rincian Faktur Pembelian & Rincian Retur (developer 15 Des 2026) */
   _tabRincian(label, ikon, isi, jalur, lain=null) {
     const dasar='#'+MENU+'='+periodePilihan, bag=bagianRute;
