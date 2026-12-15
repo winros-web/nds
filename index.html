@@ -748,7 +748,7 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
 #isi .an-cat {font-size:12px;line-height:1.5;color:var(--an-quiet);margin:12px 0 0;max-width:88ch;text-transform:none}
 #isi .an-filter {display:flex;gap:5px;flex-wrap:wrap;margin:0 0 12px}
 /* dua kartu modul: Ekualisasi | Jalur Penyelesaian */
-#isi .dua-kartu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+#isi .dua-kartu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}#isi #konten nav.dua-kartu.tiga-kartu,nav.dua-kartu.tiga-kartu{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:790px){#isi #konten nav.dua-kartu.tiga-kartu,nav.dua-kartu.tiga-kartu{grid-template-columns:1fr}}#isi #konten table.rjb td.resi{white-space:nowrap;min-width:170px;text-align:center!important;font-variant-numeric:tabular-nums}
 #isi .dua-kartu a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--an-line);background:var(--an-panel);color:var(--an-accent);font-weight:750;font-size:15px;text-decoration:none}
 #isi .dua-kartu a svg{width:18px;height:18px}
 #isi .dua-kartu a[aria-current]{background:var(--an-accent);color:var(--an-panel);border-color:var(--an-accent)}
@@ -1359,7 +1359,7 @@ function saringRFP(blok){
   const f={};blok.querySelectorAll('[data-rfp]').forEach(e=>f[e.dataset.rfp]=e.value.trim().toLowerCase());
   const tot=Array(12).fill(0);let n=0,semua=0;
   blok.querySelectorAll('table.rfp tbody tr').forEach(tr=>{semua++;
-    const ok=(!f.p||tr.dataset.p.includes(f.p))&&(!f.t||tr.dataset.t===f.t)&&(!f.c||tr.dataset.c.toLowerCase()===f.c)&&(!f.kp||tr.dataset.kp.toLowerCase()===f.kp)&&(!f.ie||tr.dataset.ie.toLowerCase()===f.ie)&&(!f.k||(tr.dataset.k||'').toLowerCase()===f.k);
+    const ok=(!f.p||tr.dataset.p.includes(f.p))&&(!f.t||tr.dataset.t===f.t)&&(!f.c||tr.dataset.c.toLowerCase()===f.c)&&(!f.kp||tr.dataset.kp.toLowerCase()===f.kp)&&(!f.ie||tr.dataset.ie.toLowerCase()===f.ie)&&(!f.k||(tr.dataset.k||'').toLowerCase()===f.k)&&['ms','ds','ps'].every(k=>!f[k]||(tr.dataset[k]||'-')===f[k]);
     tr.hidden=!ok;if(ok){n++;tr.cells[0].textContent=jml(n);tr.querySelectorAll('td.no2').forEach(td=>td.textContent=jml(n));tr.dataset.v.split(',').forEach((v,i)=>tot[i]+=+v);}});
   blok.querySelectorAll('tfoot [data-tot]').forEach(td=>td.textContent=jml(tot[+td.dataset.tot]));
   const o=blok.querySelector('.rfp-jumlah');if(o)o.textContent=o.textContent.replace(/^[\d.]+ dari [\d.]+/,jml(n)+' dari '+jml(semua));
@@ -2308,11 +2308,12 @@ const HALAMAN = {
   ringkas_beli() { return this._tabRincian('Ringkasan Pembelian','scale',()=>this._ringkasFaktur('beli'),()=>this._jalurBeli()); },
   rincian_jual() { return this._tabRincian('Rincian Faktur Penjualan','sheet',()=>this._rincianFaktur('jual'),()=>this._jalurJual()); },
   /* sub modul Jalur Penyelesaian di Rincian Faktur Pembelian & Rincian Retur (developer 15 Des 2026) */
-  _tabRincian(label, ikon, isi, jalur) {
+  _tabRincian(label, ikon, isi, jalur, lain=null) {
     const dasar='#'+MENU+'='+periodePilihan, bag=bagianRute;
     const tab=(k,ik,l)=>`<a href="${dasar}${k?'~'+k:''}"${bag===k?' aria-current="page"':''}>${icon(ik)}${l}</a>`;
-    const nav=`<nav class="dua-kartu" aria-label="Isi modul">${tab('',ikon,label)}${tab('jalur','list-checks','Jalur Penyelesaian')}</nav>`;
-    return nav+(bag==='jalur'?jalur():isi());
+    /* lain = tab ketiga {k, ikon, label, isi} (developer 15 Des 2026: RINCIAN JUAL BELI di Ekualisasi Jual/Beli) */
+    const nav=`<nav class="dua-kartu${lain?' tiga-kartu':''}" aria-label="Isi modul">${tab('',ikon,label)}${lain?tab(lain.k,lain.ikon,lain.label):''}${tab('jalur','list-checks','Jalur Penyelesaian')}</nav>`;
+    return nav+(bag==='jalur'?jalur():lain&&bag===lain.k?lain.isi():isi());
   },
   _jalurTabel(P, lanjutan, pengantar, kep=()=>null) {
     if(!P||!P.length)return kosong('Jalur penyelesaian belum tersedia.');
@@ -2332,7 +2333,45 @@ const HALAMAN = {
   },
   /* EKUALISASI JUAL/BELI (SVD-NDS) - developer 15 Des 2026, menu PEMBELIAN: satu baris per pesanan, kiri Faktur Penjualan
      Svarna ke NDS, tengah MASA/DPP/PPN SAMA, kanan Faktur Pembelian NDS dari Svarna. Data DATA.ekual_jb (svarna_lapor_ppn.py). */
-  ekual_jb() { return this._tabRincian('Ekualisasi Jual/Beli','scale',()=>this._ekualJB(),()=>this._jalurEkualJB()); },
+  ekual_jb() { return this._tabRincian('Ekualisasi Jual/Beli','scale',()=>this._ekualJB(),()=>this._jalurEkualJB(),{k:'rincian',ikon:'sheet',label:'Rincian Jual Beli',isi:()=>this._rincianJB()}); },
+  /* RINCIAN JUAL BELI (developer 15 Des 2026): per pesanan, Faktur Penjualan Svarna | WMS diserahkan ke jasa | EKUALISASI |
+     Shopee diserahkan ke jasa | Faktur Pembelian NDS. Data DATA.ekual_jb (svarna_lapor_ppn.py: b, tr, kp, ie, w, s). */
+  _rincianJB() {
+    const JD='Rincian Jual Beli (SVD-NDS)', R=DATA.ekual_jb?.masa?.[periodePilihan];
+    if(!R)return kosong(JD+' untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    const a=v=>jml(Math.round(v||0)), tgl=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'-', strip='<td class="ejb-k">-</td>';
+    const SP='<td class="ejb-s" aria-hidden="true"></td>';
+    const hasil=x=>!x.sv?'HANYA NDS':!x.nd?'HANYA SVARNA':x.ms&&x.ds&&x.ps!=='TIDAK'?'SESUAI':'TIDAK SESUAI';
+    const yt=(v,bulat)=>v===null||v===undefined?'<td class="ejb-e ejb-k">-</td>':v?`<td class="ejb-e ejb-y">YA${bulat?'*':''}</td>`:'<td class="ejb-e ejb-t">TIDAK</td>';
+    const sisi=(f,pihak,no)=>f?`<td class="utuh">${tgl(f.t)}</td><td>${esc(pihak)}</td><td>${esc(no)}</td><td>${a(f.h)}</td><td>${a(f.b)}</td><td>${esc(f.tr||'-')}</td><td>${a(f.d)}</td><td>${f.kp?'YA':'TIDAK'}</td><td>${esc(f.ie||'-')}</td><td>${a(f.n)}</td><td>${a(f.j)}</td>`:strip.repeat(11);
+    const kirim=v=>v&&(v[0]||v[1])?`<td class="utuh">${tgl(v[0])}</td><td class="resi">${v[1]?esc(v[1]):'-'}</td>`:strip+strip;
+    const tot=Array(10).fill(0);R.forEach(x=>{['h','b','d','n','j'].forEach((k,i)=>{if(x.sv)tot[i]+=x.sv[k]||0;if(x.nd)tot[5+i]+=x.nd[k]||0;});});
+    const rows=R.map((x,i)=>{const sv=x.sv||{},nd=x.nd||{};
+      return `<tr data-p="${esc(x.p.toLowerCase())}" data-t="${esc((x.sv||x.nd).t)}" data-c="${esc(x.k||'')}" data-k="${hasil(x)}" data-ms="${x.ms==null?'-':x.ms?'ya':'tidak'}" data-ds="${x.ds==null?'-':x.ds?'ya':'tidak'}" data-ps="${x.ps==null?'-':x.ps==='TIDAK'?'tidak':'ya'}" data-v="${['h','b','d','n','j'].map(k=>Math.round(sv[k]||0)).concat(['h','b','d','n','j'].map(k=>Math.round(nd[k]||0))).join(',')}">`+
+        `<td>${jml(i+1)}</td>${sisi(x.sv,'NDS.'+(x.k||'-'),x.p)}${SP}${kirim(x.w)}${SP}`+
+        `${yt(x.ms)}${yt(x.ds)}${yt(x.ps===null||x.ps===undefined?null:x.ps!=='TIDAK',x.ps==='BULAT')}${SP}${kirim(x.s)}${SP}`+
+        `<td class="no2">${jml(i+1)}</td>${sisi(x.nd,'SVARNA DIPA',x.p)}</tr>`;}).join('');
+    const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, r2=' rowspan="2"', c2=' colspan="2"', c3=' colspan="3"', m=' class="ejb-m"';
+    const SH='<th class="ejb-s" rowspan="3" aria-hidden="true"></th>';
+    const kepala=(pihak)=>`${th('No',r2)}${th('Tanggal faktur',r2)}${th(pihak,r2)}${th('Nomor faktur',r2)}${th('Harga input',r2)}${th('Pembelian',c3)}${th('Pajak Pertambahan Nilai',c3)}${th('Sub total',r2)}`;
+    const bawah=`${th('Pembelian')}${th('Tarif DPP')}${th('DPP Nilai Lain')}${th('Kena PPN')}${th('Inc/Exc')}${th('PPN')}`;
+    const head=`<thead><tr><th colspan="12" class="rfp-judul">RINCIAN FAKTUR PENJUALAN SVARNA</th>${SH}<th colspan="2" class="rfp-judul">WMS</th>${SH}<th colspan="3" class="rfp-judul ejb-m">EKUALISASI JUAL BELI</th>${SH}<th colspan="2" class="rfp-judul">SHOPEE</th>${SH}<th colspan="12" class="rfp-judul">RINCIAN FAKTUR PEMBELIAN NDS</th></tr>`+
+      `<tr>${kepala('Pelanggan')}${th('Diserahkan ke jasa',c2)}<th scope="col" colspan="3" class="ejb-m">SVARNA VS NDS</th>${th('Diserahkan ke jasa',c2)}${kepala('Pemasok')}</tr>`+
+      `<tr>${bawah}${th('Tanggal')}${th('Nomor resi')}<th scope="col" class="ejb-m">Masa</th>${th('DPP',m)}${th('PPN',m)}${th('Tanggal')}${th('Nomor resi')}${bawah}</tr></thead>`;
+    const jum=o=>`<td data-tot="${o}">${a(tot[o])}</td><td data-tot="${o+1}">${a(tot[o+1])}</td><td></td><td data-tot="${o+2}">${a(tot[o+2])}</td><td></td><td></td><td data-tot="${o+3}">${a(tot[o+3])}</td><td data-tot="${o+4}">${a(tot[o+4])}</td>`;
+    const foot=`<tfoot><tr><th scope="row" colspan="4">Jumlah</th>${jum(0)}${SP}<td></td><td></td>${SP}<td class="ejb-e"></td><td class="ejb-e"></td><td class="ejb-e"></td>${SP}<td></td><td></td>${SP}<td></td><td></td><td></td><td></td>${jum(5)}</tr></tfoot>`;
+    const H=['SESUAI','TIDAK SESUAI','HANYA SVARNA','HANYA NDS'], n=k=>R.filter(x=>hasil(x)===k).length;
+    const uniq=k=>[...new Set(R.map(k).filter(Boolean))].sort();
+    const opsi=(l,arr,f=v=>v)=>`<option value="">Semua ${l}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(f(v))}</option>`).join('');
+    const saring=`<div class="rfp-saring" role="search" aria-label="Saring ${esc(JD)}">`+
+      `<label>Cari nomor faktur<input type="search" data-rfp="p" placeholder="ketik nomor..." autocomplete="off"></label>`+
+      `<label>Tanggal faktur<select data-rfp="t">${opsi('tanggal',uniq(x=>(x.sv||x.nd).t),v=>v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4))}</select></label>`+
+      ['ms','Masa sama','ds','DPP sama','ps','PPN sama'].reduce((o,v,i,A)=>i%2?o:o+`<label>${A[i+1]}<select data-rfp="${v}"><option value="">Semua</option><option value="ya">YA</option><option value="tidak">TIDAK</option><option value="-">- (satu sisi)</option></select></label>`,'')+
+      `<output class="rfp-jumlah" aria-live="polite">${jml(R.length)} dari ${jml(R.length)} pesanan</output>`+
+      `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="${esc('Rincian Jual Beli SVD-NDS '+periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
+    const ket=`<p class="kecil">Rincian per nomor pesanan ${esc(namaMasa(periodePilihan))}: Faktur Penjualan Svarna ke NDS (Accurate Svarna), tanggal dan nomor resi saat diserahkan ke jasa kirim menurut WMS (pickup View Monitoring) dan menurut Shopee (riwayat lacak), hasil ekualisasi, lalu Faktur Pembelian NDS dari Svarna (Accurate NDS). Pembelian = DPP 100% (harga sebelum PPN), DPP Nilai Lain = DPP 11/12. "-" = data belum ada. Diperbarui tiap jam, terakhir ${esc((DATA.ekual_jb?.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
+    return ket+`<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' pesanan',`<table class="rfp ejb rjb">${head}<tbody>${rows}</tbody>${foot}</table>`)+'</div>';
+  },
   /* Jalur penyelesaian EKUALISASI JUAL/BELI (developer 15 Des 2026), dihitung dari DATA.ekual_jb masa terpilih. */
   _jalurEkualJB() {
     const R=DATA.ekual_jb?.masa?.[periodePilihan];
@@ -2362,7 +2401,7 @@ const HALAMAN = {
       :`<td class="ejb-k${ka}">-</td>${nomor?'<td class="ejb-k">-</td>':''}<td class="ejb-k">-</td><td class="ejb-k">-</td><td class="ejb-k">-</td><td class="ejb-k">-</td>`;
     const tot=Array(8).fill(0); R.forEach(x=>{if(x.sv){tot[0]+=x.sv.h;tot[1]+=x.sv.d;tot[2]+=x.sv.n;tot[3]+=x.sv.j;}if(x.nd){tot[4]+=x.nd.h;tot[5]+=x.nd.d;tot[6]+=x.nd.n;tot[7]+=x.nd.j;}});
     const rows=R.map((x,i)=>{const sv=x.sv||{},nd=x.nd||{};
-      return `<tr data-p="${esc(x.p.toLowerCase())}" data-t="${esc((x.sv||x.nd).t)}" data-c="${esc(x.k||'')}" data-k="${hasil(x)}" data-v="${[sv.h,sv.d,sv.n,sv.j,nd.h,nd.d,nd.n,nd.j].map(v=>Math.round(v||0)).join(',')}">`+
+      return `<tr data-p="${esc(x.p.toLowerCase())}" data-t="${esc((x.sv||x.nd).t)}" data-c="${esc(x.k||'')}" data-k="${hasil(x)}" data-ms="${x.ms==null?'-':x.ms?'ya':'tidak'}" data-ds="${x.ds==null?'-':x.ds?'ya':'tidak'}" data-ps="${x.ps==null?'-':x.ps==='TIDAK'?'tidak':'ya'}" data-v="${[sv.h,sv.d,sv.n,sv.j,nd.h,nd.d,nd.n,nd.j].map(v=>Math.round(v||0)).join(',')}">`+
         `<td>${jml(i+1)}</td>${sisi(x.sv,x.p,'')}`+
         `<td class="ejb-s" aria-hidden="true"></td>${yt(x.ms)}${yt(x.ds)}${yt(x.ps===null||x.ps===undefined?null:x.ps!=='TIDAK',x.ps==='BULAT')}`+
         `<td class="ejb-s" aria-hidden="true"></td><td class="no2">${jml(i+1)}</td>${sisi(x.nd,x.p,'')}</tr>`;}).join('');
@@ -2382,8 +2421,7 @@ const HALAMAN = {
     const saring=`<div class="rfp-saring" role="search" aria-label="Saring ${esc(JD)}">`+
       `<label>Cari nomor faktur<input type="search" data-rfp="p" placeholder="ketik nomor..." autocomplete="off"></label>`+
       `<label>Tanggal faktur<select data-rfp="t">${opsi('tanggal',uniq(x=>(x.sv||x.nd).t),v=>v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4))}</select></label>`+
-      `<label>Toko<select data-rfp="c">${opsi('toko',uniq(x=>x.k))}</select></label>`+
-      `<label>Hasil<select data-rfp="k">${opsi('hasil',H.filter(n))}</select></label>`+
+      ['ms','Masa sama','ds','DPP sama','ps','PPN sama'].reduce((o,v,i,A)=>i%2?o:o+`<label>${A[i+1]}<select data-rfp="${v}"><option value="">Semua</option><option value="ya">YA</option><option value="tidak">TIDAK</option><option value="-">- (satu sisi)</option></select></label>`,'')+
       `<output class="rfp-jumlah" aria-live="polite">${jml(R.length)} dari ${jml(R.length)} pesanan</output>`+
       `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="${esc('Ekualisasi Jual Beli SVD-NDS '+periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
     const ket=`<p class="kecil">Faktur Penjualan Svarna ke NDS (Accurate Svarna) disandingkan dengan Faktur Pembelian NDS dari Svarna (Accurate NDS), satu baris per nomor pesanan, untuk faktur yang bertanggal ${esc(namaMasa(periodePilihan))} di salah satu sisi. MASA SAMA = bulan kedua faktur sama (beda tanggal di bulan yang sama tetap sesuai). DPP/PPN SAMA = DPP Nilai Lain 11/12 dan PPN kedua faktur sama. YA* = PPN beda Rp1 karena pembulatan Accurate NDS (diterima developer 14 Des 2026). "-" = faktur di sisi itu belum ada. Diperbarui tiap jam dari kedua Accurate, terakhir ${esc((DATA.ekual_jb?.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
