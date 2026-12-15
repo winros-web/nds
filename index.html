@@ -179,7 +179,7 @@ table.rfp th,table.rfp td{text-align:center;vertical-align:middle}table.rfp thea
 .rfp-saring .rfp-unduh{margin-left:auto;gap:6px}
 #isi .rfp-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .rfp-kotak>div,#isi .rfp-kotak :is(span,b,small){text-align:center!important}@media(max-width:1100px){#isi .rfp-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:790px){#isi .rfp-kotak{grid-template-columns:1fr}}
 #isi .mr-kotak{grid-template-columns:repeat(5,minmax(0,1fr))}#isi .pj-angka.mr-kotak .pj-setor b{color:var(--bad)}#isi table.mr td.uraian{white-space:normal;min-width:180px;text-align:left!important}#isi table.mr td.mr-periksa b{color:var(--bad)}#isi table.mr td.mr-lengkap b{color:var(--good)}@media(max-width:1100px){#isi .mr-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* EKUALISASI JUAL/BELI (SVD-NDS) developer 15 Des 2026 */#isi table.rfp.ejb th.ejb-m{background:#f4c7cd!important;color:#4a1820!important}#isi table.rfp.ejb :is(th,td).ejb-a{border-left:3px solid var(--line)}#isi table.rfp.ejb td.ejb-t{color:var(--bad);font-weight:700}#isi table.rfp.ejb td.ejb-y{color:var(--good);font-weight:650}#isi table.rfp.ejb td.ejb-k{color:var(--muted)}#isi .ejb-kotak{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:1100px){#isi .ejb-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* EKUALISASI JUAL/BELI (SVD-NDS) developer 15 Des 2026 */#isi table.rfp.ejb th.ejb-m{background:#cfe8d6!important;color:#123a22!important}#isi table.rfp.ejb :is(th,td).ejb-a{border-left:3px solid var(--line)}#isi table.rfp.ejb td.ejb-t{color:var(--bad);font-weight:700}#isi table.rfp.ejb td.ejb-y{color:var(--good);font-weight:650}#isi table.rfp.ejb td.ejb-k{color:var(--muted)}#isi .ejb-kotak{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:12px}#isi .ejb-kotak>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:118px}#isi .ejb-kotak :is(span,b,small){text-align:center!important;width:100%}#isi .ejb-kotak b{white-space:nowrap;font-variant-numeric:tabular-nums}#isi #konten .ejb-kotak .nds-nominal{text-align:center!important}@media(max-width:1100px){#isi .ejb-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <meta name="nds-desain" content="meraia-samudra-20261212">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2330,7 +2330,26 @@ const HALAMAN = {
   },
   /* EKUALISASI JUAL/BELI (SVD-NDS) - developer 15 Des 2026, menu PEMBELIAN: satu baris per pesanan, kiri Faktur Penjualan
      Svarna ke NDS, tengah MASA/DPP/PPN SAMA, kanan Faktur Pembelian NDS dari Svarna. Data DATA.ekual_jb (svarna_lapor_ppn.py). */
-  ekual_jb() { return this._tabRincian('Ekualisasi Jual/Beli','scale',()=>this._ekualJB(),()=>this._jalurBeli()); },
+  ekual_jb() { return this._tabRincian('Ekualisasi Jual/Beli','scale',()=>this._ekualJB(),()=>this._jalurEkualJB()); },
+  /* Jalur penyelesaian EKUALISASI JUAL/BELI (developer 15 Des 2026), dihitung dari DATA.ekual_jb masa terpilih. */
+  _jalurEkualJB() {
+    const R=DATA.ekual_jb?.masa?.[periodePilihan];
+    if(!R)return kosong('Jalur ekualisasi jual/beli untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    const dua=R.filter(x=>x.sv&&x.nd), hs=R.filter(x=>x.sv&&!x.nd).length, hn=R.filter(x=>!x.sv&&x.nd).length;
+    const bm=dua.filter(x=>!x.ms).length, bd=dua.filter(x=>!x.ds).length, bp=dua.filter(x=>x.ps==='TIDAK').length, bl=dua.filter(x=>x.ps==='BULAT').length;
+    let sd=0,sp=0; dua.forEach(x=>{sd+=(x.sv.d||0)-(x.nd.d||0);sp+=(x.sv.n||0)-(x.nd.n||0);});
+    const L=[
+      ['Tarik Faktur Penjualan Svarna dan Faktur Pembelian NDS per nomor pesanan',true,`${jml(R.length)} pesanan, ${jml(dua.length)} berpasangan`],
+      ['Setiap pesanan punya pasangan di Svarna dan NDS',!hs&&!hn,!hs&&!hn?'semua berpasangan':`${jml(hs)} hanya Svarna, ${jml(hn)} hanya NDS`],
+      ['Masa sama (beda tanggal di bulan yang sama tetap sesuai)',!bm,bm?`${jml(bm)} beda masa: faktur Svarna digeser ke masa NDS`:'semua masa sama'],
+      ['DPP Nilai Lain 11/12 sama',!bd,bd?`${jml(bd)} pesanan DPP beda`:'semua sama'],
+      ['PPN sama',!bp,(bp?`${jml(bp)} pesanan PPN beda`:'semua sama')+(bl?`; ${jml(bl)} beda Rp1 pembulatan Accurate NDS (diterima developer)`:'')],
+      ['Selisih DPP dan PPN pesanan berpasangan nol',Math.abs(sd)<1&&Math.abs(sp)<=bl+0.5,`selisih DPP ${rp(sd)}, PPN ${rp(sp)}`],
+      ['Ekualisasi jual/beli Svarna-NDS siap untuk lapor PPN',!hs&&!hn&&!bm&&!bd&&!bp,!hs&&!hn&&!bm&&!bd&&!bp?'siap':'menunggu langkah di atas']
+    ].map(([teks,selesai,ket])=>({teks,selesai,ket}));
+    return this._jalurTabel(L,null,'Ekualisasi Faktur Penjualan Svarna ke NDS dengan Faktur Pembelian NDS '+esc(namaMasa(periodePilihan))+', per nomor pesanan.',
+      x=>x.selesai?null:/^Setiap pesanan punya pasangan/.test(x.teks)?'!Ditunda developer: kelengkapan pasangan':/^Ekualisasi jual\/beli/.test(x.teks)?'!Menunggu langkah sebelumnya':null);
+  },
   _ekualJB() {
     const JD='Ekualisasi Jual/Beli (SVD-NDS)', R=DATA.ekual_jb?.masa?.[periodePilihan];
     if(!R)return kosong(JD+' untuk '+namaMasa(periodePilihan)+' belum tersedia.');
@@ -2355,7 +2374,7 @@ const HALAMAN = {
     const ARTI={'SESUAI':'masa, DPP dan PPN sama','TIDAK SESUAI':'beda masa, DPP atau PPN','HANYA SVARNA':'belum ada Faktur Pembelian NDS','HANYA NDS':'tanpa Faktur Penjualan Svarna'};
     const kotak=`<div class="pj-angka rfp-kotak ejb-kotak"><div><span>Pesanan masa ini</span><b>${jml(R.length)}</b><small>faktur bertanggal ${esc(namaMasa(periodePilihan))}</small></div>`+
       H.map(k=>`<div class="${k!=='SESUAI'&&n(k)?'pj-setor':''}"><span>${esc(k)}</span><b>${jml(n(k))}</b><small>${esc(ARTI[k])}</small></div>`).join('')+`</div>`+
-      `<div class="pj-angka rfp-kotak"><div><span>DPP Nilai Lain Svarna</span><b>${rp(tot[1])}</b><small>PPN keluaran Svarna ${rp(tot[2])}</small></div><div><span>DPP Nilai Lain NDS</span><b>${rp(tot[5])}</b><small>PPN masukan NDS ${rp(tot[6])}</small></div><div><span>Selisih DPP (Svarna - NDS)</span><b>${rp(tot[1]-tot[5])}</b><small>termasuk pesanan satu sisi</small></div><div><span>Selisih PPN (Svarna - NDS)</span><b>${rp(tot[2]-tot[6])}</b><small>${jml(bulat)} faktur beda Rp1 pembulatan</small></div></div>`;
+      `<div class="pj-angka rfp-kotak ejb-kotak"><div><span>DPP Nilai Lain Svarna</span><b>${rp(tot[1])}</b><small>PPN keluaran Svarna ${rp(tot[2])}</small></div><div><span>DPP Nilai Lain NDS</span><b>${rp(tot[5])}</b><small>PPN masukan NDS ${rp(tot[6])}</small></div><div><span>Selisih DPP (Svarna - NDS)</span><b>${rp(tot[1]-tot[5])}</b><small>termasuk pesanan satu sisi</small></div><div><span>Selisih PPN (Svarna - NDS)</span><b>${rp(tot[2]-tot[6])}</b><small>${jml(bulat)} faktur beda Rp1 pembulatan</small></div><div><span>Selisih sub total</span><b>${rp(tot[3]-tot[7])}</b><small>Svarna - NDS, termasuk PPN</small></div></div>`;
     const uniq=k=>[...new Set(R.map(k).filter(Boolean))].sort();
     const opsi=(l,arr,f=v=>v)=>`<option value="">Semua ${l}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(f(v))}</option>`).join('');
     const saring=`<div class="rfp-saring" role="search" aria-label="Saring ${esc(JD)}">`+
