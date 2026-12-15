@@ -2468,15 +2468,25 @@ const HALAMAN = {
     const NJ=DATA.nds_jual?.masa?.[M]?.rincian||[], tx=NJ.filter(x=>x.kp), lps=NJ.filter(x=>!x.kp);
     r.lepas={nA:lps.length,ppnA:Math.round(lps.reduce((s,x)=>s+(x.h||0),0)/1.11*11/12*0.12),nC:0,ppnC:0,ada:r.keluaran.ada,lepas:true};
     if(NJ.length)r.keluaran={...r.keluaran,nA:tx.length,ppnA:tx.reduce((s,x)=>s+(x.n||0),0)};
+    /* PPN masukan persediaan per faktur (developer 15 Des 2026 "ppn masukan sudah ekual"): sama dengan Rincian Faktur Pembelian -
+       PPN asli Faktur Pembelian NDS masa ini vs faktur pajak Coretax NDS (APPROVED/CREDITED) dengan referensi nomor pesanan yang sama.
+       Ini juga dasar PPN masukan di draf SPT BOT LAPOR PAJAK. */
+    const RB=DATA.rincian_beli?.masa?.[M]?.rincian||[], RC=RB.filter(x=>x.ct);
+    if(RB.length){r.persediaan={nA:RB.length,ppnA:RB.reduce((s,x)=>s+(x.n||0),0),nC:RC.length,ppnC:RC.reduce((s,x)=>s+(x.ct.n||0),0),ada:RC.length>0};
+      const MS0=['persediaan','layanan','iklan'];r.masukan={nA:null,ppnA:MS0.reduce((s,k)=>s+r[k].ppnA,0),nC:MS0.reduce((s,k)=>s+r[k].nC,0),ppnC:MS0.reduce((s,k)=>s+r[k].ppnC,0),ada:MS0.some(k=>r[k].ada)};}
     /* toleransi pembulatan: Rp1 per faktur pajak, minimal Rp10 */
     for(const k of Object.keys(r))r[k].tol=Math.max(10,r[k].nC||0);
     const angkaRp=s=>{const m=String(s).match(/(-?)Rp(-?)([\d.,]+)/);return m?(m[1]||m[2]?-1:1)*Number(m[3].replace(/[.,]/g,'')):0;};
     const J={};
     for(const x of botE)for(const m of String(x.ringkas||'').matchAll(/(\d{4}-\d\d): Accurate [^/]+\/ Coretax [^/]+\/ selisih [^/]+\/ terjelaskan ([^/]+)\/ sisa (\S+)/g))
       if(m[1]===M)J[KODE[x.kode]]={jelas:angkaRp(m[2]),sisa:angkaRp(m[3])};
+    /* persediaan sudah sama per faktur (beda pembulatan) -> selisih terjelaskan seluruhnya, temuan audit lama persediaan tidak dipakai */
+    const psama=r.persediaan.ada&&Math.abs(r.persediaan.ppnA-r.persediaan.ppnC)<=r.persediaan.tol;
+    if(psama)J.persediaan={jelas:r.persediaan.ppnA-r.persediaan.ppnC,sisa:0};
+    else if(J.persediaan&&r.persediaan.ada)J.persediaan.sisa=r.persediaan.ppnA-r.persediaan.ppnC-J.persediaan.jelas;
     const MS=['persediaan','layanan','iklan'], jm=f=>MS.some(k=>J[k])?MS.reduce((s,k)=>s+(J[k]?.[f]||0),0):undefined;
     J.masukan={jelas:jm('jelas'),sisa:jm('sisa')};
-    const sebab=botE.flatMap(x=>(x.temuan||[]).filter(t=>String(t.tanggal||'').startsWith(M)).map(t=>({...t,jk:KODE[x.kode]==='keluaran'&&/lepas/i.test(t.jenis||'')?'lepas':KODE[x.kode],bag:x.nama.replace(/^BOT AUDIT EKUALISASI /,'')})));
+    const sebab=botE.flatMap(x=>(x.temuan||[]).filter(t=>String(t.tanggal||'').startsWith(M)).map(t=>({...t,jk:KODE[x.kode]==='keluaran'&&/lepas/i.test(t.jenis||'')?'lepas':KODE[x.kode],bag:x.nama.replace(/^BOT AUDIT EKUALISASI /,'')}))).filter(t=>!(psama&&t.jk==='persediaan'));
     const jlp=sebab.filter(t=>t.jk==='lepas').reduce((s,t)=>s+(+t.nilai||0),0);
     if(J.keluaran){J.lepas={jelas:jlp,sisa:0};J.keluaran={jelas:J.keluaran.jelas-jlp,sisa:J.keluaran.sisa};}
     const lp=(DATA.lapor_pajak?.masa||[]).find(x=>x.masa===M), st=(lp?.status||[]).find(x=>x.jenis==='PPN');
