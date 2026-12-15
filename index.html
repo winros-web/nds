@@ -156,24 +156,6 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 .alur-ket{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 0 10px}
 .alur-ket i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .rumah-jejak small{font-size:10px;color:var(--muted);white-space:nowrap}
-/* RUMAH PENJUALAN bercabang (developer 14 Des 2026): batal sebelum pickup di bawah Pesanan Shopee,
-   setelah Penjualan NDS bercabang ke Faktur pajak gunggung (atas) dan Retur penjualan (bawah) */
-.rumah-alur.rj-peta{display:grid;grid-template-columns:repeat(3,minmax(100px,1fr)) 26px minmax(150px,1.2fr);grid-template-rows:auto auto;align-items:start}
-.rj-peta>.rumah{grid-row:1}
-.rj-peta>.rumah[data-rumah-jual="beli_nds"]::after{content:"";position:absolute;left:50%;right:0;top:59px;height:3px;background:var(--line)}
-.rj-kurung{grid-row:1;grid-column:4;position:relative;height:118px}
-.rj-kurung::before{content:"";position:absolute;left:0;width:13px;top:58px;height:3px;background:var(--line)}
-.rj-kurung::after{content:"";position:absolute;left:13px;right:0;top:21px;height:77px;border:3px solid var(--line);border-right:0;box-sizing:border-box}
-.rj-cabang{grid-row:1;grid-column:5;display:flex;flex-direction:column;justify-content:space-between;height:118px}
-.rumah.rumah-cab{flex:0 0 auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;height:44px;padding:0 12px 0 0;border-radius:22px;text-align:left}
-.rumah.rumah-cab::before{display:none}
-.rumah.rumah-cab b{font-size:20px;order:2}
-.rumah.rumah-cab i{order:1;width:18px;height:18px;flex:none}
-.rumah.rumah-cab span{order:3;text-align:left;max-width:150px}
-.rj-siku{grid-row:2;grid-column:1;margin-left:calc(50% - 1.5px);height:24px;border-left:3px solid var(--line);border-bottom:3px solid var(--line);margin-right:-12px}
-.rj-peta>.rumah.rj-batal{grid-row:2;grid-column:2/4;justify-self:start;margin-top:3px}
-.rj-batal.rumah.rumah-cab{padding-left:0}
-.rumah-jejak li.pisah{min-width:8px;border-left:1px solid var(--line);margin-left:2px}
 table.rfp th,table.rfp td{text-align:center;vertical-align:middle}table.rfp thead th{text-transform:uppercase}table.rfp th.rfp-judul{font-size:1.02em;letter-spacing:.04em}
 #isi table.rfp :is(th,td){text-align:center!important;vertical-align:middle}.rfp-saring{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 12px}.rfp-saring label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--muted)}.rfp-saring :is(input,select){min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:inherit;font-size:13px;min-width:150px}.rfp-jumlah{font-size:12.5px;font-weight:700;padding-bottom:9px}
 .rfp-saring .rfp-unduh{margin-left:auto;gap:6px}
@@ -1043,7 +1025,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', coretax_svarna:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', svarna_ppn:'receipt', rumah_jual:'receipt', nds_beli:'receipt', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', pickup_tanpa_scan:'truck'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', coretax_svarna:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', svarna_ppn:'receipt', nds_beli:'receipt', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', pickup_tanpa_scan:'truck'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1237,14 +1219,14 @@ const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di at
   ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','ekual_jb','rincian_jb']],
   ['BIAYA MARKETPLACE',['biaya_mp']],
   ['EKUALISASI',['ekual_ppn','ekual_pph22','ekual_pph23']],
-  ['MODUL LAMA',['alur_svnds','keputusan','rumah_jual','control','retur','shopee','mapping','accurate','nds_jual','nds_beli','ekualisasi','posisi','svarna_ppn','svarna','pajak_impor','coretax_svarna','pajak_ekualisasi','pajak_control','pajak_kertas','pajak_status','pajak_spt','ringkasan','penjualan','audit','eksekutor','jalur']]
+  ['MODUL LAMA',['alur_svnds','keputusan','control','retur','shopee','mapping','accurate','nds_jual','nds_beli','ekualisasi','posisi','svarna_ppn','svarna','pajak_impor','coretax_svarna','pajak_ekualisasi','pajak_control','pajak_kertas','pajak_status','pajak_spt','ringkasan','penjualan','audit','eksekutor','jalur']]
 ];
 const JUDUL_NDS={
   ringkasan:'Kontrol bulanan',penjualan:'Analisis penjualan',jalur:'Jalur penyelesaian',svarna:'Accurate ↔ Svarna',coretax_svarna:'Coretax Svarna ↔ NDS',
   shopee:'Arus saldo Shopee',mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
   accurate:'Penjualan & pembelian NDS',ekualisasi:'Accurate ↔ Shopee',pajak_ekualisasi:'Accurate ↔ Coretax',
   pajak_status:'Setor dan lapor',pajak_kertas:'Kertas kerja SPT',pajak_impor:'Berkas impor Coretax',pajak_spt:'Daftar SPT',pajak_control:'Kontrol NDS ↔ Svarna',
-  rumah_jual:'Rumah penjualan',alur_svnds:'Alur Svarna–NDS',svarna_ppn:'Faktur Penjualan (Svarna)',nds_jual:'Faktur Penjualan (NDS)',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_ppn:'Ekualisasi PPN',ekual_pph22:'Ekualisasi PPh 22',ekual_pph23:'PPh 23 Unifikasi',monitor_retur:'Retur Penjualan',nds_beli:'Faktur Pembelian (NDS)',
+  alur_svnds:'Alur Svarna–NDS',svarna_ppn:'Faktur Penjualan (Svarna)',nds_jual:'Faktur Penjualan (NDS)',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_ppn:'Ekualisasi PPN',ekual_pph22:'Ekualisasi PPh 22',ekual_pph23:'PPh 23 Unifikasi',monitor_retur:'Retur Penjualan',nds_beli:'Faktur Pembelian (NDS)',
   keputusan:'Perlu keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',posisi:'Piutang dan utang',retur:'Retur penjualan dan pembelian',bot:'Status bot'
 };
 const LAPORAN_TERKINI=new Set(['keputusan','audit','eksekutor','posisi','bot','pajak_spt','pickup_wms']);
@@ -1451,8 +1433,6 @@ for(const [id,step] of [['mundurBulan',1],['majuBulan',-1]])byId(id).onclick=()=
 byId('konten').addEventListener('click',e=>{
   const al=e.target.closest('button[data-alur]');
   if(al){alurPilih=al.dataset.alur;gambarMenu();byId('konten').querySelector(`[data-alur="${alurPilih}"]`)?.focus({preventScroll:true});return;}
-  const rj=e.target.closest('button[data-rumah-jual]');
-  if(rj){rumahJualPilih=rj.dataset.rumahJual;gambarMenu();byId('konten').querySelector(`[data-rumah-jual="${rumahJualPilih}"]`)?.focus({preventScroll:true});return;}
   const rm=e.target.closest('button[data-rumah]');
   if(rm){rumahPilih=rm.dataset.rumah;gambarMenu();byId('konten').querySelector(`[data-rumah="${rumahPilih}"]`)?.focus({preventScroll:true});return;}
   const cx=e.target.closest('button[data-ctx]');
@@ -1499,7 +1479,7 @@ const tokoBadge=t=>`<span class="store-id"><span class="store-initial" aria-hidd
 const bungkusTabel=(judul,isi,catatan='')=>`<section class="tabelwadah"><h3>${esc(judul)}</h3><div class="scroll" tabindex="0" role="region" aria-label="${esc(judul)}">${isi}</div>${catatan?'<p class="kecil">'+esc(catatan)+'</p>':''}</section>`;
 /* RUMAH RETUR (developer 14 Des 2026): tiap retur Shopee pindah dari rumah ke rumah begitu langkahnya selesai:
    retur Shopee -> retur penjualan NDS -> diterima WMS Svarna -> retur pembelian NDS -> nota retur Coretax. */
-let rumahPilih='', ctxPilih='', rumahJualPilih='', alurPilih='6A1';
+let rumahPilih='', ctxPilih='', alurPilih='6A1';
 const rumahRetur=()=>{
   const R=DATA.control_svarna?.rumah_retur;
   if(!R)return '';
@@ -2117,41 +2097,6 @@ const HALAMAN = {
   /* PEMBELIAN > FAKTUR PENJUALAN SVARNA LAPOR PPN (developer 14 Des 2026): faktur Svarna ke NDS dicek ke Shopee
      ((harga - voucher penjual) x 65%) dan scan pickup WMS; jalur penyelesaian + unduh sandingan template developer + rekap lapor PPN.
      Sumber DATA.svarna_ppn = BOT LAPOR PAJAK NDS/svarna_lapor_ppn.py (hanya-baca, Accurate dicocokkan langsung). */
-  /* PENJUALAN > RUMAH PENJUALAN (developer 14 Des 2026): tiap pesanan Shopee pindah rumah begitu langkahnya selesai:
-     Pesanan Shopee >> Pickup (scan WMS Svarna) >> Penjualan Svarna >> Pembelian NDS >> Penjualan NDS, lalu bercabang
-     ke Faktur pajak gunggung dan Retur penjualan; Batal sebelum pickup di bawah Pesanan Shopee. Bulan = pesanan dibuat
-     pada bulan itu; bulan lalu = posisi per akhir bulan (cut off), bulan berjalan = posisi terkini.
-     Sumber DATA.svarna_ppn.rumah_penjualan (BOT LAPOR PAJAK NDS/svarna_lapor_ppn.py, tiap 60 menit). */
-  rumah_jual() {
-    const R=DATA.svarna_ppn?.rumah_penjualan;
-    if(!R)return kosong('Data rumah penjualan belum tersedia.');
-    const lalu=periodePilihan&&periodePilihan<bulanKini();
-    const potong=lalu?(([y,m])=>new Date(Date.UTC(y,m,0)).toISOString().slice(0,10))(periodePilihan.split('-').map(Number)):'9999-12-31';
-    const URUT=['serah','jual_nds','beli_nds']; /* developer 14 Des 2026: mulai dari 'diserahkan ke jasa kirim' bulan ini; Pesanan Shopee, batal, Pickup WMS & Penjualan Svarna dibuang */
-    const ada=(b,k)=>b.l[k]&&(b.l[k][0]||'')<=potong;
-    const posisi=b=>{let r='serah';for(const k of URUT.slice(1))if(ada(b,k))r=k;return r;}; /* langkah terjauh yang sudah ada (data pickup kadang telat) */
-    const POS=R.baris.filter(b=>(b.l.serah?.[0]||'').slice(0,7)===periodePilihan).map(b=>({...b,rumah:posisi(b)}));
-    const CABANG=['gunggung','retur_jual'];
-    const sampai=k=>POS.filter(b=>ada(b,k)); /* angka = pesanan yang SUDAH sampai langkah itu */
-    const hitung=k=>sampai(k).length;
-    const ambil=k=>{const r=R.rumah.find(x=>x.kode===k);return r&&{...r,jumlah:hitung(k)};};
-    const alur=URUT.map(ambil).filter(Boolean), cab=CABANG.map(ambil).filter(Boolean), lain=null;
-    const semua=[...alur,...cab,...(lain?[lain]:[])];
-    if(!semua.some(r=>r.kode===rumahJualPilih&&r.jumlah))rumahJualPilih=(alur.slice(0,-1).find(r=>r.jumlah)||alur.find(r=>r.jumlah)||alur[0]).kode;
-    const tombol=(r,kls='')=>`<button type="button" class="rumah${kls}${r.kode===rumahJualPilih?' kini':''}${r.jumlah?'':' kosong'}" data-rumah-jual="${esc(r.kode)}" aria-pressed="${r.kode===rumahJualPilih}"><b>${jml(r.jumlah)}</b><i></i><span>${esc(r.judul)}</span></button>`;
-    const pita=`<div class="rumah-alur rj-peta" role="group" aria-label="Rumah penjualan">${alur.map(r=>tombol(r)).join('')}`+
-      (cab.length?`<span class="rj-kurung" aria-hidden="true"></span><div class="rj-cabang">${cab.map(r=>tombol(r,' rumah-cab')).join('')}</div>`:'')+
-      (lain?`<span class="rj-siku" aria-hidden="true"></span>${tombol(lain,' rumah-cab rj-batal')}`:'')+`</div>`;
-    const kini=semua.find(r=>r.kode===rumahJualPilih), B=sampai(rumahJualPilih);
-    const tg=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'2-digit'}):'';
-    const titik=(b,r)=>`<li class="${ada(b,r.kode)?'ada':''}${r.kode===b.rumah?' di-sini':''}" title="${esc(r.judul)}"><i></i><small>${ada(b,r.kode)?esc(tg(b.l[r.kode][0])):'—'}</small></li>`;
-    const jejak=b=>`<ol class="rumah-jejak">${alur.map(r=>titik(b,r)).join('')}<li class="pisah" aria-hidden="true"></li>${cab.map(r=>titik(b,r)).join('')}</ol>`;
-    const BATAS=500, tampil=B.slice(0,BATAS);
-    const baris=tampil.map(b=>`<tr><th scope="row">${esc(b.p)}</th><td>${esc(b.t)}</td><td class="utuh">${esc(tg(b.l.shopee[0]))}</td><td class="utuh">${jejak(b)}</td><td>${esc(b.s||'—')}</td><td>${b.n!=null?rp(b.n):'—'}</td></tr>`).join('');
-    const ket=kini.ket+'. Angka tiap rumah = jumlah pesanan yang sudah sampai langkah itu (diperbarui tiap 60 menit).'+(B.length>BATAS?` Tabel menampilkan ${jml(BATAS)} pesanan pertama dari ${jml(B.length)}.`:'');
-    return `<section class="tabelwadah rumah-wadah"><h3>Rumah penjualan NDS · ${jml(POS.length)} pesanan diserahkan ke jasa kirim ${esc(namaMasa(periodePilihan))}${lalu?' · cut off '+esc(tg(potong)):' · posisi terkini'}</h3>${pita}</section>`+
-      bungkusTabel(kini.judul+' · '+jml(B.length)+' pesanan',B.length?`<table>${kepala(['No pesanan','Toko','Pesanan dibuat','Jejak (diserahkan ke jasa kirim · penjualan NDS · pembelian NDS | FP gunggung · retur penjualan)','Status Shopee','Nilai pesanan'])}<tbody>${baris}</tbody></table>`:'<p class="kecil">Rumah ini kosong.</p>',ket);
-  },
   /* PEMBELIAN > ALUR SVARNA-NDS (developer 14 Des 2026): 10 langkah rancangan developer. 1 Shopee diserahkan ke jasa kirim
      >> 2 Faktur Penjualan NDS >> 3 Faktur Pembelian NDS (tanggal = penyerahan Shopee) >> 5 Ekualisasi << 4 Faktur Svarna
      ke NDS (tanggal pickup WMS) >> 6 Jalur keputusan (6A kategori, keputusan, 6B dijalankan) >> 7 Svarna FINAL >> 8 rekap
@@ -2178,7 +2123,7 @@ const HALAMAN = {
       'Developer memilih nomor pilihan per kategori (sebut kode, mis. "K1 pilih 1"); bot baru mengubah Accurate sesudah keputusan tercatat.'):'<section class="tabelwadah"><p class="kecil">Tidak ada yang perlu diputuskan pada langkah ini.</p></section>';
     const BATAS=100;
     const rinci=kat.map(k=>bungkusTabel(k.kode+' · '+k.judul+' · '+jml(k.jumlah)+' pesanan',`<table>${kepala(['No pesanan','Toko','Diserahkan (Shopee)','Penjualan NDS','Pembelian NDS','Penjualan Svarna','Scan pickup WMS','Keterangan'])}<tbody>${k.baris.slice(0,BATAS).map(b=>`<tr><th scope="row">${esc(b.pesanan)}</th><td>${esc(b.toko)}</td><td class="utuh">${tg(b.serah)}</td><td class="utuh">${tg(b.jual_nds)}</td><td class="utuh">${tg(b.beli_nds)}</td><td class="utuh">${tg(b.jual_svarna)}</td><td class="utuh">${tg(b.pickup)}</td><td class="uraian">${esc(b.ket)}</td></tr>`).join('')}</tbody></table>`,k.jumlah>BATAS?`Tabel menampilkan ${jml(BATAS)} pesanan pertama dari ${jml(k.jumlah)}.`:'')).join('');
-    const TERKAIT={'1':['rumah_jual','pickup_wms','control','retur'],'2':['nds_jual','accurate','ekualisasi'],'3':['nds_beli'],'4':['svarna_ppn'],'5':['svarna'],'6':['keputusan'],'6A1':['keputusan'],'6A2':['keputusan'],'6B':['eksekutor'],'7':['svarna_ppn'],'8':['pajak_impor'],'9':['pajak_impor'],'10':['coretax_svarna'],'10A':['pajak_ekualisasi'],'10B':['pajak_control']}[alurPilih]||[];
+    const TERKAIT={'1':['pickup_wms','control','retur'],'2':['nds_jual','accurate','ekualisasi'],'3':['nds_beli'],'4':['svarna_ppn'],'5':['svarna'],'6':['keputusan'],'6A1':['keputusan'],'6A2':['keputusan'],'6B':['eksekutor'],'7':['svarna_ppn'],'8':['pajak_impor'],'9':['pajak_impor'],'10':['coretax_svarna'],'10A':['pajak_ekualisasi'],'10B':['pajak_control']}[alurPilih]||[];
     const buka=TERKAIT.length?`<p class="alur-buka">Buka menu: ${TERKAIT.map(k=>`<a href="#${k}${LAPORAN_TERKINI.has(k)?'':'='+esc(periodePilihan)}">${esc(JUDUL_NDS[k])}</a>`).join('')}</p>`:'';
     return peta+`<section class="tabelwadah"><h3>${esc(alurPilih.replace(/A[12]$/,'A'))} · ${esc(x.judul)}</h3><p>${esc(x.isi)}${x.ket?' · '+esc(x.ket):''}</p>${buka}${x.berkas?`<p><a class="unduh" href="#" data-f="${esc(x.berkas)}">${esc(x.berkas.split('/').pop().replace(/\.xlsx$/,''))}</a></p><p class="kecil">Sandingan per baris, kunci = nomor pesanan. Faktur pajak yang dibatalkan tidak dihitung (dicatat di kolom keterangan); kolom selisih memakai rumus Excel.</p>`:''}</section>`+ringkas+rinci;
   },
