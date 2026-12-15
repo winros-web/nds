@@ -1042,7 +1042,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', coretax_svarna:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', svarna_ppn:'receipt', rumah_jual:'receipt', nds_beli:'receipt', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', monitor_retur:'activity', ekual_jb:'scale'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', shopee:'wallet', ekualisasi:'scale', mapping:'receipt', control:'activity', retur:'package', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_impor:'upload', pajak_spt:'landmark',pajak_control:'scale', coretax_svarna:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', svarna_ppn:'receipt', rumah_jual:'receipt', nds_beli:'receipt', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1218,7 +1218,7 @@ function daftarPeriode() {
 const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di atas, semua modul sebelumnya di MODUL LAMA */
   ['MONITOR',['monitor_retur']],
   ['PENJUALAN',['rincian_jual','ringkas_jual','rretur_jual']],
-  ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','ekual_jb']],
+  ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','ekual_jb','rincian_jb']],
   ['MODUL LAMA',['alur_svnds','keputusan','bot','rumah_jual','pickup_wms','control','retur','shopee','mapping','accurate','nds_jual','nds_beli','ekualisasi','posisi','svarna_ppn','svarna','pajak_impor','coretax_svarna','pajak_ekualisasi','pajak_control','pajak_kertas','pajak_status','pajak_spt','ringkasan','penjualan','audit','eksekutor','jalur']]
 ];
 const JUDUL_NDS={
@@ -1226,7 +1226,7 @@ const JUDUL_NDS={
   shopee:'Arus saldo Shopee',mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
   accurate:'Penjualan & pembelian NDS',ekualisasi:'Accurate ↔ Shopee',pajak_ekualisasi:'Accurate ↔ Coretax',
   pajak_status:'Setor dan lapor',pajak_kertas:'Kertas kerja SPT',pajak_impor:'Berkas impor Coretax',pajak_spt:'Daftar SPT',pajak_control:'Kontrol NDS ↔ Svarna',
-  rumah_jual:'Rumah penjualan',alur_svnds:'Alur Svarna–NDS',svarna_ppn:'Faktur Penjualan (Svarna)',nds_jual:'Faktur Penjualan (NDS)',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',rretur_beli:'Rincian Retur Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',monitor_retur:'Retur Penjualan',nds_beli:'Faktur Pembelian (NDS)',
+  rumah_jual:'Rumah penjualan',alur_svnds:'Alur Svarna–NDS',svarna_ppn:'Faktur Penjualan (Svarna)',nds_jual:'Faktur Penjualan (NDS)',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',rretur_beli:'Rincian Retur Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Jual Beli (SVD-NDS)',monitor_retur:'Retur Penjualan',nds_beli:'Faktur Pembelian (NDS)',
   keputusan:'Perlu keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',posisi:'Piutang dan utang',retur:'Retur penjualan dan pembelian',bot:'Status bot'
 };
 const LAPORAN_TERKINI=new Set(['keputusan','audit','eksekutor','posisi','bot','pajak_spt','pickup_wms']);
@@ -2339,7 +2339,9 @@ const HALAMAN = {
   },
   /* EKUALISASI JUAL/BELI (SVD-NDS) - developer 15 Des 2026, menu PEMBELIAN: satu baris per pesanan, kiri Faktur Penjualan
      Svarna ke NDS, tengah MASA/DPP/PPN SAMA, kanan Faktur Pembelian NDS dari Svarna. Data DATA.ekual_jb (svarna_lapor_ppn.py). */
-  ekual_jb() { return this._tabRincian('Ekualisasi Jual/Beli','scale',()=>this._ekualJB(),()=>this._jalurEkualJB(),{k:'rincian',ikon:'sheet',label:'Rincian Jual Beli',isi:()=>this._rincianJB()}); },
+  ekual_jb() { return this._tabRincian('Ekualisasi Jual/Beli','scale',()=>this._ekualJB(),()=>this._jalurEkualJB()); },
+  /* developer 15 Des 2026: RINCIAN JUAL BELI jadi sub modul PEMBELIAN sendiri (sebelumnya tab di Ekualisasi Jual/Beli) */
+  rincian_jb() { return this._tabRincian('Rincian Jual Beli','sheet',()=>this._rincianJB(),()=>this._jalurEkualJB()); },
   /* RINCIAN JUAL BELI (developer 15 Des 2026): per pesanan, Faktur Penjualan Svarna | WMS diserahkan ke jasa | EKUALISASI |
      Shopee diserahkan ke jasa | Faktur Pembelian NDS. Data DATA.ekual_jb (svarna_lapor_ppn.py: b, tr, kp, ie, w, s). */
   _rincianJB() {
