@@ -1214,12 +1214,12 @@ function daftarPeriode() {
   return [...mas].filter(validMasa).sort();
 }
 const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di atas, semua modul sebelumnya di MODUL LAMA */
-  ['MONITOR',['monitor_retur','pickup_wms','pickup_tanpa_scan','bot']],
+  ['MONITOR',['monitor_retur','pickup_wms','pickup_tanpa_scan','control','bot']],
   ['PENJUALAN',['rincian_jual','ringkas_jual','rretur_jual']],
   ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','ekual_jb','rincian_jb']],
   ['BIAYA MARKETPLACE',['biaya_mp']],
   ['EKUALISASI',['ekual_ppn','ekual_pph22','ekual_pph23']],
-  ['MODUL LAMA',['alur_svnds','keputusan','control','retur','shopee','mapping','accurate','nds_jual','nds_beli','ekualisasi','posisi','svarna_ppn','svarna','pajak_impor','coretax_svarna','pajak_ekualisasi','pajak_control','pajak_kertas','pajak_status','pajak_spt','ringkasan','penjualan','audit','eksekutor','jalur']]
+  ['MODUL LAMA',['alur_svnds','keputusan','retur','shopee','mapping','accurate','nds_jual','nds_beli','ekualisasi','posisi','svarna_ppn','svarna','pajak_impor','coretax_svarna','pajak_ekualisasi','pajak_control','pajak_kertas','pajak_status','pajak_spt','ringkasan','penjualan','audit','eksekutor','jalur']]
 ];
 const JUDUL_NDS={
   ringkasan:'Kontrol bulanan',penjualan:'Analisis penjualan',jalur:'Jalur penyelesaian',svarna:'Accurate ↔ Svarna',coretax_svarna:'Coretax Svarna ↔ NDS',
