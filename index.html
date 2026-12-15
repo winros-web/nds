@@ -2484,6 +2484,8 @@ const HALAMAN = {
     const psama=r.persediaan.ada&&Math.abs(r.persediaan.ppnA-r.persediaan.ppnC)<=r.persediaan.tol;
     if(psama)J.persediaan={jelas:r.persediaan.ppnA-r.persediaan.ppnC,sisa:0};
     else if(J.persediaan&&r.persediaan.ada)J.persediaan.sisa=r.persediaan.ppnA-r.persediaan.ppnC-J.persediaan.jelas;
+    /* biaya layanan/iklan Shopee: selisih dalam toleransi pembulatan (SAMA = YA) -> terjelaskan seluruhnya, sisa 0 (developer 15 Des 2026) */
+    for(const k of ['layanan','iklan'])if(r[k].ada&&Math.abs(r[k].ppnA-r[k].ppnC)<=r[k].tol)J[k]={jelas:r[k].ppnA-r[k].ppnC,sisa:0};
     const MS=['persediaan','layanan','iklan'], jm=f=>MS.some(k=>J[k])?MS.reduce((s,k)=>s+(J[k]?.[f]||0),0):undefined;
     J.masukan={jelas:jm('jelas'),sisa:jm('sisa')};
     const sebab=botE.flatMap(x=>(x.temuan||[]).filter(t=>String(t.tanggal||'').startsWith(M)).map(t=>({...t,jk:KODE[x.kode]==='keluaran'&&/lepas/i.test(t.jenis||'')?'lepas':KODE[x.kode],bag:x.nama.replace(/^BOT AUDIT EKUALISASI /,'')}))).filter(t=>!(psama&&t.jk==='persediaan'));
