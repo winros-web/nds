@@ -3011,13 +3011,6 @@ const HALAMAN = {
       const st=tutup<kini?'CLOSING':tutup===kini?'CLOSING HARI INI':'BERJALAN';
       return {k,tutup,f:w.f,r:w.r,tf,tr,tb,net,harus,kum,st};});
     _MG.M=M;_MG.F=F;_MG.kini=kini;_MG.diambil=D.diambil||'';
-    const tutupTerakhir=[...M].reverse().find(m=>m.st==='CLOSING'), jalan=M.find(m=>m.st!=='CLOSING');
-    const kotak=`<div class="pj-angka rfp-kotak tb-kotak">`+
-      (tutupTerakhir?`<div class="pj-setor"><span>Bayar ke Svarna · closing Minggu ${esc(tg(tutupTerakhir.tutup))}</span><b>${rp(tutupTerakhir.harus)}</b><small>${pendek(tutupTerakhir.k)} – ${pendek(tutupTerakhir.tutup)}: ${jml(tutupTerakhir.f.length)} faktur, ${jml(tutupTerakhir.r.length)} PRT</small></div>`:'')+
-      (jalan?`<div><span>Minggu berjalan (sementara)</span><b>${rp(jalan.harus)}</b><small>${pendek(jalan.k)} – ${pendek(jalan.tutup)}, closing Minggu ${esc(tg(jalan.tutup))}</small></div>`:'')+
-      (tutupTerakhir?`<div class="pj-setor"><span>Belum dibayar s.d. closing ${esc(tg(tutupTerakhir.tutup))}</span><b>${rp(tutupTerakhir.kum)}</b><small>semua minggu yang sudah closing</small></div>`:'')+
-      `<div><span>Total belum dibayar (termasuk minggu berjalan)</span><b>${rp(kum)}</b><small>${jml(M.length)} minggu sejak ${esc(tg(M[0].k))}</small></div>`+
-      `<div><span>Sudah dibayar ke Svarna</span><b>${rp(M.reduce((t,m)=>t+m.tb,0))}</b><small>${M.some(m=>m.tb)?'lewat Pembayaran Pembelian':'belum ada pembayaran'}</small></div></div>`;
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, kls=st=>st==='CLOSING'?'tb-lunas':'tb-belum';
     const rows=[...M].reverse().map((m,i)=>`<tr data-p="${m.k}" data-t="" data-c="" data-v="${[m.tf,m.tr,m.net,m.tb,m.harus].map(v=>Math.round(v)).join(',')}">`+
       `<td>${jml(i+1)}</td><td class="utuh">${pendek(m.k)} – ${pendek(m.tutup)}</td><td class="utuh">${tg(m.k)}</td><td class="utuh">${tg(m.tutup)}</td>`+
@@ -3038,7 +3031,7 @@ const HALAMAN = {
       const tp=m.r.length?`<h4>Retur Pembelian yang memotong tagihan minggu ini</h4><div class="scroll" tabindex="0"><table>${kepala(['Nomor PRT','Tanggal PRT','Faktur asal','Tanggal faktur asal','Nilai retur'])}<tbody>${m.r.slice().sort((p,q)=>p.t<q.t?-1:1).map(x=>{const fa=F.find(y=>y.p===x.f);return `<tr><th scope="row">${esc(x.p)}</th><td class="utuh">${tg(x.t)}</td><td>${esc(x.f||'—')}</td><td class="utuh">${fa?tg(fa.t):'—'}</td><td>${a(x.h)}</td></tr>`;}).join('')}</tbody></table></div>`:'';
       return `<details class="kep-rinci tb-minggu" data-toko="minggu-${m.k}"><summary>${icon('calendar')}${pendek(m.k)} – ${pendek(m.tutup)} · ${esc(m.st)} · harus dibayar ${rp(m.harus)}</summary><div class="kep-rinci-isi"><div class="mg-alat"><button type="button" class="unduh" data-mg-surat="${m.k}">${icon('receipt')}Surat tagihan resmi untuk Svarna (PDF)</button><button type="button" class="unduh" data-mg-xlsx="${m.k}">${icon('download')}Excel rincian faktur &amp; PRT</button>${m.st==='CLOSING'?'':'<span class="kecil">minggu belum closing: surat bertanda SEMENTARA</span>'}</div>${tt}${tp}</div></details>`;}).join('');
     const ket=`<p class="kecil">Rekap tagihan Svarna ke NDS per minggu untuk pembayaran. Minggu = Senin s.d. Minggu; <b>closing setiap hari Minggu</b>: semua Faktur Pembelian NDS dan Retur Pembelian (PRT) bertanggal minggu itu dijumlah, lalu dibayar ke Svarna. PRT atas faktur minggu sebelumnya memotong tagihan minggu PRT dibuat. Rekap ini mencakup semua bulan (tidak ikut pilihan bulan). Posisi ${esc(tg(kini))}.</p>`;
-    return ket+kotak+tabel+`<section class="tabelwadah"><h3>Rincian per minggu</h3><p class="kecil">Tombol <b>Rincian</b> di kolom paling kanan membuka minggu itu di sini. Di dalamnya ada <b>surat tagihan resmi</b> untuk dikirim ke Svarna (simpan sebagai PDF) dan Excel rincian faktur &amp; PRT.</p>${rinci}</section>`;
+    return ket+tabel+`<section class="tabelwadah"><h3>Rincian per minggu</h3><p class="kecil">Tombol <b>Rincian</b> di kolom paling kanan membuka minggu itu di sini. Di dalamnya ada <b>surat tagihan resmi</b> untuk dikirim ke Svarna (simpan sebagai PDF) dan Excel rincian faktur &amp; PRT.</p>${rinci}</section>`;
   },
   _tagihanBeli() {
     const D=DATA.tagihan_beli, R=D?.masa?.[periodePilihan];
