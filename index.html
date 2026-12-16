@@ -2947,8 +2947,7 @@ const HALAMAN = {
      (Utang Usaha 210101). Data DATA.tagihan_beli (bangun_data.py baca_tagihan_beli, salinan Bot Accurate NDS). */
   tagihan_beli() {
     return this._tabRincian('Tagihan Pembelian','wallet',()=>this._tagihanBeli(),
-      ()=>this._jalurTabel(DATA.tagihan_beli?.jalur,null,'Tagihan Svarna ke NDS diperiksa langsung ke salinan Accurate NDS (semua masa): daftar hutang, potongan Retur Pembelian, saldo Utang Usaha di neraca, dan pembayaran.',x=>x.selesai?null:/Pembayaran/.test(x.teks)?'!Menunggu developer: jadwal dan rekening pembayaran ke Svarna':null),
-      {k:'minggu',ikon:'calendar',label:'Rekap Mingguan',isi:()=>this._rekapMinggu()});
+      ()=>this._jalurTabel(DATA.tagihan_beli?.jalur,null,'Tagihan Svarna ke NDS diperiksa langsung ke salinan Accurate NDS (semua masa): daftar hutang, potongan Retur Pembelian, saldo Utang Usaha di neraca, dan pembayaran.',x=>x.selesai?null:/Pembayaran/.test(x.teks)?'!Menunggu developer: jadwal dan rekening pembayaran ke Svarna':null));   /* tab Rekap Mingguan dihapus (developer 16 Des 2026): rekap + Rincian kwitansi ada di tab Tagihan Pembelian */
   },
   /* REKAP TAGIHAN MINGGUAN (developer 16 Des 2026 "rekap tagihan untuk dibayar ke Svarna per minggu, setiap hari Minggu closing
      transaksi"): minggu = Senin s.d. Minggu, closing hari Minggu. Tagihan minggu = Faktur Pembelian NDS bertanggal minggu itu
@@ -3007,7 +3006,7 @@ const HALAMAN = {
     /* umur tagihan: SEMUA masa yang belum lunas, dihitung dari tanggal faktur (termin C.O.D = jatuh tempo hari itu juga) */
     const semua=Object.values(D.masa).flat().filter(x=>x.sisa>0);
     const KEL=[['0–30 hari',0,30],['31–60 hari',31,60],['61–90 hari',61,90],['Lebih dari 90 hari',91,1e9]];
-    /* TABEL MINGGUAN DI TAGIHAN (developer 16 Des 2026): kotak umur diganti rekap per minggu (closing Minggu), sama dengan tab Rekap Mingguan */
+    /* TABEL MINGGUAN DI TAGIHAN (developer 16 Des 2026): kotak umur diganti rekap per minggu (closing Minggu), tombol Rincian membuka kwitansi di pop-up */
     this._rekapMinggu();
     const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], pendek=v=>+v.slice(8,10)+' '+BLN[+v.slice(5,7)-1];
     const MG=[...(_MG.M||[])].reverse(), thm=l=>`<th scope="col">${esc(l)}</th>`;
