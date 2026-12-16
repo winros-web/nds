@@ -1635,7 +1635,7 @@ function _mgToko(m){const asal=new Map(_MG.F.map(x=>[x.p,x.toko])),toko={};
   m.r.forEach(x=>{const k=asal.get(x.f)||'—',t=toko[k]||(toko[k]={n:0,v:0,rn:0,rv:0});t.rn++;t.rv+=x.h||0;});
   return Object.entries(toko).sort((p,q)=>p[0]<q[0]?-1:1);}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mg-buka]');if(!b)return;
-  const d=document.querySelector(`details[data-toko="minggu-${b.dataset.mgBuka}"]`);if(!d)return;
+  const d=document.querySelector(`details[data-toko="minggu-${b.dataset.mgBuka}"]`);if(!d){_mgPopup(b.dataset.mgBuka);return;}
   d.open=true;_mgMuatKw(d);d.scrollIntoView({behavior:'smooth',block:'start'});d.querySelector('summary')?.focus({preventScroll:true});});
 /* kwitansi di dalam details dirender saat dibuka (iframe srcdoc, gaya kertas tidak bercampur gaya dashboard) */
 function _mgMuatKw(d){const f=d.querySelector('iframe.kw-bingkai');if(!f||f.srcdoc)return;const m=_MG.M.find(y=>'minggu-'+y.k===d.dataset.toko);if(!m)return;
@@ -1722,6 +1722,23 @@ ${sementara?`<div class="sementara">SEMENTARA — MINGGU INI BELUM CLOSING (CLOS
 ${isi}${catatan}<div class="kw-perincian">PERINCIAN</div>${rinci}</div>`;
 }
 const _mgKwDok=(m,alat)=>`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Kwitansi Tagihan Svarna ke NDS ${_mgTg(m.k).replace(/\//g,'-')} sd ${_mgTg(m.tutup).replace(/\//g,'-')}</title><style>${_KW_CSS}</style></head><body>${alat?'<div class="alat"><button type="button" id="cetak">Cetak / Simpan sebagai PDF</button> &nbsp; pilih tujuan <b>Simpan sebagai PDF</b></div>':''}${_mgKwitansi(m)}</body></html>`;
+/* RINCIAN DI TAB TAGIHAN (developer 16 Des 2026): kwitansi tagihan minggu itu tampil di jendela pop-up */
+function _mgPopup(k){
+  const m=_MG.M.find(x=>x.k===k);if(!m)return;
+  let d=document.getElementById('mgDialog');
+  if(!d){d=document.createElement('dialog');d.id='mgDialog';d.className='bukti-dialog';
+    d.innerHTML='<div class="bukti-kepala"><h2 id="mgJudul"></h2><button type="button" class="unduh" id="mgCetak">Cetak / PDF</button><button type="button" class="unduh" id="mgXlsx">Excel</button><button type="button" class="unduh" id="mgTutup" aria-label="Tutup">Tutup</button></div><div class="bukti-isi" id="mgIsi"></div>';
+    d.setAttribute('aria-labelledby','mgJudul');document.body.append(d);
+    d.querySelector('#mgTutup').onclick=()=>d.close();
+    d.addEventListener('click',e=>{if(e.target===d)d.close();});
+    d.addEventListener('close',()=>{d.querySelector('#mgIsi').innerHTML='';});}
+  d.querySelector('#mgJudul').textContent='Kwitansi tagihan · '+_mgTg(m.k)+' s.d. '+_mgTg(m.tutup)+(m.st==='CLOSING'?'':' · sementara');
+  d.querySelector('#mgCetak').onclick=()=>_mgSurat(k);
+  d.querySelector('#mgXlsx').dataset.mgXlsx=k;
+  const f=document.createElement('iframe');f.title='Kwitansi tagihan minggu '+_mgTg(m.k)+' s.d. '+_mgTg(m.tutup);f.style.background='#fff';f.srcdoc=_mgKwDok(m,false);
+  d.querySelector('#mgIsi').replaceChildren(f);
+  if(!d.open)d.showModal();
+}
 function _mgSurat(k){
   const m=_MG.M.find(x=>x.k===k);if(!m)return;
   const html=_mgKwDok(m,true), w=window.open('','_blank');
@@ -2994,10 +3011,10 @@ const HALAMAN = {
     this._rekapMinggu();
     const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], pendek=v=>+v.slice(8,10)+' '+BLN[+v.slice(5,7)-1];
     const MG=[...(_MG.M||[])].reverse(), thm=l=>`<th scope="col">${esc(l)}</th>`;
-    const umur=MG.length?bungkusTabel('Rekap tagihan per minggu · closing setiap hari Minggu',`<table class="rfp tb-minggu-ringkas"><thead><tr>${['No','Minggu','Tanggal mulai (Senin)','Tanggal closing (Minggu)','Jumlah faktur','Total faktur pembelian','Total retur pembelian','Total harus dibayar','Status'].map(thm).join('')}</tr></thead><tbody>`+
-      MG.map((m,i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${pendek(m.k)} – ${pendek(m.tutup)}</td><td class="utuh">${tgl(m.k)}</td><td class="utuh">${tgl(m.tutup)}</td><td>${jml(m.f.length)}</td><td>${a(m.tf)}</td><td>${a(m.tr)}</td><td><b>${a(m.harus)}</b></td><td class="utuh ${m.st==='CLOSING'?'tb-lunas':'tb-belum'}">${esc(m.st)}</td></tr>`).join('')+
-      `</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${jml(MG.reduce((t,m)=>t+m.f.length,0))}</td><td>${a(MG.reduce((t,m)=>t+m.tf,0))}</td><td>${a(MG.reduce((t,m)=>t+m.tr,0))}</td><td>${a(MG.reduce((t,m)=>t+m.harus,0))}</td><td></td></tr></tfoot></table>`,
-      'Semua bulan. Surat tagihan resmi dan rincian per minggu ada di tab Rekap Mingguan.'):'';
+    const umur=MG.length?bungkusTabel('Rekap tagihan per minggu · closing setiap hari Minggu',`<table class="rfp tb-minggu-ringkas"><thead><tr>${['No','Minggu','Tanggal mulai (Senin)','Tanggal closing (Minggu)','Jumlah faktur','Total faktur pembelian','Total retur pembelian','Total harus dibayar','Status'].map(thm).join('')}<th scope="col" class="mg-x">Rincian</th></tr></thead><tbody>`+
+      MG.map((m,i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${pendek(m.k)} – ${pendek(m.tutup)}</td><td class="utuh">${tgl(m.k)}</td><td class="utuh">${tgl(m.tutup)}</td><td>${jml(m.f.length)}</td><td>${a(m.tf)}</td><td>${a(m.tr)}</td><td><b>${a(m.harus)}</b></td><td class="utuh ${m.st==='CLOSING'?'tb-lunas':'tb-belum'}">${esc(m.st)}</td><td class="mg-x"><button type="button" class="unduh mg-rinci" data-mg-buka="${m.k}"${m.f.length||m.r.length?'':' disabled'} aria-label="Rincian minggu ${pendek(m.k)} – ${pendek(m.tutup)}">${icon('list-checks')}Rincian</button></td></tr>`).join('')+
+      `</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${jml(MG.reduce((t,m)=>t+m.f.length,0))}</td><td>${a(MG.reduce((t,m)=>t+m.tf,0))}</td><td>${a(MG.reduce((t,m)=>t+m.tr,0))}</td><td>${a(MG.reduce((t,m)=>t+m.harus,0))}</td><td></td><td class="mg-x"></td></tr></tfoot></table>`,
+      'Mencakup semua bulan. Tombol Rincian membuka kwitansi tagihan minggu itu (perincian per toko, bisa dicetak PDF).'):'';
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`;
     const toko={};R.forEach(x=>(toko[x.toko||'—']||(toko[x.toko||'—']=[])).push(x));
     const tToko=bungkusTabel('Tagihan per toko · '+namaMasa(periodePilihan),`<table class="rfp"><thead><tr>${th('No')}${th('Toko')}${th('Jumlah faktur')}${th('Total tagihan')}${th('Dipotong retur')}${th('Dibayar')}${th('Sisa belum dibayar')}${th('Faktur belum lunas')}</tr></thead><tbody>`+
@@ -4254,6 +4271,7 @@ if(info){new MutationObserver(()=>{if(!info.querySelector(".hd-lalu"))lalu();}).
 .bukti-dialog::backdrop{background:rgba(10,25,28,.55)}
 .bukti-dialog .bukti-kepala{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .bukti-dialog .bukti-kepala h2{flex:1;margin:0;font-size:15px;overflow-wrap:anywhere}
+@media(max-width:640px){.bukti-dialog .bukti-kepala{flex-wrap:wrap}.bukti-dialog .bukti-kepala h2{flex:1 1 100%;font-size:14px;overflow-wrap:normal}}
 .bukti-dialog .bukti-isi{flex:1;min-height:0;background:#fff}
 .bukti-dialog .bukti-isi iframe{width:100%;height:100%;border:0;display:block;background:#fff}
 .bukti-dialog .bukti-isi p{padding:16px;color:#333}
