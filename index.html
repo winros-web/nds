@@ -3333,35 +3333,51 @@ const HALAMAN = {
     const a=v=>v===null||v===undefined||v===''?'':jml(v), tg=v=>v?String(v).split(', ').map(t=>esc(t.slice(8,10)+'/'+t.slice(5,7)+'/'+t.slice(0,4))).join('<br>'):'';
     const st=x=>{const T=x.tindakan||[], ada=k=>T.some(t=>t.startsWith(k));
       return ada('TUNGGU WMS')?'TUNGGU WMS':ada('BELUM DI INPUT')?'BELUM INPUT':ada('HAPUS TRANSAKSI')?'SVARNA ADA, NDS TIDAK':ada('TUNGGU NDS')?'TUNGGU NDS':x.ekual==='EKUAL'?'SUDAH INPUT · SAMA':'SUDAH INPUT · SELISIH';};
-    const B=R.map(x=>({...x,st:st(x)}));
+    /* TANDA (developer 16 Des 2026 "kasih tanda dong yang sudah sama dengan yang belum ada atau ada kelebihan input"):
+       SAMA = Svarna sama dengan NDS; BELUM ADA = Svarna belum input; KELEBIHAN INPUT = Svarna input tanpa NDS atau nilai Svarna
+       lebih besar; KURANG INPUT = nilai Svarna lebih kecil; BEDA PAJAK = nilai sama, PPN/DPP beda. */
+    const TANDA={'SAMA':['ok','✓','Svarna sudah input, sama dengan NDS'],'BELUM ADA':['buruk','✗','Svarna belum input (atau barang belum diterima WMS)'],
+      'KELEBIHAN INPUT':['buruk','+','Svarna input lebih: tanpa Retur Pembelian NDS atau nilainya lebih besar'],'KURANG INPUT':['peringatan','−','nilai Svarna lebih kecil dari NDS'],
+      'BEDA PAJAK':['peringatan','≠','nilai sama, PPN/DPP di Svarna perlu diedit']};
+    const tanda=x=>{const T=x.tindakan||[], s=Number(x.selisih)||0;
+      if(x.ekual==='EKUAL')return 'SAMA';
+      if(!x.svarna)return 'BELUM ADA';
+      if(!x.nds||T.some(t=>t.startsWith('HAPUS TRANSAKSI')))return 'KELEBIHAN INPUT';
+      return s>=1?'KELEBIHAN INPUT':s<=-1?'KURANG INPUT':'BEDA PAJAK';};
+    const pilT=k=>{const [c,i]=TANDA[k];return `<span class="pil ${c}" title="${esc(TANDA[k][2])}"><i></i>${i} ${esc(k)}</span>`;};
+    const B=R.map(x=>({...x,st:st(x),td:tanda(x)}));
     const ST=['SUDAH INPUT · SAMA','SUDAH INPUT · SELISIH','BELUM INPUT','TUNGGU WMS','TUNGGU NDS','SVARNA ADA, NDS TIDAK'];
     const ARTI={'SUDAH INPUT · SAMA':'Svarna sudah input, sama dengan Retur Pembelian NDS','SUDAH INPUT · SELISIH':'Svarna sudah input, ada yang perlu diedit',
       'BELUM INPUT':'barang sudah diterima WMS, Svarna belum input retur','TUNGGU WMS':'barang belum diterima WMS Svarna, belum bisa input',
       'TUNGGU NDS':'Svarna sudah input, Retur Pembelian NDS belum dibuat','SVARNA ADA, NDS TIDAK':'Svarna input retur, NDS tidak punya retur'};
     const n=k=>B.filter(x=>x.st===k).length, merah=new Set(['SUDAH INPUT · SELISIH','BELUM INPUT','SVARNA ADA, NDS TIDAK']);
+    const nT=k=>B.filter(x=>x.td===k).length;
+    const kotakT=`<div class="pj-angka rfp-kotak mr-kotak">`+Object.keys(TANDA).filter(k=>nT(k)||['SAMA','BELUM ADA','KELEBIHAN INPUT'].includes(k)).map(k=>
+      `<div data-saring="k=${esc(k.toLowerCase())}" class="${TANDA[k][0]==='ok'?'':nT(k)?'pj-setor':''}"><span>${TANDA[k][1]} ${esc(k)}</span><b>${jml(nT(k))}</b><small>${esc(TANDA[k][2])}</small></div>`).join('')+`</div>`;
     const kotak=`<div class="pj-angka rfp-kotak mr-kotak">`+ST.filter(k=>n(k)||!['TUNGGU NDS','SVARNA ADA, NDS TIDAK'].includes(k)).map(k=>
       `<div data-saring="t=${esc(k)}" class="${merah.has(k)&&n(k)?'pj-setor':''}"><span>${esc(k)}</span><b>${jml(n(k))}</b><small>${esc(ARTI[k])}</small></div>`).join('')+`</div>`;
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, r2=' rowspan="2"';
-    const head=`<thead><tr><th colspan="15" class="rfp-judul">KONTROL RETUR PENJUALAN SVARNA (ACCURATE SVARNA) VS RETUR PEMBELIAN NDS</th></tr><tr>${th('No',r2)}${th('Toko',r2)}${th('Nomor pesanan',r2)}${th('Diterima WMS Svarna',r2)}${th('Retur Pembelian NDS ke Svarna',' colspan="3"')}${th('Retur Penjualan Svarna dari NDS',' colspan="4"')}${th('Selisih (Svarna − NDS)',r2)}${th('Status',r2)}${th('Tindakan di Accurate Svarna',r2)}</tr>`+
+    const head=`<thead><tr><th colspan="16" class="rfp-judul">KONTROL RETUR PENJUALAN SVARNA (ACCURATE SVARNA) VS RETUR PEMBELIAN NDS</th></tr><tr>${th('No',r2)}${th('Tanda',r2)}${th('Toko',r2)}${th('Nomor pesanan',r2)}${th('Diterima WMS Svarna',r2)}${th('Retur Pembelian NDS ke Svarna',' colspan="3"')}${th('Retur Penjualan Svarna dari NDS',' colspan="4"')}${th('Selisih (Svarna − NDS)',r2)}${th('Status',r2)}${th('Tindakan di Accurate Svarna',r2)}</tr>`+
       `<tr>${th('Nomor')}${th('Tanggal')}${th('Harga input')}${th('Nomor')}${th('Tanggal')}${th('Harga input')}${th('PPN dicentang')}</tr></thead>`;
     const kls=x=>x.st==='SUDAH INPUT · SAMA'?'mr-lengkap':merah.has(x.st)?'mr-periksa':'';
     const rows=B.map((x,i)=>{const N=x.nds||{}, S=x.svarna||{}, T=(x.tindakan||[]).filter(t=>!t.startsWith('TUNGGU WMS'));
-      return `<tr data-p="${esc(String(x.pesanan).toLowerCase())}" data-t="${esc(x.st.toLowerCase())}" data-c="${esc(x.toko)}" data-v="${N.total||0},${S.total||0},${x.selisih||0}"><td>${jml(i+1)}</td><td>${esc(x.toko)}</td><td>${esc(x.pesanan)}</td>`+
+      return `<tr data-p="${esc(String(x.pesanan).toLowerCase())}" data-t="${esc(x.st.toLowerCase())}" data-c="${esc(x.toko)}" data-k="${esc(x.td.toLowerCase())}" data-v="${N.total||0},${S.total||0},${x.selisih||0}"><td>${jml(i+1)}</td><td class="utuh">${pilT(x.td)}</td><td>${esc(x.toko)}</td><td>${esc(x.pesanan)}</td>`+
       `<td class="uraian">${esc(x.wms==='BELUM ADA DI WMS'?'belum diterima':x.wms)}</td>`+
       `<td>${esc(N.nomor||'')}</td><td>${tg(N.tgl)}</td><td>${a(N.total)}</td>`+
       `<td>${esc(S.nomor||'')}</td><td>${tg(S.tgl)}</td><td>${a(S.total)}</td><td>${esc(S.ppn_centang||'')}</td>`+
       `<td>${x.selisih?a(x.selisih):''}</td><td class="${kls(x)}"><b>${esc(x.st)}</b></td><td class="uraian">${T.length?esc(T.join('; ')):'-'}</td></tr>`;}).join('');
     const tot=k=>B.reduce((t,x)=>t+((k==='s'?x.selisih:(x[k]||{}).total)||0),0);
-    const foot=`<tfoot><tr><th scope="row" colspan="6">Jumlah</th><td data-tot="0">${jml(tot('nds'))}</td><td colspan="2"></td><td data-tot="1">${jml(tot('svarna'))}</td><td></td><td data-tot="2">${jml(tot('s'))}</td><td colspan="2"></td></tr></tfoot>`;
+    const foot=`<tfoot><tr><th scope="row" colspan="7">Jumlah</th><td data-tot="0">${jml(tot('nds'))}</td><td colspan="2"></td><td data-tot="1">${jml(tot('svarna'))}</td><td></td><td data-tot="2">${jml(tot('s'))}</td><td colspan="2"></td></tr></tfoot>`;
     const opsi=(l,arr)=>`<option value="">Semua ${l}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
     const saring=`<div class="rfp-saring" role="search" aria-label="Saring Kontrol Retur Penjualan Svarna">`+
       `<label>Cari nomor pesanan<input type="search" data-rfp="p" placeholder="ketik nomor..." autocomplete="off"></label>`+
+      `<label>Tanda<select data-rfp="k"><option value="">Semua tanda</option>${Object.keys(TANDA).filter(nT).map(k=>`<option value="${esc(k.toLowerCase())}">${esc(TANDA[k][1]+' '+k)}</option>`).join('')}</select></label>`+
       `<label>Status<select data-rfp="t">${opsi('status',ST.filter(n))}</select></label>`+
       `<label>Toko<select data-rfp="c">`+`<option value="">Semua toko</option>`+[...new Set(B.map(x=>x.toko).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')+`</select></label>`+
       `<output class="rfp-jumlah" aria-live="polite">${jml(B.length)} dari ${jml(B.length)} pesanan</output>`+
       `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="Kontrol Retur Penjualan Svarna ${esc(periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
     const ket=`<p class="kecil">Acuan = Retur Pembelian NDS ke Svarna (Accurate NDS). Retur Penjualan Svarna dari NDS.* di Accurate Svarna dicocokkan lewat nomor pesanan / faktur asal. Svarna baru bisa input retur sesudah barang diterima WMS Svarna (Receiving Return / Adjustment In). Data Bot Lapor Pajak NDS (control_nds_svarna.py, tiap 60 menit), terakhir ${esc(String(CS.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
-    return judul+ket+kotak+`<div class="rfp-blok">`+saring+bungkusTabel('Kontrol Retur Penjualan Svarna · '+jml(B.length)+' pesanan',`<table class="rfp mr">${head}<tbody>${rows}</tbody>${foot}</table>`)+'</div>';
+    return judul+ket+kotakT+kotak+`<div class="rfp-blok">`+saring+bungkusTabel('Kontrol Retur Penjualan Svarna · '+jml(B.length)+' pesanan',`<table class="rfp mr">${head}<tbody>${rows}</tbody>${foot}</table>`)+'</div>';
   },
   rretur_beli() {
     return this._tabRincian('Rincian Retur Pembelian','package',()=>this._rincianFaktur('rbeli')+this._kontrolReturSvarna(),
