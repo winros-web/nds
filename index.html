@@ -161,7 +161,8 @@ table.rfp th,table.rfp td{text-align:center;vertical-align:middle}table.rfp thea
 .rfp-saring .rfp-unduh{margin-left:auto;gap:6px}
 .kes-pita{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.04em;text-decoration:none;background:color-mix(in srgb,#e8a33a 18%,transparent);color:var(--warn);white-space:nowrap}.kes-pita.buruk{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.kes-pita[hidden]{display:none}.kes-pita::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .kes-daftar{display:grid;gap:12px;margin:0 0 18px}.kes-kartu{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:14px 16px;background:var(--panel)}.kes-kartu.buruk{border-left-color:var(--bad)}.kes-kartu h4{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 6px}.kes-kartu ul{margin:6px 0 0 1.1em;font-size:13px;line-height:1.5}.kes-kartu .kes-aksi{margin-top:8px;font-size:13px;font-weight:650}.kes-kartu .kes-pulih{margin-top:6px;font-size:12.5px;color:var(--good)}#isi tr.kes-grup th{background:var(--sub);text-align:left!important;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}@media(max-width:790px){.data-waktu{flex-wrap:wrap;min-width:0}.kes-pita{margin:2px 0 0 22px;font-size:10px;padding:2px 8px}}
-/* TAGIHAN PEMBELIAN (BEN 16 Des 2026) */#isi .tb-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .tb-umur{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:-4px}#isi table.rfp td.tb-lunas{color:var(--good);font-weight:700}#isi table.rfp td.tb-belum{color:var(--bad);font-weight:700}#isi table.rfp td.tb-tua{color:var(--bad)}
+/* TAGIHAN PEMBELIAN (BEN 16 Des 2026) */#isi .tb-minggu{margin:10px 0 0}.tb-minggu>summary{letter-spacing:.06em;text-transform:none}.tb-minggu h4{margin:14px 0 6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--act)}
+.tb-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .tb-umur{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:-4px}#isi table.rfp td.tb-lunas{color:var(--good);font-weight:700}#isi table.rfp td.tb-belum{color:var(--bad);font-weight:700}#isi table.rfp td.tb-tua{color:var(--bad)}
 .rfp-saring label{max-width:100%}.rfp-saring :is(input,select){max-width:100%}
 #isi .rfp-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .rfp-kotak>div,#isi .rfp-kotak :is(span,b,small){text-align:center!important}@media(max-width:1100px){#isi .rfp-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:790px){#isi .rfp-kotak{grid-template-columns:1fr}}
 #isi .mr-kotak{grid-template-columns:repeat(5,minmax(0,1fr))}#isi .pj-angka.mr-kotak .pj-setor b{color:var(--bad)}#isi table.mr td.uraian{white-space:normal;min-width:180px;text-align:left!important}#isi table.mr td.mr-periksa b{color:var(--bad)}#isi table.mr td.mr-lengkap b{color:var(--good)}@media(max-width:1100px){#isi .mr-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -2883,7 +2884,59 @@ const HALAMAN = {
      (Utang Usaha 210101). Data DATA.tagihan_beli (bangun_data.py baca_tagihan_beli, salinan Bot Accurate NDS). */
   tagihan_beli() {
     return this._tabRincian('Tagihan Pembelian','wallet',()=>this._tagihanBeli(),
-      ()=>this._jalurTabel(DATA.tagihan_beli?.jalur,null,'Tagihan Svarna ke NDS diperiksa langsung ke salinan Accurate NDS (semua masa): daftar hutang, potongan Retur Pembelian, saldo Utang Usaha di neraca, dan pembayaran.',x=>x.selesai?null:/Pembayaran/.test(x.teks)?'!Menunggu developer: jadwal dan rekening pembayaran ke Svarna':null));
+      ()=>this._jalurTabel(DATA.tagihan_beli?.jalur,null,'Tagihan Svarna ke NDS diperiksa langsung ke salinan Accurate NDS (semua masa): daftar hutang, potongan Retur Pembelian, saldo Utang Usaha di neraca, dan pembayaran.',x=>x.selesai?null:/Pembayaran/.test(x.teks)?'!Menunggu developer: jadwal dan rekening pembayaran ke Svarna':null),
+      {k:'minggu',ikon:'calendar',label:'Rekap Mingguan',isi:()=>this._rekapMinggu()});
+  },
+  /* REKAP TAGIHAN MINGGUAN (developer 16 Des 2026 "rekap tagihan untuk dibayar ke Svarna per minggu, setiap hari Minggu closing
+     transaksi"): minggu = Senin s.d. Minggu, closing hari Minggu. Tagihan minggu = Faktur Pembelian NDS bertanggal minggu itu
+     dikurangi Retur Pembelian (PRT) bertanggal minggu itu (PRT atas faktur minggu sebelumnya memotong tagihan minggu PRT dibuat).
+     Sumber DATA.tagihan_beli.masa (faktur) + DATA.rincian_retur.beli.masa (PRT); semua masa, tidak ikut pilihan bulan. */
+  _rekapMinggu() {
+    const D=DATA.tagihan_beli; if(!D)return kosong('Data tagihan pembelian belum tersedia.');
+    const F=Object.values(D.masa||{}).flat(), P=Object.values(DATA.rincian_retur?.beli?.masa||{}).flatMap(m=>m.rincian||[]);
+    if(!F.length)return kosong('Belum ada Faktur Pembelian NDS.');
+    const geser=(t,n)=>{const d=new Date(t+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+    const senin=t=>geser(t,-((new Date(t+'T00:00:00Z').getUTCDay()+6)%7));
+    const kini=D.hari_ini||new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+    const a=v=>jml(Math.round(v||0)), tg=v=>v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4);
+    const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], pendek=v=>+v.slice(8,10)+' '+BLN[+v.slice(5,7)-1];
+    const W=new Map(), ambil=k=>W.get(k)||(W.set(k,{f:[],r:[]}),W.get(k));
+    F.forEach(x=>x.t&&ambil(senin(x.t)).f.push(x)); P.forEach(x=>x.t&&ambil(senin(x.t)).r.push(x));
+    const kunci=[...W.keys()].sort();
+    for(let k=kunci[0];k<=kunci[kunci.length-1];k=geser(k,7))ambil(k);   /* minggu tanpa transaksi tetap tampil */
+    let kum=0;
+    const M=[...W.keys()].sort().map(k=>{const w=W.get(k), tutup=geser(k,6);
+      const tf=w.f.reduce((t,x)=>t+(x.tot||0),0), tr=w.r.reduce((t,x)=>t+(x.h||0),0), tb=w.f.reduce((t,x)=>t+(x.bay||0),0), net=tf-tr, harus=net-tb;
+      kum+=harus;
+      const st=tutup<kini?'CLOSING':tutup===kini?'CLOSING HARI INI':'BERJALAN';
+      return {k,tutup,f:w.f,r:w.r,tf,tr,tb,net,harus,kum,st};});
+    const tutupTerakhir=[...M].reverse().find(m=>m.st==='CLOSING'), jalan=M.find(m=>m.st!=='CLOSING');
+    const kotak=`<div class="pj-angka rfp-kotak tb-kotak">`+
+      (tutupTerakhir?`<div class="pj-setor"><span>Bayar ke Svarna · closing Minggu ${esc(tg(tutupTerakhir.tutup))}</span><b>${rp(tutupTerakhir.harus)}</b><small>${pendek(tutupTerakhir.k)} – ${pendek(tutupTerakhir.tutup)}: ${jml(tutupTerakhir.f.length)} faktur, ${jml(tutupTerakhir.r.length)} PRT</small></div>`:'')+
+      (jalan?`<div><span>Minggu berjalan (sementara)</span><b>${rp(jalan.harus)}</b><small>${pendek(jalan.k)} – ${pendek(jalan.tutup)}, closing Minggu ${esc(tg(jalan.tutup))}</small></div>`:'')+
+      (tutupTerakhir?`<div class="pj-setor"><span>Belum dibayar s.d. closing ${esc(tg(tutupTerakhir.tutup))}</span><b>${rp(tutupTerakhir.kum)}</b><small>semua minggu yang sudah closing</small></div>`:'')+
+      `<div><span>Total belum dibayar (termasuk minggu berjalan)</span><b>${rp(kum)}</b><small>${jml(M.length)} minggu sejak ${esc(tg(M[0].k))}</small></div>`+
+      `<div><span>Sudah dibayar ke Svarna</span><b>${rp(M.reduce((t,m)=>t+m.tb,0))}</b><small>${M.some(m=>m.tb)?'lewat Pembayaran Pembelian':'belum ada pembayaran'}</small></div></div>`;
+    const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, kls=st=>st==='CLOSING'?'tb-lunas':'tb-belum';
+    const rows=[...M].reverse().map((m,i)=>`<tr data-p="${m.k}" data-t="" data-c="" data-v="${[m.tf,m.tr,m.net,m.tb,m.harus].map(v=>Math.round(v)).join(',')}">`+
+      `<td>${jml(i+1)}</td><td class="utuh">${pendek(m.k)} – ${pendek(m.tutup)}</td><td class="utuh">${tg(m.k)}</td><td class="utuh">${tg(m.tutup)}</td>`+
+      `<td>${jml(m.f.length)}</td><td>${a(m.tf)}</td><td>${jml(m.r.length)}</td><td>${a(m.tr)}</td><td>${a(m.net)}</td><td>${a(m.tb)}</td><td><b>${a(m.harus)}</b></td><td>${a(m.kum)}</td><td class="utuh ${kls(m.st)}">${esc(m.st)}</td></tr>`).join('');
+    const T=M.reduce((s,m)=>({f:s.f+m.f.length,tf:s.tf+m.tf,r:s.r+m.r.length,tr:s.tr+m.tr,net:s.net+m.net,tb:s.tb+m.tb,h:s.h+m.harus}),{f:0,tf:0,r:0,tr:0,net:0,tb:0,h:0});
+    const tabel=`<div class="rfp-blok"><div class="rfp-saring" role="group" aria-label="Unduh rekap mingguan"><output class="rfp-jumlah" aria-live="polite">${jml(M.length)} dari ${jml(M.length)} minggu</output>`+
+      `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="Rekap Tagihan Mingguan NDS ke Svarna ${esc(kini)}">${icon('download')}Unduh Excel</button></div>`+
+      bungkusTabel('Rekap tagihan per minggu · closing setiap hari Minggu',`<table class="rfp"><thead><tr><th colspan="13" class="rfp-judul">REKAP TAGIHAN MINGGUAN NDS KE SVARNA</th></tr><tr>${th('No')}${th('Minggu')}${th('Tanggal mulai (Senin)')}${th('Tanggal closing (Minggu)')}${th('Jumlah faktur')}${th('Total faktur pembelian')}${th('Jumlah PRT')}${th('Total retur pembelian')}${th('Total tagihan minggu ini')}${th('Total dibayar')}${th('Total harus dibayar')}${th('Sisa kumulatif')}${th('Status')}</tr></thead><tbody>${rows}</tbody>`+
+      `<tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${jml(T.f)}</td><td data-tot="0">${a(T.tf)}</td><td>${jml(T.r)}</td><td data-tot="1">${a(T.tr)}</td><td data-tot="2">${a(T.net)}</td><td data-tot="3">${a(T.tb)}</td><td data-tot="4">${a(T.h)}</td><td></td><td></td></tr></tfoot></table>`,
+      'Total harus dibayar = faktur pembelian minggu itu − Retur Pembelian (PRT) yang dibuat minggu itu − pembayaran. Sisa kumulatif = total yang belum dibayar sampai closing minggu itu.')+`</div>`;
+    /* rincian per minggu: per toko + daftar PRT (daftar faktur lengkap ada di tab Tagihan Pembelian, bisa diunduh Excel) */
+    const rinci=[...M].reverse().filter(m=>m.f.length||m.r.length).map(m=>{
+      const toko={};m.f.forEach(x=>{const t=toko[x.toko||'—']||(toko[x.toko||'—']={n:0,v:0,rn:0,rv:0});t.n++;t.v+=x.tot||0;});
+      const asal=new Map(F.map(x=>[x.p,x.toko]));
+      m.r.forEach(x=>{const k=asal.get(x.f)||'—',t=toko[k]||(toko[k]={n:0,v:0,rn:0,rv:0});t.rn++;t.rv+=x.h||0;});
+      const tt=`<div class="scroll" tabindex="0"><table>${kepala(['Toko','Faktur','Total faktur','PRT','Total retur','Harus dibayar'])}<tbody>${Object.entries(toko).sort((p,q)=>p[0]<q[0]?-1:1).map(([k,t])=>`<tr><th scope="row">${esc(k)}</th><td>${jml(t.n)}</td><td>${a(t.v)}</td><td>${jml(t.rn)}</td><td>${a(t.rv)}</td><td>${a(t.v-t.rv)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Jumlah</th><td>${jml(m.f.length)}</td><td>${a(m.tf)}</td><td>${jml(m.r.length)}</td><td>${a(m.tr)}</td><td>${a(m.net)}</td></tr></tfoot></table></div>`;
+      const tp=m.r.length?`<h4>Retur Pembelian yang memotong tagihan minggu ini</h4><div class="scroll" tabindex="0"><table>${kepala(['Nomor PRT','Tanggal PRT','Faktur asal','Tanggal faktur asal','Nilai retur'])}<tbody>${m.r.slice().sort((p,q)=>p.t<q.t?-1:1).map(x=>{const fa=F.find(y=>y.p===x.f);return `<tr><th scope="row">${esc(x.p)}</th><td class="utuh">${tg(x.t)}</td><td>${esc(x.f||'—')}</td><td class="utuh">${fa?tg(fa.t):'—'}</td><td>${a(x.h)}</td></tr>`;}).join('')}</tbody></table></div>`:'';
+      return `<details class="kep-rinci tb-minggu" data-toko="minggu-${m.k}"><summary>${icon('calendar')}${pendek(m.k)} – ${pendek(m.tutup)} · ${esc(m.st)} · harus dibayar ${rp(m.harus)}</summary><div class="kep-rinci-isi">${tt}${tp}</div></details>`;}).join('');
+    const ket=`<p class="kecil">Rekap tagihan Svarna ke NDS per minggu untuk pembayaran. Minggu = Senin s.d. Minggu; <b>closing setiap hari Minggu</b>: semua Faktur Pembelian NDS dan Retur Pembelian (PRT) bertanggal minggu itu dijumlah, lalu dibayar ke Svarna. PRT atas faktur minggu sebelumnya memotong tagihan minggu PRT dibuat. Rekap ini mencakup semua bulan (tidak ikut pilihan bulan). Posisi ${esc(tg(kini))}.</p>`;
+    return ket+kotak+tabel+`<section class="tabelwadah"><h3>Rincian per minggu</h3>${rinci}</section>`;
   },
   _tagihanBeli() {
     const D=DATA.tagihan_beli, R=D?.masa?.[periodePilihan];
