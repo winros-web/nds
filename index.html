@@ -159,6 +159,7 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 table.rfp th,table.rfp td{text-align:center;vertical-align:middle}table.rfp thead th{text-transform:uppercase}table.rfp th.rfp-judul{font-size:1.02em;letter-spacing:.04em}
 #isi table.rfp :is(th,td){text-align:center!important;vertical-align:middle}.rfp-saring{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 12px}.rfp-saring label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--muted)}.rfp-saring :is(input,select){min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:inherit;font-size:13px;min-width:150px}.rfp-jumlah{font-size:12.5px;font-weight:700;padding-bottom:9px}
 .rfp-saring .rfp-unduh{margin-left:auto;gap:6px}
+.rfp-saring label{max-width:100%}.rfp-saring :is(input,select){max-width:100%}
 #isi .rfp-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .rfp-kotak>div,#isi .rfp-kotak :is(span,b,small){text-align:center!important}@media(max-width:1100px){#isi .rfp-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:790px){#isi .rfp-kotak{grid-template-columns:1fr}}
 #isi .mr-kotak{grid-template-columns:repeat(5,minmax(0,1fr))}#isi .pj-angka.mr-kotak .pj-setor b{color:var(--bad)}#isi table.mr td.uraian{white-space:normal;min-width:180px;text-align:left!important}#isi table.mr td.mr-periksa b{color:var(--bad)}#isi table.mr td.mr-lengkap b{color:var(--good)}@media(max-width:1100px){#isi .mr-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* EKUALISASI JUAL/BELI (SVD-NDS) developer 15 Des 2026 */#isi table.rfp.ejb th.ejb-m{background:#eef0f2!important;color:#2b3136!important}#isi table.rfp.ejb tbody td.ejb-e{background:#f6f7f8!important}#isi table.rfp.ejb :is(th,td).ejb-a{border-left:3px solid var(--line)}#isi table.rfp.ejb td.ejb-t{color:var(--bad);font-weight:700}#isi table.rfp.ejb td.ejb-y{color:var(--good);font-weight:650}#isi table.rfp.ejb td.ejb-k{color:var(--muted)}#isi table.rfp.ejb tbody tr.ejb-bm>td{color:var(--bad)!important}/* tabel rincian bertahap 200 baris (developer 15 Des 2026: halaman berat) */.rfp-blok:not([data-siap]) table.rfp tbody tr:nth-child(n+201),table.rfp tbody tr.lewat{display:none}.rfp-lagi{display:flex;gap:10px;justify-content:center;margin:12px 0 4px}.rfp-lagi[hidden]{display:none}#isi table.rfp.ejb :is(th,td).ejb-s{width:22px;min-width:22px;max-width:22px;padding:0!important;background:var(--panel)!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important}#isi table.rfp.ejb tbody tr:hover>td.ejb-s{background:var(--panel)!important}#isi .ejb-kotak{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:12px}#isi .ejb-kotak>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:118px}#isi .ejb-kotak :is(span,b,small){text-align:center!important;width:100%}#isi .ejb-kotak b{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -930,6 +931,273 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
 }
 
 </style>
+<style id="nds-dashboard-poles-20261216">
+/* Bingkai aplikasi dan navigasi seluruh modul NDS. */
+#isi {
+  --nds-tepi-kerja: clamp(16px, 2vw, 32px);
+  --nds-bayang-kontrol: inset 0 1px 0 var(--nds-gloss), 0 2px 2px var(--nds-cast);
+}
+#isi .work > main { padding: 18px var(--nds-tepi-kerja) 40px; }
+#isi .work > .top { padding-inline: var(--nds-tepi-kerja); min-height: 48px; }
+#isi .rail > .brand { padding: 0 4px 16px; margin: 0 0 14px; }
+#isi #menu { gap: 5px; }
+#isi #menu .an-nav > summary {
+  background-color: #193a3c; color: #cfe6dd; border-radius: 20px;
+  border-color: #3d5e5d!important; box-shadow: var(--nds-bayang-kontrol)!important;
+  min-height: 36px; margin: 0; padding: 6px 12px; font-size: 12px; letter-spacing: .055em;
+}
+#isi #menu .an-nav:has(a[aria-current]) > summary { background-color: #2e554d; color: #fff; }
+#isi #menu .an-nav > div { margin: 3px 0 4px 10px; padding-left: 7px; border-left: 1px solid #517069; }
+#isi #menu .an-nav a {
+  min-height: 34px; padding: 6px 10px; margin: 0 0 4px; border-radius: 14px;
+  font-size: 12px; line-height: 1.35; box-shadow: var(--nds-bayang-kontrol)!important;
+}
+#isi #menu .an-nav a:not([aria-current]) { background-color: #365b52; color: #f5fffa; }
+#isi #menu .an-nav a[aria-current] { background-color: #caefdd; color: #103c32; font-weight: 750; }
+#isi #menu .an-nav a .ico { width: 15px; height: 15px; }
+#isi .work .an-kepala {
+  align-items: center; padding: 16px clamp(14px,1.8vw,26px); margin-bottom: 14px;
+  border: 1px solid var(--an-line); border-radius: 22px;
+  background: color-mix(in srgb,var(--an-tint) 72%,var(--an-panel));
+}
+#isi .an-kepala #judulHalaman { font-size: clamp(24px,2.35vw,36px); line-height: 1.1; overflow-wrap: anywhere; }
+#isi #barBulan { align-items: end; }
+#isi #barBulan button { width: 44px; height: 44px; margin: 0; border-radius: 20px; }
+#isi #barBulan select { min-height: 44px; border-radius: 16px; font-variant-numeric: tabular-nums; }
+#isi #barBulan label { gap: 3px; }
+#isi #konten > nav.dua-kartu { padding-top: 0; gap: 7px; margin-bottom: 12px; }
+#isi #konten > nav.dua-kartu a {
+  min-height: 44px; margin: 0; padding: 7px 12px; border-radius: 20px;
+  box-shadow: var(--nds-bayang-kontrol)!important;
+}
+#isi #konten .rk-kotak {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,165px),1fr));
+  gap: 8px; margin: 0 0 14px;
+}
+#isi #konten .rk-kotak > div {
+  min-width: 0; min-height: 0; padding: 12px; border-radius: 16px;
+  display: grid; grid-template-rows: auto auto 1fr; align-content: start; gap: 4px;
+}
+#isi #konten .rk-kotak > div.pj-setor { background: var(--nds-tinjau); }
+#isi #konten .rk-kotak b { margin: 0; white-space: normal; overflow-wrap: anywhere; }
+#isi #konten .rk-kotak .nds-nominal { text-align: right!important; }
+#isi #konten .rk-kotak small { line-height: 1.45; }
+:root[data-tema=dark] #isi #konten table.rfp.ejb th.ejb-m {
+  background: #32454b!important; color: var(--ink)!important;
+}
+:root[data-tema=dark] #isi #konten table.rfp.ejb tbody td.ejb-e {
+  background: #23363c!important;
+}
+@media (max-width:790px) {
+  #isi .work > main { padding: 10px 12px 36px; }
+  #isi .work > .top { padding: 5px 12px; }
+  #isi .rail > .brand { margin: 0; padding: 0; border: 0; }
+  #isi .rail #menu a, #isi .rail #menu summary { min-height: 44px; }
+  #isi .work .an-kepala { padding: 10px 12px; gap: 7px 12px; margin-bottom: 10px; border-radius: 18px; }
+  #isi #barBulan label { font-size: 10px; }
+  #isi .top .data-waktu { min-width: 0; }
+  #isi .top #infoData { line-height: 1.3; }
+  #isi .top .hd-lalu { margin-inline: 0; }
+  #isi #konten .rk-kotak { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #isi #konten .ejb-kotak:not(.ppn-kotak) > div { min-width: 0; padding: 10px; }
+  #isi #konten .ejb-kotak:not(.ppn-kotak) b {
+    font-size: clamp(15px,4vw,20px); line-height: 1.25; white-space: normal; overflow-wrap: anywhere;
+  }
+}
+@media (max-width:365px) {
+  #isi #konten .ejb-kotak:not(.ppn-kotak) { grid-template-columns: minmax(0,1fr); gap: 6px; }
+  #isi #konten .ejb-kotak:not(.ppn-kotak) > div {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr);
+    grid-template-rows: auto auto; gap: 3px 10px; align-items: center; min-height: 0;
+  }
+  #isi #konten .ejb-kotak:not(.ppn-kotak) > div > span { grid-row: 1/3; text-align: left!important; }
+  #isi #konten .ejb-kotak:not(.ppn-kotak) > div > :is(b,small) { grid-column: 2; text-align: right!important; }
+}
+/* Ekualisasi PPN, seluruh tab dan periode. */
+#isi #konten:where(:has(> .dua-kartu a[href^="#ekual_ppn="])) {
+  --ppn-netral: color-mix(in srgb, var(--panel) 87%, var(--muted));
+  --ppn-kepala: color-mix(in srgb, var(--panel) 74%, var(--muted));
+  container-type: inline-size;
+
+  > .dua-kartu { padding: 0; gap: 6px; margin: 0 0 12px; }
+  > .dua-kartu a { min-height: 44px; margin: 0; padding: 6px 12px; border-radius: 28px; }
+
+  .ppn-panduan { margin: 0 0 10px; }
+  .ppn-panduan:not([open]):has(+ .ppn-pilihan) { float: left; }
+  .ppn-pilihan { margin: 0 0 14px; }
+  .ppn-pilihan > summary { margin-left: auto!important; }
+  :is(.ppn-panduan,.ppn-pilihan) > summary {
+    display: flex; width: fit-content; align-items: center; gap: 8px; min-height: 44px;
+    margin: 0; padding: 7px 16px; border-radius: 28px;
+    font-size: 12px; line-height: 1.35; list-style: none;
+  }
+  :is(.ppn-panduan,.ppn-pilihan) > summary::-webkit-details-marker { display: none; }
+  :is(.ppn-panduan,.ppn-pilihan) > summary::after {
+    content: ""; width: 7px; height: 7px; flex: none;
+    border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+  }
+  :is(.ppn-panduan,.ppn-pilihan)[open] > summary::after { transform: rotate(225deg); }
+  .ppn-panduan p { max-width: 75ch; margin: 10px 0 0; color: var(--muted); line-height: 1.55; }
+
+  .ppn-kotak {
+    clear: both; display: grid; grid-template-columns: minmax(0,1fr); gap: 0;
+    margin: 10px 0 0; padding: 0 7px 6px; border: 1px solid var(--an-line);
+    background: var(--panel); border-radius: 18px;
+    --ppn-kolom: minmax(0,1.45fr) repeat(3,minmax(0,1fr)) 18px;
+  }
+  .ppn-kotak > .ppn-kolom, .ppn-kotak > button {
+    display: grid; grid-template-columns: var(--ppn-kolom); align-items: center;
+    gap: 10px; padding: 10px 14px; min-height: 0; border: 0; width: 100%; margin: 0;
+  }
+  .ppn-kotak > .ppn-kolom {
+    width: calc(100% + 14px); margin: -1px -7px 2px; padding: 10px 21px;
+    background: #143f3b; border-radius: 18px 18px 0 0; color: #edfff7;
+  }
+  .ppn-kolom > span { text-align: right!important; color: inherit; font-size: 11px; letter-spacing: .055em; }
+  .ppn-kolom > span:first-child { text-align: left!important; }
+  .ppn-kotak > button {
+    background: var(--panel); border-radius: 9px; min-height: 52px; color: var(--ink);
+    background-image: none!important; border: 1px solid transparent!important;
+    border-bottom-color: var(--an-line)!important; box-shadow: inset 0 -1px 0 var(--nds-shade)!important;
+    font: inherit; line-height: 1.35; text-transform: uppercase;
+  }
+  .ppn-kotak > button:last-child { border-bottom-color: transparent!important; }
+  .ppn-kotak button > .ppn-jenis {
+    font-size: 13px; line-height: 1.35; font-weight: 700; letter-spacing: .005em;
+    text-align: left!important; color: var(--ink);
+  }
+  .ppn-kotak .ppn-nilai { position: relative; min-width: 0; display: block; letter-spacing: 0; }
+  .ppn-kotak .ppn-nilai small {
+    position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden;
+    font-size: 11px; font-weight: 600; line-height: 1.3; letter-spacing: .015em; color: var(--muted);
+  }
+  .ppn-kotak button .ppn-nilai b {
+    display: block; width: 100%; margin: 0; white-space: normal; overflow-wrap: anywhere;
+    font: 700 clamp(14px,1.42cqi,19px)/1.35 Manrope,"Segoe UI",sans-serif;
+    font-variant-numeric: tabular-nums; color: var(--ink); text-align: right!important;
+  }
+  .ppn-kotak button .ppn-selisih b { color: var(--nds-delta); }
+  .ppn-kotak button > .ppn-catatan {
+    grid-column: 3 / 5; font: 600 12px/1.4 Manrope,"Segoe UI",sans-serif;
+    letter-spacing: .01em; text-align: right!important; color: var(--muted);
+  }
+  .ppn-kotak button.pj-setor > .ppn-catatan { color: var(--warn); }
+  .ppn-kotak button > .ico { width: 16px; height: 16px; color: var(--act); }
+  .ppn-kotak button[aria-pressed=true] {
+    background: var(--an-tint); border-color: var(--nds-ring)!important;
+    box-shadow: inset 0 1px 3px var(--nds-cast)!important;
+  }
+  .ppn-kotak button[aria-pressed=true] > .ico { transform: rotate(180deg); }
+  .ppn-kotak button:focus-visible { outline: 3px solid var(--nds-ring); outline-offset: -2px; }
+  @media (hover:hover) { .ppn-kotak button:hover { background-color: var(--an-tint); } }
+
+  .tabelwadah { padding: clamp(12px,1.4cqi,20px); border-radius: 18px; }
+  .tabelwadah > h3 { gap: 8px; margin-bottom: 10px; }
+  .scroll { overscroll-behavior-x: contain; }
+  .scroll:has(> .ppn-ek) { isolation: isolate; }
+  table.ppn-ek > :is(thead, tbody, tfoot) > tr > :is(td, th) {
+    padding: 9px 8px; vertical-align: middle; font-variant-numeric: tabular-nums;
+  }
+  table.ppn-ek > :is(tbody,tfoot) > tr:not(.rinci-isi) > td { text-align: right!important; white-space: nowrap; }
+  table.ppn-ek > :is(tbody,tfoot) > tr:not(.rinci-isi) > td:is(:nth-child(3),:nth-child(6),:nth-child(11)) { text-align: center!important; }
+  table.ppn-ek > :is(tbody,tfoot) > tr > th, table.ppn-ek > thead > tr > th[rowspan]:first-child {
+    text-align: left!important; width: 19%; white-space: normal; line-height: 1.35;
+  }
+  table.ppn-ek > thead > tr > th { text-align: center!important; }
+  table.ppn-ek > :is(thead,tbody,tfoot) > tr > .ejb-s {
+    width: 5px; min-width: 5px; max-width: 5px; padding: 0;
+  }
+  table.ppn-ek > thead > tr > th.ejb-m { background: var(--ppn-kepala)!important; color: var(--ink)!important; }
+  table.ppn-ek > tbody > tr > td.ejb-e { background: var(--ppn-netral)!important; }
+  table.ppn-ek > tbody > tr > .ejb-t { color: var(--nds-delta)!important; }
+  table.ppn-ek > tfoot > tr > :is(th,td):not(.ejb-s) { background: var(--an-tint)!important; border-top: 2px solid var(--act); }
+  table.ppn-ek > thead { position: sticky; top: 0; z-index: 4; }
+  table.ppn-ek > thead > tr > th { position: static; }
+  table.ppn-ek > thead > tr:first-child > th:first-child,
+  table.ppn-ek > :is(tbody,tfoot) > tr > th:first-child { position: sticky; left: 0; z-index: 2; }
+  table.ppn-ek > tbody > tr:focus-visible { outline: 2px solid var(--nds-ring); outline-offset: -2px; }
+  .tabelwadah:has(.kep-progres) .kep-progres { gap: 8px; margin: 12px 0; }
+  .tabelwadah:has(.kep-progres) .kep-bar { flex: 1 1 90px; max-width: 300px; }
+  .tabelwadah:has(.kep-progres) tbody th { white-space: normal; text-align: left!important; line-height: 1.4; }
+}
+
+@container (max-width: 690px) {
+  #isi #konten .ppn-kotak { padding: 0 7px; }
+  #isi #konten .ppn-kotak > .ppn-kolom { display: none; }
+  #isi #konten .ppn-kotak > button {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 6px 8px; padding: 10px 7px; position: relative;
+  }
+  #isi #konten .ppn-kotak button > .ppn-jenis { grid-column: 1 / -1; padding-right: 18px; }
+  #isi #konten .ppn-kotak button > .ico { position: absolute; top: 12px; right: 5px; }
+  #isi #konten .ppn-kotak .ppn-nilai small {
+    position: static; display: block; width: auto; height: auto; clip-path: none; overflow: visible;
+    margin: 0 0 2px; text-align: right!important; font-size: 10px;
+  }
+  #isi #konten .ppn-kotak .ppn-nilai b { font-size: clamp(11.5px,3.3cqi,16px); }
+  #isi #konten .ppn-kotak button > .ppn-catatan { grid-column: 2 / 4; font-size: 11px; }
+  #isi #konten nav.dua-kartu.tiga-kartu:has(a[href^="#ekual_ppn="]) {
+    grid-template-columns: minmax(0, .88fr) minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 5px;
+  }
+  #isi #konten nav.dua-kartu.tiga-kartu:has(a[href^="#ekual_ppn="]) > a {
+    padding: 7px 4px; font-size: clamp(11px,3.2cqi,13px); line-height: 1.26; border-radius: 15px;
+  }
+  #isi #konten nav.dua-kartu.tiga-kartu:has(a[href^="#ekual_ppn="]) > a svg { display: none; }
+  #isi #konten:has(.ppn-ek) table.ppn-ek { width: max-content; min-width: 100%; }
+  #isi #konten table.ppn-ek > :is(thead,tbody,tfoot) > tr > th:first-child:not(.ejb-s) {
+    min-width: 95px; width: 28cqi; max-width: 145px;
+  }
+  #isi #konten table.ppn-ek > thead > tr:nth-child(2) > th:first-child { min-width: 0; width: auto; }
+}
+@container (max-width: 520px) {
+  #isi #konten:where(:has(> .dua-kartu a[href^="#ekual_ppn="])) {
+    .ppn-sebab .scroll { max-height: 65vh; overflow: auto; border: 0; }
+    .ppn-sebab table.tabel-sebab, .ppn-sebab tbody { display: block; width: 100%; min-width: 0; }
+    .ppn-sebab thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    .ppn-sebab tbody > tr {
+      display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+      align-items: start; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--line);
+    }
+    .ppn-sebab tr > :is(th,td) {
+      display: block; position: static; min-width: 0; max-width: none; width: auto;
+      border: 0; padding: 0; box-shadow: none; background: transparent;
+      text-align: left!important; white-space: normal; overflow-wrap: anywhere;
+    }
+    .ppn-sebab tbody tr > :is(:nth-child(1),:nth-child(2),:nth-child(5)) { grid-column: 1 / -1; }
+    .ppn-sebab tbody tr > td:nth-child(n+3)::before {
+      display: block; font: 650 10px/1.4 Manrope,"Segoe UI",sans-serif; color: var(--muted); letter-spacing: .045em;
+    }
+    .ppn-sebab tbody tr > td:nth-child(3)::before { content: "Toko"; }
+    .ppn-sebab tbody tr > td:nth-child(4)::before { content: "Nomor"; }
+    .ppn-sebab tbody tr > td:nth-child(5)::before { content: "Keterangan"; }
+    .ppn-sebab tbody tr > td:nth-child(6)::before { content: "Nilai PPN"; }
+    .ppn-sebab tbody tr > td:nth-child(7)::before { content: "Tindak lanjut"; }
+    > .dua-kartu a { font-size: 12px; padding-inline: 8px; }
+    .tabelwadah:has(.kep-progres) .scroll { max-height: none; border: 0; }
+    .tabelwadah:has(.kep-progres) table { display: block; min-width: 0; width: 100%; }
+    .tabelwadah:has(.kep-progres) table thead {
+      position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden;
+    }
+    .tabelwadah:has(.kep-progres) tbody { display: block; }
+    .tabelwadah:has(.kep-progres) tbody tr {
+      display: grid; grid-template-columns: minmax(0,1fr) auto;
+      gap: 6px 8px; padding: 12px 0; border-top: 1px solid var(--line);
+    }
+    .tabelwadah:has(.kep-progres) tbody tr > :is(th,td) {
+      position: static; min-width: 0; max-width: none; padding: 0;
+      background: transparent; border: 0; box-shadow: none; white-space: normal;
+      text-align: left!important; overflow-wrap: anywhere;
+    }
+    .tabelwadah:has(.kep-progres) tbody tr > td:nth-child(n+3) { grid-column: 1 / -1; }
+    .tabelwadah:has(.kep-progres) tbody tr > td:nth-child(n+4)::before {
+      display: inline; font-size: 11px; font-weight: 700; color: var(--muted);
+    }
+    .tabelwadah:has(.kep-progres) tbody tr > td:nth-child(4)::before { content: "Tindak lanjut · "; }
+    .tabelwadah:has(.kep-progres) tbody tr > td:nth-child(5)::before { content: "Rincian · "; }
+  }
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></symbol>
@@ -953,7 +1221,7 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
     <div><p class="eyebrow">Dashboard operasional</p><h1>PT Nirwana<br>Daya Samudra</h1></div>
   </div>
   <div class="masuk-wrap"><div class="form-card">
-    <h2 id="judulMasuk">Masuk</h2>
+    <button type="button" id="ndsBackMasuk" class="nds-back" aria-label="Back — kembali ke menu sebelumnya"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m11 5-7 7 7 7M4 12h16"/></svg>Back</button><h2 id="judulMasuk">Masuk</h2>
     <label>Kode atur sandi <input id="kode" placeholder="6 angka" inputmode="numeric" hidden></label>
     <label>Sandi <input id="sandi" type="password" autocomplete="current-password"></label>
     <label>Ulangi sandi baru <input id="sandi2" type="password" autocomplete="new-password" hidden></label>
@@ -979,7 +1247,7 @@ nav#menu button[data-g][aria-expanded=true]{color:#fff;background:rgba(63,224,20
     <header class="top"><div class="data-waktu"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg><div class="info" id="infoData"></div></div>
       <div class="aksi"><button class="small-btn" type="button" id="tema"></button><button class="small-btn" type="button" id="keluar"><svg class="ico" aria-hidden="true"><use href="#i-log-out"></use></svg> Keluar</button></div>
     </header>
-    <main><div class="an-kepala"><div><h1 id="judulHalaman">Analisis bulanan</h1><p id="cakupanNds" hidden></p></div>
+    <main><div class="an-kepala"><div class="nds-judul-grup"><button type="button" id="ndsBack" class="nds-back" aria-label="Back — kembali ke menu sebelumnya"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m11 5-7 7 7 7M4 12h16"/></svg>Back</button><div><h1 id="judulHalaman">Analisis bulanan</h1><p id="cakupanNds" hidden></p></div></div>
 <div id="barBulan"><button type="button" id="mundurBulan" aria-label="Bulan data sebelumnya">‹</button>
 <label for="periode">Bulan analisis<select id="periode"></select></label>
 <button type="button" id="majuBulan" aria-label="Bulan data berikutnya">›</button><a id="riwayatBulan" hidden>Semua bulan</a></div></div>
@@ -2259,8 +2527,15 @@ const HALAMAN = {
     const head=`<thead><tr><th rowspan="2" class="rfp-judul" style="text-align:left">JENIS PPN</th>${sp}<th colspan="2" class="rfp-judul">ACCURATE NDS</th>${sp}<th colspan="4" class="rfp-judul ejb-m">EKUALISASI (ACCURATE) VS (CORETAX)</th>${sp}<th colspan="2" class="rfp-judul">CORETAX NDS</th></tr>`+
       `<tr>${th('Dokumen')}${th('PPN')}${th('Sama',m)}${th('Selisih',m)}${th('Terjelaskan',m)}${th('Sisa',m)}${th('Faktur pajak')}${th('PPN')}</tr></thead>`;
     /* 4 kotak = 4 jenis PPN (developer 15 Des 2026, ganti 5 kotak ringkasan): PPN Accurate, di bawahnya Coretax + selisih */
-    const kotak=`<style>#isi .ppn-kotak{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:1100px){#isi .ppn-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}#isi .ppn-kotak>[data-ppn]{cursor:pointer;transition:opacity .2s}#isi .ppn-kotak>[aria-pressed=true]{outline:2px solid var(--nds-ring,#1f7a6c);outline-offset:-2px}#isi .ppn-kotak:has([aria-pressed=true])>[aria-pressed=false]{opacity:.5}</style><div class="pj-angka rfp-kotak ejb-kotak ppn-kotak" role="group" aria-label="Pilih jenis PPN">`+['keluaran','lepas','persediaan','layanan','iklan'].map(k=>{const v=r[k],ok=v.lepas||v.ada&&Math.abs(sel(k))<=v.tol;
-      return `<div class="${ok?'':'pj-setor'}" data-ppn="${k}" role="button" tabindex="0" aria-pressed="false" title="Klik: tampilkan jenis ini saja; klik lagi: semua"><span>${esc(NAMA[k])}</span><b>${rp(v.ppnA)}</b><small>${v.lepas?jml(v.nA)+' faktur diretur · tidak masuk lampiran':v.ada?'Coretax '+rp(v.ppnC)+' · selisih '+rp(sel(k)):'Coretax belum ada faktur pajak'}</small></div>`;}).join('')+'</div>';
+    const kotak=`<details class="ppn-pilihan" open><summary>Ringkasan jenis PPN</summary><div class="pj-angka rfp-kotak ejb-kotak ppn-kotak" role="group" aria-label="Pilih jenis PPN">
+      <div class="ppn-kolom" aria-hidden="true"><span>Jenis PPN</span><span>Accurate NDS</span><span>Coretax NDS</span><span>Selisih</span></div>`+['keluaran','lepas','persediaan','layanan','iklan'].map(k=>{const v=r[k],ok=v.lepas||v.ada&&Math.abs(sel(k))<=v.tol;
+      return `<button type="button" class="${ok?'':'pj-setor'}" data-ppn="${k}" aria-pressed="false" title="Klik: tampilkan jenis ini saja; klik lagi: semua"><span class="ppn-jenis">${esc(NAMA[k])}</span>
+        <span class="ppn-nilai"><small>Accurate NDS</small><b>${rp(v.ppnA)}</b></span>
+        ${v.lepas || !v.ada
+          ? `<span class="ppn-catatan">${v.lepas ? jml(v.nA)+' faktur diretur · tidak masuk lampiran' : 'Coretax belum ada faktur pajak'}</span>`
+          : `<span class="ppn-nilai"><small>Coretax NDS</small><b>${rp(v.ppnC)}</b></span>
+             <span class="ppn-nilai ${sel(k) ? 'ppn-selisih' : ''}"><small>Selisih</small><b>${rp(sel(k))}</b></span>`}
+        ${icon('chevron-down')}</button>`;}).join('')+'</div></details>';
     const GOL={EKSEKUSI:'ok',KEPUTUSAN:'peringatan','BUKAN SELISIH':'netral'};
     const kartuDari=new Map(),kartuJenis=new Map();
     for(const e of DATA.eksekutor?.butir||[])if(e.keputusan_id){kartuDari.set(e.jenis+'|'+(e.nomor||''),e.keputusan_id);if(!kartuJenis.has(e.jenis))kartuJenis.set(e.jenis,e.keputusan_id);}
@@ -2269,9 +2544,9 @@ const HALAMAN = {
     const sebab=H.sebab.length?bungkusTabel('Penyebab selisih (BOT AUDIT EKUALISASI)','<table class="tabel-sebab">'+kepala(['Bagian','Penyebab','Toko','Nomor','Keterangan','Nilai PPN','Tindak lanjut'])+'<tbody>'+
       H.sebab.map(t=>`<tr data-ppn-sebab="${esc(t.jk||'')}"><th scope="row">${esc(t.bag)}</th><td>${esc(t.jenis)}</td><td>${esc(t.toko||'')}</td><td class="kode">${esc(t.nomor||'')}</td><td class="uraian">${esc(t.keterangan||'')}</td><td>${t.nilai==null?'—':rp(t.nilai)}</td><td>${tindak(t)}</td></tr>`).join('')+'</tbody></table>',
       'EKSEKUSI = diperbaiki BOT EKSEKUTOR AUDIT; KEPUTUSAN = menunggu pilihan di menu PERLU KEPUTUSAN (klik Buka keputusan); BUKAN SELISIH = penyebab wajar.'):'';
-    const ket=`<p class="kecil">PPN NDS masa ${esc(namaMasa(M))}: Accurate NDS disandingkan dengan Coretax NDS. PPN Accurate = 12% x DPP nilai lain (nilai / 1,11 x 11/12). Coretax: faktur pajak masukan dari Svarna (persediaan) dan Shopee (layanan SPEI13/SPEI08, iklan SPEI09); keluaran = lampiran digunggung SPT Masa PPN. Selisih = Accurate - Coretax; Terjelaskan dan Sisa dari BOT AUDIT EKUALISASI. Klik kotak jenis PPN untuk melihat baris ekualisasi dan rincian per dokumen jenis itu (klik lagi untuk menutup). Tabel semua jenis ada di kartu Ringkasan Gabungan Ekualisasi PPN. Diperbarui tiap 10 menit, terakhir ${esc((DATA.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
+    const ket=`<details class="ppn-panduan"><summary>Panduan PPN</summary><p class="kecil">PPN NDS masa ${esc(namaMasa(M))}: Accurate NDS disandingkan dengan Coretax NDS. PPN Accurate = 12% x DPP nilai lain (nilai / 1,11 x 11/12). Coretax: faktur pajak masukan dari Svarna (persediaan) dan Shopee (layanan SPEI13/SPEI08, iklan SPEI09); keluaran = lampiran digunggung SPT Masa PPN. Selisih = Accurate - Coretax; Terjelaskan dan Sisa dari BOT AUDIT EKUALISASI. Klik kotak jenis PPN untuk melihat baris ekualisasi dan rincian per dokumen jenis itu (klik lagi untuk menutup). Tabel semua jenis ada di kartu Ringkasan Gabungan Ekualisasi PPN. Diperbarui tiap 10 menit, terakhir ${esc((DATA.dibuat||'').replace('T',' ').slice(0,16))}.</p></details>`;
     const tabel=bungkusTabel((gab?'Ringkasan Gabungan Ekualisasi PPN':JD)+' · '+namaMasa(M),`<table class="rfp ejb ppn-ek">${head}<tbody>${rows}</tbody>${foot}</table>`);
-    if(gab)return `<p class="kecil">Ringkasan gabungan semua jenis PPN NDS masa ${esc(namaMasa(M))}: Accurate NDS vs Coretax NDS. Klik baris jenis untuk rincian per dokumen. Selisih = Accurate - Coretax; Terjelaskan dan Sisa dari BOT AUDIT EKUALISASI.</p>`+tabel;
+    if(gab)return `<details class="ppn-panduan"><summary>Panduan PPN</summary><p class="kecil">Ringkasan gabungan semua jenis PPN NDS masa ${esc(namaMasa(M))}: Accurate NDS vs Coretax NDS. Klik baris jenis untuk rincian per dokumen. Selisih = Accurate - Coretax; Terjelaskan dan Sisa dari BOT AUDIT EKUALISASI.</p></details>`+tabel;
     return ket+kotak+'<div class="ppn-detail" hidden>'+tabel+'</div>'+(sebab?'<div class="ppn-sebab">'+sebab+'</div>':'');
   },
   /* EKUALISASI > Ekualisasi PPh 22 (developer 15 Des 2026): PPh 22 dipotong Shopee per pesanan vs potongan akun 110502 di
@@ -3464,5 +3739,164 @@ if(info){new MutationObserver(()=>{if(!info.querySelector(".hd-lalu"))lalu();}).
   if(k)new MutationObserver(()=>tandai(k)).observe(k,{childList:true,subtree:true});
 })();
 </script>
+<script id="nds-navigasi-kembali">
+(() => {
+  const back = document.getElementById('ndsBack');
+  const backMasuk = document.getElementById('ndsBackMasuk');
+  const menu = document.getElementById('menu');
+  const toggle = document.getElementById('menuToggle');
+  const kunci = 'ndsAdaMenuSebelumnya';
+  let rutePengganti = null;
+
+  // Tandai entri browser milik dashboard. Back dan Forward bawaan memulihkan penanda yang sama.
+  function tandai(adaSebelumnya) {
+    history.replaceState({...history.state, [kunci]: adaSebelumnya}, '');
+  }
+  if (typeof history.state?.[kunci] !== 'boolean') tandai(false);
+  window.addEventListener('hashchange', event => {
+    if (event.newURL !== location.href) return;
+    if (rutePengganti === location.hash) tandai(false);
+    else if (typeof history.state?.[kunci] !== 'boolean') tandai(true);
+    rutePengganti = null;
+  });
+
+  back.addEventListener('click', () => {
+    if (history.state?.[kunci]) {
+      history.back();
+      return;
+    }
+    const aktif = menu.querySelector('a[aria-current="page"]');
+    const tabUtama = document.querySelector('#konten > .dua-kartu a');
+    const induk = tabUtama && !tabUtama.hasAttribute('aria-current') ? tabUtama : aktif;
+    if (induk && location.hash.includes('=') && location.hash !== induk.hash &&
+        (location.hash.includes('~') || aktif?.dataset.menu === 'keputusan' || aktif?.dataset.menu === 'audit')) {
+      rutePengganti = induk.hash;
+      location.replace(induk.href);
+      return;
+    }
+    if (getComputedStyle(toggle).display !== 'none') toggle.setAttribute('aria-expanded','true');
+    const grup = aktif?.closest('details');
+    if (grup) grup.open = true;
+    const tujuan = aktif || menu.querySelector('summary');
+    if (tujuan) { tujuan.focus({preventScroll:true}); tujuan.scrollIntoView({block:'nearest'}); }
+  });
+  function statusMasuk() { backMasuk.disabled = history.length <= 1; }
+  statusMasuk();
+  window.addEventListener('pageshow', statusMasuk);
+  window.addEventListener('hashchange', statusMasuk);
+  backMasuk.addEventListener('click', () => history.back());
+})();
+</script>
+<style id="nds-kontrol-dan-kolom">
+/* Satu arah cahaya untuk tombol, kolom ketik dan kolom sistem. */
+:root, #isi, #masuk {
+  --nds-dalam: 3px;
+  --nds-kaki: #547169;
+  --nds-atas: rgb(255 255 255 / .72);
+  --nds-jatuh: rgb(18 47 42 / .18);
+  --ketik-bg: #f6fbff; --ketik-tepi: #48769a; --ketik-tinta: #18394d;
+  --pilih-bg: #edf7f1; --pilih-tinta: #174a36;
+  --otomatis-bg: #eef1f3; --otomatis-tepi: #859299; --otomatis-tinta: #33454b;
+}
+:root[data-tema=dark] #isi, #isi .rail {
+  --nds-kaki: #091b1a; --nds-atas: rgb(198 244 221 / .28); --nds-jatuh: rgb(0 0 0 / .40);
+  --ketik-bg: #152d40; --ketik-tepi: #81a9c9; --ketik-tinta: #e1f1ff;
+  --pilih-bg: #214238; --pilih-tinta: #d9f4e5;
+  --otomatis-bg: #233238; --otomatis-tepi: #75898b; --otomatis-tinta: #d8e4e5;
+}
+/* Sisi bawah dan sorotan atas tetap terlihat tanpa gerakan atau bantuan warna. */
+:is(#isi,#masuk) :is(#konten,#menu,.top,.rail,.an-kepala,.form-card,#aksiRingkas)
+  :is(button,a[href],select,summary,[role=button],.nds-tujuan-baris),
+#isi #menuToggle, #keAtas {
+  --nds-elevasi: inset 0 1px 0 var(--nds-atas), inset 0 -1px 1px var(--nds-shade),
+                 0 var(--nds-dalam) 0 var(--nds-kaki), 0 5px 7px -2px var(--nds-jatuh);
+  --nds-bayang-kontrol: var(--nds-elevasi);
+  box-shadow: var(--nds-elevasi)!important;
+  transition: translate .12s ease-out, box-shadow .12s ease-out, background-color .12s ease-out;
+}
+#isi #konten .ppn-kotak { gap: 5px; padding-bottom: 9px; }
+#isi #konten .ppn-kotak > button {
+  border: 1px solid var(--nds-border)!important; border-radius: 12px;
+  background-image: linear-gradient(180deg,var(--nds-gloss),transparent 46%,var(--nds-shade))!important;
+  box-shadow: var(--nds-elevasi)!important;
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  :is(#isi,#masuk) :is(button:enabled,summary,a[href]):hover { translate: 0 -1px; }
+}
+:is(#isi,#masuk) :is(#konten,#menu,.top,.rail,.an-kepala,.form-card,#aksiRingkas)
+  :is(button:enabled,a[href],summary,select:enabled):active,
+#isi #konten .ppn-kotak > button:active, #isi #menuToggle:active, #keAtas:active {
+  translate: 0 var(--nds-dalam); transform: none;
+  box-shadow: inset 0 2px 3px var(--nds-cast), 0 1px 0 var(--nds-kaki)!important;
+}
+#isi #konten .ppn-kotak > button[aria-pressed=true] {
+  border-color: var(--nds-ring)!important; background-color: var(--an-tint);
+  box-shadow: inset 0 2px 3px var(--nds-cast),0 1px 0 var(--nds-kaki)!important;
+}
+:is(#isi,#masuk) :is(#konten,#menu,.top,.rail,.an-kepala,.form-card,#aksiRingkas)
+  :is(button,select,input,textarea):disabled {
+  --nds-elevasi: none; --nds-bayang-kontrol: none;
+  box-shadow: none!important; translate: none; cursor: default;
+}
+#isi #konten :is(tr.baris-rinci,tr.baris-bulan):active .nds-tujuan-baris {
+  translate: 0 2px; box-shadow: inset 0 1px 2px var(--nds-jatuh)!important;
+}
+
+#isi .nds-judul-grup { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 14px; min-width: 0; }
+#isi .nds-judul-grup > div { min-width: 0; flex: 1 1 140px; }
+:is(#isi,#masuk) button.nds-back {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  flex: 0 0 auto; width: fit-content; min-height: 44px; margin: 0; padding: 7px 14px;
+  border-radius: 24px; background-color: var(--nds-face); color: var(--nds-type);
+  font: 750 12px/1.2 Manrope,"Segoe UI",sans-serif; letter-spacing: .04em; text-transform: uppercase;
+}
+:is(#isi,#masuk) .nds-back .ico { width: 16px; height: 16px; flex: none; }
+#masuk.m3d .form-card #ndsBackMasuk { width: auto; margin: 0 0 12px; background-color: #eaf4ed; color: #183f38; }
+#isi #konten :is(.rfp-saring,.rinci-chip) { gap: 10px 12px; }
+#isi #konten .rfp-saring { align-items: flex-end; }
+
+:is(#isi,#masuk) :is(input:not([type]),input[type=text],input[type=search],input[type=password],input[type=email],input[type=number],input[type=date],textarea):not([readonly]):not(:disabled),
+#masuk.m3d .form-card input:not([readonly]):not(:disabled), #isi #konten [contenteditable=true] {
+  min-height: 42px; padding: 8px 11px; border-radius: 11px;
+  background: var(--ketik-bg); color: var(--ketik-tinta); caret-color: var(--ketik-tinta);
+  border: 1.5px solid var(--ketik-tepi); box-shadow: inset 0 2px 3px rgb(20 53 67 / .14);
+  cursor: text; text-transform: none; font-weight: 550;
+}
+#isi #konten .rfp-saring select, #isi #barBulan select {
+  background-color: var(--pilih-bg); color: var(--pilih-tinta);
+  border: 1px solid var(--nds-border); border-radius: 14px; min-height: 42px; cursor: pointer;
+}
+:is(#isi,#masuk) :is(input[readonly],textarea[readonly],input:disabled,textarea:disabled),
+#masuk.m3d .form-card input:is([readonly],:disabled),
+#isi #konten output {
+  padding: 7px 10px; border-radius: 10px; border: 1px dashed var(--otomatis-tepi);
+  background-color: var(--otomatis-bg); color: var(--otomatis-tinta); box-shadow: none;
+  font-variant-numeric: tabular-nums; cursor: default;
+}
+#isi #konten output.rfp-jumlah {
+  display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 7px; font-size: 13px; font-weight: 650;
+}
+#isi #konten output.rfp-jumlah::before {
+  content: "Otomatis"; text-transform: uppercase; font-size: 10px; font-weight: 700; letter-spacing: .035em;
+}
+:is(#isi,#masuk) :is(input,select,textarea,button,summary,a[href],[contenteditable=true]):focus-visible {
+  outline: 3px solid var(--nds-ring); outline-offset: 2px;
+}
+#isi #konten .rfp-saring label { font-size: 12px; font-weight: 650; letter-spacing: .02em; }
+#isi #konten :is(p.kecil,td.uraian,.kep-rinci-isi p,.an-cat) { line-height: 1.55; }
+#isi #konten :is(.tabelwadah,.an-lembar) th { line-height: 1.36; }
+#isi #konten .scroll thead th { font-size: 12px; font-weight: 700; }
+#isi #konten :is(tfoot th,tfoot td,.nds-selisih) { font-weight: 750; }
+#isi #konten .kep-rinci > summary { min-height: 40px; }
+@media(max-width:790px) {
+  #isi .nds-judul-grup { width: 100%; gap: 8px; }
+  #isi button.nds-back { padding-inline: 11px; }
+  #isi #konten .rfp-saring :is(select,input) { min-height: 44px; max-width: 100%; min-width: 0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  :is(#isi,#masuk) :is(button,select,summary,a[href]) { transition: none!important; }
+  :is(#isi,#masuk) :is(button,select,summary,a[href]):active { translate: 0!important; }
+}
+</style>
 </body>
 </html>
