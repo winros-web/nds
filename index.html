@@ -1635,6 +1635,63 @@ function _mgToko(m){const asal=new Map(_MG.F.map(x=>[x.p,x.toko])),toko={};
   [...m.f,...(m.tt||[])].forEach(x=>{const t=toko[x.toko||'—']||(toko[x.toko||'—']={n:0,v:0,rn:0,rv:0});t.n++;t.v+=x.tot||0;});
   m.r.forEach(x=>{const k=asal.get(x.f)||'—',t=toko[k]||(toko[k]={n:0,v:0,rn:0,rv:0});t.rn++;t.rv+=x.h||0;});
   return Object.entries(toko).sort((p,q)=>p[0]<q[0]?-1:1);}
+/* TOMBOL BAYAR per minggu (developer 16 Des 2026): isian tanggal, uang dari Kas 110101 ("pakai kas").
+   Faktur - PRT terbit minggu itu -> Pembayaran Pembelian; Hutang Saldo Tertahan -> Pembayaran Lain debit 210302 (dokumen
+   terpisah, kolom terpisah). Server mengantre, bot bayar_tagihan_nds.py memeriksa ulang ke Accurate sebelum menulis. */
+const _tglWIB=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+function _mgBayarSel(m){
+  const r=DATA?.tagihan_beli?.bayar?.[m.k]||{}, t=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'';
+  if(r.status==='DIBAYAR')return `<td class="utuh tb-lunas mg-bayar">DIBAYAR<small>${t(r.tanggal)} · ${esc(r.nomor||'')}</small></td>`;
+  if(r.status==='DIPROSES'||r.status==='ANTRE')return `<td class="utuh tb-belum mg-bayar" aria-live="polite">DIPROSES…</td>`;
+  if(m.harus<=0.5)return `<td class="utuh mg-bayar">${m.tb>0.5?'LUNAS':'—'}</td>`;
+  if(m.tb>0.5)return `<td class="utuh tb-belum mg-bayar">Sebagian dibayar di luar tombol<small>periksa di Accurate</small></td>`;
+  if(m.st==='BERJALAN')return `<td class="utuh mg-bayar">Belum closing<small>bisa dibayar mulai ${t(m.tutup)}</small></td>`;
+  const g=(r.status==='DITOLAK'||r.status==='GAGAL')?`<small class="mg-galat" title="${esc(r.galat||'')}">${esc(r.status)}: ${esc((r.galat||'').slice(0,90))}</small>`:'';
+  return `<td class="utuh mg-bayar"><button type="button" class="unduh mg-tbl-bayar" data-mg-bayar="${m.k}">${icon('wallet')}Bayar</button>${g}</td>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mg-bayar]');if(!b)return;
+  const m=(_MG.M||[]).find(x=>x.k===b.dataset.mgBayar);if(!m)return;
+  const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], pd=v=>+v.slice(8,10)+' '+BLN[+v.slice(5,7)-1];
+  let d=byId('dlgBayar');
+  if(!d){d=document.createElement('dialog');d.id='dlgBayar';d.className='dlg-bayar';d.setAttribute('aria-labelledby','dlgBayarJudul');document.body.append(d);}
+  const kini=_tglWIB(), fh=m.tf-m.tr;
+  d.innerHTML=`<form method="dialog" class="dlg-bayar-isi"><h3 id="dlgBayarJudul">Bayar tagihan minggu ${esc(pd(m.k))} – ${esc(pd(m.tutup))}</h3>`+
+    `<table class="dlg-bayar-tbl"><tbody><tr><th scope="row">Faktur pembelian (${jml(m.f.length)})</th><td>${rp(m.tf)}</td></tr>`+
+    `<tr><th scope="row">Retur pembelian terbit minggu ini (${jml(m.r.length)})</th><td>− ${rp(m.tr)}</td></tr>`+
+    `<tr><th scope="row">Pembayaran Pembelian</th><td><b>${rp(fh)}</b></td></tr>`+
+    (m.tt.length?`<tr><th scope="row">Hutang Saldo Tertahan (${jml(m.tt.length)} Kas Masuk) · Pembayaran Lain</th><td><b>${rp(m.ttv)}</b></td></tr>`:'')+
+    `<tr class="dlg-bayar-jml"><th scope="row">Total keluar dari Kas 110101</th><td><b>${rp(fh+m.ttv)}</b></td></tr></tbody></table>`+
+    `<label class="dlg-bayar-tgl">Tanggal pembayaran<input type="date" name="tanggal" required min="${m.k}" max="${kini}" value="${kini}"></label>`+
+    `<p class="kecil">Dokumen dibuat di Accurate NDS dengan tanggal ini. Bot memeriksa ulang daftar faktur dan retur minggu ini ke Accurate; bila beda, pembayaran ditolak dan tidak ada yang ditulis.</p>`+
+    `<p class="dlg-bayar-pesan" role="status" aria-live="polite"></p>`+
+    `<div class="dlg-bayar-alat"><button type="button" class="unduh" value="batal" data-dlg-batal>Batal</button><button type="submit" class="unduh dlg-bayar-ok" value="bayar">${icon('wallet')}Bayar ${esc(rp(fh+m.ttv))}</button></div></form>`;
+  d.querySelector('[data-dlg-batal]').onclick=()=>d.close();
+  d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();
+    const f=ev.target, tg=f.tanggal.value, ok=f.querySelector('.dlg-bayar-ok'), ps=f.querySelector('.dlg-bayar-pesan');
+    if(!tg||tg<m.k||tg>kini){ps.textContent='Tanggal wajib antara '+m.k+' dan '+kini+'.';return;}
+    ok.disabled=true;ps.textContent='Mengirim…';
+    try{
+      const r=await api('/api/bayar',{method:'POST',body:JSON.stringify({minggu:m.k,tutup:m.tutup,tanggal:tg,
+        faktur:m.f.map(x=>x.p),prt:m.r.map(x=>x.p),faktur_harus:Math.round(fh*100)/100,tertahan:m.tt.map(x=>x.p),tertahan_harus:Math.round(m.ttv*100)/100})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(j.galat||('gagal '+r.status));
+      DATA.tagihan_beli.bayar=Object.assign(DATA.tagihan_beli.bayar||{},{[m.k]:{status:'DIPROSES',tanggal:tg}});
+      d.close();gambarMenu();_mgPantau(m.k);
+    }catch(err){ps.textContent='Belum terkirim: '+err.message;ok.disabled=false;}
+  };
+  d.showModal();d.querySelector('input[type=date]').focus();
+});
+async function _mgPantau(k){
+  for(let i=0;i<80;i++){
+    await new Promise(r=>setTimeout(r,3000));
+    let j;try{j=await (await api('/api/bayar')).json();}catch(e){continue;}
+    const r=j[k];if(!r||r.status==='DIPROSES'||r.status==='ANTRE')continue;
+    DATA.tagihan_beli.bayar=j;gambarMenu();
+    if(r.status==='DIBAYAR'){setTimeout(()=>muat().catch(()=>{}),15000);}
+    else alert('Pembayaran minggu '+k+' '+r.status+':\n\n'+(r.galat||''));
+    return;
+  }
+}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mg-buka]');if(!b)return;
   const d=document.querySelector(`details[data-toko="minggu-${b.dataset.mgBuka}"]`);if(!d){_mgPopup(b.dataset.mgBuka);return;}
   d.open=true;_mgMuatKw(d);d.scrollIntoView({behavior:'smooth',block:'start'});d.querySelector('summary')?.focus({preventScroll:true});});
@@ -3090,10 +3147,10 @@ const HALAMAN = {
     const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], pendek=v=>+v.slice(8,10)+' '+BLN[+v.slice(5,7)-1];
     /* ikut BULAN ANALISIS (developer 16 Des 2026): minggu masuk bulan tanggal closing-nya, tidak dobel antar bulan */
     const MG=[...(_MG.M||[])].reverse().filter(m=>m.tutup.slice(0,7)===periodePilihan), thm=l=>`<th scope="col">${esc(l)}</th>`;
-    const umur=MG.length?bungkusTabel('Rekap tagihan per minggu · closing '+namaMasa(periodePilihan),`<table class="rfp tb-minggu-ringkas"><thead><tr>${['No','Minggu','Tanggal mulai','Tanggal closing','Jumlah faktur','Total faktur pembelian','Total retur pembelian','Hutang Saldo Tertahan','Total harus dibayar','Status'].map(thm).join('')}<th scope="col" class="mg-x">Rincian</th></tr></thead><tbody>`+
-      MG.map((m,i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${pendek(m.k)} – ${pendek(m.tutup)}</td><td class="utuh">${tgl(m.k)}</td><td class="utuh">${tgl(m.tutup)}</td><td>${jml(m.f.length)}</td><td>${a(m.tf)}</td><td>${a(m.tr)}</td><td>${a(m.ttv)}</td><td><b>${a(m.harus)}</b></td><td class="utuh ${m.st==='CLOSING'?'tb-lunas':'tb-belum'}">${esc(m.st)}</td><td class="mg-x"><button type="button" class="unduh mg-rinci" data-mg-buka="${m.k}"${m.f.length||m.r.length||m.tt.length?'':' disabled'} aria-label="Rincian minggu ${pendek(m.k)} – ${pendek(m.tutup)}">${icon('list-checks')}Rincian</button></td></tr>`).join('')+
-      `</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${jml(MG.reduce((t,m)=>t+m.f.length,0))}</td><td>${a(MG.reduce((t,m)=>t+m.tf,0))}</td><td>${a(MG.reduce((t,m)=>t+m.tr,0))}</td><td>${a(MG.reduce((t,m)=>t+m.ttv,0))}</td><td>${a(MG.reduce((t,m)=>t+m.harus,0))}</td><td></td><td class="mg-x"></td></tr></tfoot></table>`,
-      'Minggu yang closing di '+namaMasa(periodePilihan)+'. Closing hari Minggu; minggu yang memotong akhir bulan ditutup di tanggal akhir bulan (akhir bulan Senin–Rabu digabung ke minggu sebelumnya). Tombol Rincian membuka kwitansi tagihan minggu itu (perincian per toko, bisa dicetak PDF).'):
+    const umur=MG.length?bungkusTabel('Rekap tagihan per minggu · closing '+namaMasa(periodePilihan),`<table class="rfp tb-minggu-ringkas"><thead><tr>${['No','Minggu','Tanggal mulai','Tanggal closing','Jumlah faktur','Total faktur pembelian','Total retur pembelian','Hutang Saldo Tertahan','Total harus dibayar','Status','Pembayaran'].map(thm).join('')}<th scope="col" class="mg-x">Rincian</th></tr></thead><tbody>`+
+      MG.map((m,i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${pendek(m.k)} – ${pendek(m.tutup)}</td><td class="utuh">${tgl(m.k)}</td><td class="utuh">${tgl(m.tutup)}</td><td>${jml(m.f.length)}</td><td>${a(m.tf)}</td><td>${a(m.tr)}</td><td>${a(m.ttv)}</td><td><b>${a(m.harus)}</b></td><td class="utuh ${m.st==='CLOSING'?'tb-lunas':'tb-belum'}">${esc(m.st)}</td>${_mgBayarSel(m)}<td class="mg-x"><button type="button" class="unduh mg-rinci" data-mg-buka="${m.k}"${m.f.length||m.r.length||m.tt.length?'':' disabled'} aria-label="Rincian minggu ${pendek(m.k)} – ${pendek(m.tutup)}">${icon('list-checks')}Rincian</button></td></tr>`).join('')+
+      `</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${jml(MG.reduce((t,m)=>t+m.f.length,0))}</td><td>${a(MG.reduce((t,m)=>t+m.tf,0))}</td><td>${a(MG.reduce((t,m)=>t+m.tr,0))}</td><td>${a(MG.reduce((t,m)=>t+m.ttv,0))}</td><td>${a(MG.reduce((t,m)=>t+m.harus,0))}</td><td></td><td></td><td class="mg-x"></td></tr></tfoot></table>`,
+      'Minggu yang closing di '+namaMasa(periodePilihan)+'. Tombol Bayar mencatat pembayaran minggu itu ke Svarna dari Kas 110101 di Accurate NDS pada tanggal yang diisi (faktur lewat Pembayaran Pembelian, Hutang Saldo Tertahan lewat Pembayaran Lain). Closing hari Minggu; minggu yang memotong akhir bulan ditutup di tanggal akhir bulan (akhir bulan Senin–Rabu digabung ke minggu sebelumnya). Tombol Rincian membuka kwitansi tagihan minggu itu (perincian per toko, bisa dicetak PDF).'):
       `<section class="tabelwadah"><h3>Rekap tagihan per minggu · closing ${esc(namaMasa(periodePilihan))}</h3><p class="kecil">Belum ada minggu yang closing di ${esc(namaMasa(periodePilihan))}.</p></section>`;
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`;
     const toko={};R.forEach(x=>(toko[x.toko||'—']||(toko[x.toko||'—']=[])).push(x));
@@ -4457,6 +4514,21 @@ if(info){new MutationObserver(()=>{if(!info.querySelector(".hd-lalu"))lalu();}).
   font-weight: 700;
 }
 #isi #konten .mg-status.tb-belum { color: var(--warn); }
+#isi #konten td.mg-bayar small { display:block; font-weight:400; font-size:.72rem; margin-top:2px; }
+#isi #konten td.mg-bayar small.mg-galat { color: var(--bad); white-space:normal; max-width:22ch; }
+.dlg-bayar { border:1px solid var(--line, #d8e2dc); border-radius:14px; padding:0; max-width:min(560px,94vw); width:100%; background:var(--panel, #fff); color:inherit; }
+.dlg-bayar::backdrop { background:rgba(10,20,15,.45); }
+.dlg-bayar-isi { padding:20px 22px; display:grid; gap:12px; }
+.dlg-bayar-isi h3 { margin:0; font-size:1rem; letter-spacing:.02em; text-transform:uppercase; }
+.dlg-bayar-tbl { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.dlg-bayar-tbl th { text-align:left; font-weight:500; padding:6px 8px 6px 0; }
+.dlg-bayar-tbl td { text-align:right; padding:6px 0; white-space:nowrap; }
+.dlg-bayar-tbl tr + tr { border-top:1px solid var(--line, #e3ebe6); }
+.dlg-bayar-jml th, .dlg-bayar-jml td { font-weight:700; }
+.dlg-bayar-tgl { display:grid; gap:4px; font-weight:600; }
+.dlg-bayar-tgl input { font:inherit; padding:8px 10px; border:1px solid var(--line, #cfdad4); border-radius:8px; max-width:220px; }
+.dlg-bayar-pesan { min-height:1.2em; margin:0; color:var(--bad); }
+.dlg-bayar-alat { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
 #isi #konten .mg-nominal { display: grid; justify-items: end; min-width: 0; }
 #isi #konten .mg-nominal small { font-size: 11px; color: var(--muted); letter-spacing: .025em; }
 #isi #konten .mg-nominal b { font-size: 16px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
