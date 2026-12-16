@@ -3041,7 +3041,7 @@ const HALAMAN = {
     const akhir={};R.forEach(x=>{const k=x.kode+'|'+x.masa;if(!akhir[k]||x.ke>akhir[k].ke)akhir[k]=x;});
     const urut=[...R].sort((a,b)=>b.masa.localeCompare(a.masa)||String(a.kode).localeCompare(b.kode)||b.ke-a.ke);
     const kr=' style="text-align:left;white-space:normal"';
-    const rows=urut.map(x=>`<tr><td>${esc(namaMasa(x.masa))}</td><td${kr}><b>${esc(jenis(x.kode))}</b></td><td${kr}>${esc(isi(x.kode))}</td><td>${x.ke?'Pembetulan ke-'+x.ke:'Normal'}</td><td class="utuh">${esc(tglR(x.t))}</td><td>${akhir[x.kode+'|'+x.masa]===x?'<b style="color:var(--good)">Berlaku</b>':'Diganti pembetulan'}</td><td class="utuh">${esc(x.bpe||'-')}</td><td class="utuh">${esc(x.no||'-')}</td></tr>`).join('');
+    const rows=urut.map(x=>`<tr><td>${esc(namaMasa(x.masa))}</td><td${kr}><b>${esc(jenis(x.kode))}</b></td><td${kr}>${esc(isi(x.kode))}</td><td>${x.ke?'Pembetulan ke-'+x.ke:'Normal'}</td><td class="utuh">${esc(tglR(x.t))}</td><td>${akhir[x.kode+'|'+x.masa]===x?'<b style="color:var(--good)">Berlaku</b>':'Diganti pembetulan'}</td><td class="utuh">${tombolBukti('bpe',x.no,x.bpe)}</td><td class="utuh">${tombolBukti('spt',x.no,x.no)}</td></tr>`).join('');
     const ket=`<p class="kecil">SPT (Surat Pemberitahuan) yang sudah dilaporkan NDS di Coretax. Arti tiap jenis: `+
       Object.keys(J).map(k=>`<b>${esc(J[k][0])}</b> = ${esc(J[k][1])}, batas lapor ${esc(J[k][2])}`).join('; ')+
       `. Satu masa bisa punya lebih dari satu baris bila SPT dibetulkan; yang berlaku pembetulan terakhir. SPT yang belum dilaporkan ada di kartu Setor dan lapor.</p>`;
@@ -3065,7 +3065,7 @@ const HALAMAN = {
       `<div><span>NTPN (setoran masuk kas negara)</span><b>${jml(D.ntpn.length)}</b><small>jumlah setoran ${rp(totSetor)}</small></div>`+
       `<div${belum.length?' class="pj-setor"':''}><span>Belum ada BPE / NTPN</span><b>${jml(belum.length)}</b><small>${belum.length?'lihat tabel paling bawah':'semua kewajiban lengkap'}</small></div></div>`;
     const tBpe=bungkusTabel('Rekap BPE · Bukti Penerimaan Elektronik SPT',`<table class="rfp ejb">${kepala(['Masa pajak','Jenis SPT','Normal / pembetulan','Tanggal diterima','Nomor BPE','Keterangan','Nomor SPT'])}<tbody>${
-      D.bpe.map(x=>`<tr><td>${esc(namaMasa(x.masa))}</td><td${kr}><b>${esc(jenis(x.kode))}</b></td><td>${x.ke?'Pembetulan ke-'+x.ke:'Normal'}</td><td class="utuh">${esc(tglR(x.t))}</td><td class="utuh"><b>${esc(x.bpe||'-')}</b></td><td>${akhir[x.kode+'|'+x.masa]===x?'<b style="color:var(--good)">Berlaku</b>':'Diganti pembetulan'}</td><td class="utuh">${esc(x.no||'-')}</td></tr>`).join('')||'<tr><td colspan="7">Belum ada SPT dilaporkan.</td></tr>'}</tbody></table>`);
+      D.bpe.map(x=>`<tr><td>${esc(namaMasa(x.masa))}</td><td${kr}><b>${esc(jenis(x.kode))}</b></td><td>${x.ke?'Pembetulan ke-'+x.ke:'Normal'}</td><td class="utuh">${esc(tglR(x.t))}</td><td class="utuh"><b>${tombolBukti('bpe',x.no,x.bpe)}</b></td><td>${akhir[x.kode+'|'+x.masa]===x?'<b style="color:var(--good)">Berlaku</b>':'Diganti pembetulan'}</td><td class="utuh">${tombolBukti('spt',x.no,x.no)}</td></tr>`).join('')||'<tr><td colspan="7">Belum ada SPT dilaporkan.</td></tr>'}</tbody></table>`);
     const tNtpn=bungkusTabel('Rekap NTPN · Nomor Transaksi Penerimaan Negara',`<table class="rfp ejb">${kepala(['Masa pajak','Jenis pajak','Kode setor (KAP-KJS)','Tanggal setor','NTPN','Jumlah setor','Dilaporkan di SPT'])}<tbody>${
       D.ntpn.map(x=>{const s=akhir[x.spt+'|'+x.masa];return `<tr><td>${esc(namaMasa(x.masa))}</td><td${kr}><b>${esc(x.pajak)}</b></td><td class="utuh">${esc(x.kap+'-'+x.kjs)}</td><td class="utuh">${esc(tglR(x.t))}</td><td class="utuh"><b>${esc(x.ntpn)}</b></td><td>${jml(x.jumlah)}</td><td${kr}>${s?esc(jenis(x.spt))+'<br><small>'+esc(s.bpe||s.no)+'</small>':'<b class="ejb-t">SPT '+esc(jenis(x.spt))+' belum dilaporkan</b>'}</td></tr>`;}).join('')||'<tr><td colspan="7">Belum ada setoran tercatat di buku besar Coretax.</td></tr>'}</tbody>`+
       `<tfoot><tr><th scope="row" colspan="5">Jumlah setoran</th><td>${jml(totSetor)}</td><td></td></tr></tfoot></table>`);
@@ -3330,6 +3330,48 @@ function ndsBukaKotak(d){
 }
 document.addEventListener('click',e=>{const d=e.target.closest?.('.kotak-klik');if(d)ndsBukaKotak(d);});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const d=e.target.closest?.('.kotak-klik');if(d&&e.target===d){e.preventDefault();ndsBukaKotak(d);}});
+
+/* BUKTI SPT POP UP (developer 16 Des 2026): klik nomor BPE -> tanda terima BPE Coretax; klik nomor SPT -> PDF SPT.
+   BPE dari DATA.bukti_spt[nomor SPT].bpe (HTML, tanpa skrip/gambar luar, tampil di iframe sandbox);
+   PDF SPT dari server /api/bukti?id=<RecordId> (arsip Bot Coretax NDS, menu spt-pdf). */
+function tombolBukti(jenis,noSpt,teks){
+  const b=(DATA.bukti_spt||{})[noSpt];
+  if(!teks)return '-';
+  if(!b||(jenis==='bpe'?!b.bpe:!b.spt))return esc(teks);
+  return `<button type="button" class="bukti-btn" data-bukti="${jenis}" data-no="${esc(noSpt)}" data-teks="${esc(teks)}" title="Klik untuk melihat ${jenis==='bpe'?'Bukti Penerimaan Elektronik':'dokumen SPT'}">${esc(teks)}</button>`;
+}
+let buktiUrl='';
+async function bukaBukti(jenis,no,teks){
+  const b=(DATA.bukti_spt||{})[no]; if(!b)return;
+  let d=document.getElementById('buktiDialog');
+  if(!d){d=document.createElement('dialog');d.id='buktiDialog';d.className='bukti-dialog';
+    d.innerHTML='<div class="bukti-kepala"><h2 id="buktiJudul"></h2><button type="button" class="unduh" id="buktiBuka">Buka di tab baru</button><button type="button" class="unduh" id="buktiUnduh">Unduh</button><button type="button" class="unduh" id="buktiTutup" aria-label="Tutup">Tutup</button></div><div class="bukti-isi" id="buktiIsi"></div>';
+    d.setAttribute('aria-labelledby','buktiJudul');document.body.append(d);
+    d.querySelector('#buktiTutup').onclick=()=>d.close();
+    d.addEventListener('click',e=>{if(e.target===d)d.close();});
+    d.addEventListener('close',()=>{if(buktiUrl){URL.revokeObjectURL(buktiUrl);buktiUrl='';}d.querySelector('#buktiIsi').innerHTML='';});}
+  const isi=d.querySelector('#buktiIsi'), unduh=d.querySelector('#buktiUnduh');
+  d.querySelector('#buktiJudul').textContent=(jenis==='bpe'?'Bukti Penerimaan Elektronik · ':'SPT · ')+(teks||no);
+  const buka=d.querySelector('#buktiBuka');isi.innerHTML='<p class="kecil">Memuat bukti...</p>';unduh.hidden=true;buka.hidden=true;
+  if(!d.open)d.showModal();
+  if(jenis==='bpe'){
+    const f=document.createElement('iframe');f.setAttribute('sandbox','');f.title='Bukti Penerimaan Elektronik';f.srcdoc=b.bpe;
+    isi.replaceChildren(f);
+    unduh.hidden=false;unduh.onclick=()=>{const u=URL.createObjectURL(new Blob([b.bpe],{type:'text/html'}));const l=document.createElement('a');l.href=u;l.download='BPE '+no.replace(/\//g,'-')+'.html';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+    return;
+  }
+  try{
+    const r=await api('/api/bukti?id='+encodeURIComponent(b.id));
+    if(!r.ok)throw new Error(r.status===404?'PDF SPT belum tersedia di server dashboard.':'Server menolak ('+r.status+').');
+    if(buktiUrl)URL.revokeObjectURL(buktiUrl);
+    buktiUrl=URL.createObjectURL(await r.blob());
+    const f=document.createElement('iframe');f.title='Dokumen SPT';f.src=buktiUrl;isi.replaceChildren(f);
+    unduh.hidden=false;unduh.onclick=()=>{const l=document.createElement('a');l.href=buktiUrl;l.download='SPT '+no.replace(/\//g,'-')+'.pdf';l.click();};
+    buka.hidden=false;buka.onclick=()=>window.open(buktiUrl,'_blank','noopener');   /* HP: PDF di dalam bingkai sering tidak tampil */
+  }catch(e){isi.innerHTML='<p class="kecil">'+esc(e.message||'PDF SPT gagal dimuat.')+'</p>';}
+}
+document.addEventListener('click',e=>{const t=e.target.closest?.('.bukti-btn');if(t)bukaBukti(t.dataset.bukti,t.dataset.no,t.dataset.teks);});
+window.tombolBukti=tombolBukti;   /* dipakai HALAMAN di skrip lain */
 
 function ndsPresisi(){
   for(const table of konten.querySelectorAll('table')){
@@ -4200,6 +4242,19 @@ if(info){new MutationObserver(()=>{if(!info.querySelector(".hd-lalu"))lalu();}).
 #isi #konten .kotak-sorot{animation:kotakSorot 1.6s ease-out}
 @keyframes kotakSorot{0%{box-shadow:0 0 0 3px var(--act)}100%{box-shadow:0 0 0 3px transparent}}
 @media(prefers-reduced-motion:reduce){#isi #konten .kotak-sorot{animation:none}}
+
+/* BUKTI SPT POP UP (developer 16 Des 2026) */
+#isi #konten .bukti-btn{all:unset;cursor:pointer;color:var(--act);text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:inherit;white-space:normal;overflow-wrap:anywhere}
+#isi #konten .bukti-btn:hover{color:var(--ink)}
+#isi #konten .bukti-btn:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:4px}
+.bukti-dialog{width:min(920px,96vw);height:min(92vh,1100px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden}
+.bukti-dialog[open]{display:flex;flex-direction:column}
+.bukti-dialog::backdrop{background:rgba(10,25,28,.55)}
+.bukti-dialog .bukti-kepala{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.bukti-dialog .bukti-kepala h2{flex:1;margin:0;font-size:15px;overflow-wrap:anywhere}
+.bukti-dialog .bukti-isi{flex:1;min-height:0;background:#fff}
+.bukti-dialog .bukti-isi iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.bukti-dialog .bukti-isi p{padding:16px;color:#333}
 </style>
 </body>
 </html>
