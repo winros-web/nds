@@ -1632,7 +1632,7 @@ const _mgAkhir=m=>new Date(m.tutup+'T00:00:00Z').getUTCDay()!==0;   /* closing b
 const _mgTg=v=>v?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):'—';
 const _mgPanjang=v=>{const B=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];return +v.slice(8,10)+' '+B[+v.slice(5,7)-1]+' '+v.slice(0,4);};
 function _mgToko(m){const asal=new Map(_MG.F.map(x=>[x.p,x.toko])),toko={};
-  m.f.forEach(x=>{const t=toko[x.toko||'—']||(toko[x.toko||'—']={n:0,v:0,rn:0,rv:0});t.n++;t.v+=x.tot||0;});
+  [...m.f,...(m.tt||[])].forEach(x=>{const t=toko[x.toko||'—']||(toko[x.toko||'—']={n:0,v:0,rn:0,rv:0});t.n++;t.v+=x.tot||0;});
   m.r.forEach(x=>{const k=asal.get(x.f)||'—',t=toko[k]||(toko[k]={n:0,v:0,rn:0,rv:0});t.rn++;t.rv+=x.h||0;});
   return Object.entries(toko).sort((p,q)=>p[0]<q[0]?-1:1);}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mg-buka]');if(!b)return;
@@ -1643,11 +1643,11 @@ function _mgMuatKw(d){const f=d.querySelector('iframe.kw-bingkai');if(!f||f.srcd
   f.onload=()=>{try{f.style.height=(f.contentDocument.documentElement.scrollHeight+6)+'px';}catch(e){}};f.srcdoc=_mgKwDok(m,false);}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.matches?.('details.tb-minggu'))_mgMuatKw(d);},true);
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mg-unduh]');if(!b)return;
-  const c=b.closest('.rfp-blok').cloneNode(true);c.querySelectorAll('.mg-x').forEach(x=>x.remove());c.querySelectorAll('th[colspan="14"]').forEach(x=>x.colSpan=13);
+  const c=b.closest('.rfp-blok').cloneNode(true);c.querySelectorAll('.mg-x').forEach(x=>x.remove());c.querySelectorAll('th[colspan="15"]').forEach(x=>x.colSpan=14);
   unduhRFP(c,b.dataset.mgUnduh);});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mg-xlsx]');if(!b)return;const m=_MG.M.find(x=>x.k===b.dataset.mgXlsx);if(!m)return;
   const asal=new Map(_MG.F.map(x=>[x.p,x.toko])),urut=(p,q)=>p.t<q.t?-1:p.t>q.t?1:p.p<q.p?-1:1;
-  const baris=[...m.f.slice().sort(urut).map(x=>[x.j==='tertahan'?'HUTANG SALDO TERTAHAN (210302)':'FAKTUR PEMBELIAN',x.t,x.toko||'—',x.p,'',x.tot||0]),...m.r.slice().sort(urut).map(x=>['RETUR PEMBELIAN (PRT)',x.t,asal.get(x.f)||'—',x.p,x.f||'—',-(x.h||0)])];
+  const baris=[...m.f.slice().sort(urut).map(x=>['FAKTUR PEMBELIAN',x.t,x.toko||'—',x.p,'',x.tot||0]),...(m.tt||[]).slice().sort(urut).map(x=>['HUTANG SALDO TERTAHAN (210302)',x.t,x.toko||'—',x.p,'Kas Masuk asal',x.tot||0]),...m.r.slice().sort(urut).map(x=>['RETUR PEMBELIAN (PRT)',x.t,asal.get(x.f)||'—',x.p,x.f||'—',-(x.h||0)])];
   const el=document.createElement('div');
   el.innerHTML=`<table class="rfp"><thead><tr><th colspan="7">REKAP TAGIHAN NDS KE SVARNA ${esc(_mgTg(m.k))} S.D. ${esc(_mgTg(m.tutup))} (CLOSING)</th></tr><tr><th>No</th><th>Jenis dokumen</th><th>Tanggal</th><th>Toko</th><th>Nomor dokumen</th><th>Nomor faktur asal</th><th>Total tagihan</th></tr></thead><tbody>`+
     baris.map((r,i)=>`<tr><td>${jml(i+1)}</td><td>${esc(r[0])}</td><td>${_mgTg(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${jml(r[5])}</td></tr>`).join('')+`</tbody></table>`;
@@ -1688,9 +1688,9 @@ function _mgKwitansi(m){
   const BL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], tg=v=>v?v.slice(8,10)+'-'+BL[+v.slice(5,7)-1]+'-'+v.slice(0,4):'—', tgp=v=>+v.slice(8,10)+' '+BL[+v.slice(5,7)-1]+' '+v.slice(0,4);
   const RB=new Map(Object.values(DATA.rincian_beli?.masa||{}).flatMap(z=>z.rincian||[]).map(y=>[y.p,y]));
   const asal=new Map(_MG.F.map(y=>[y.p,y.toko])), urut=(p,q)=>p.t<q.t?-1:p.t>q.t?1:p.p<q.p?-1:1;
-  const T={};m.f.forEach(f=>(T[f.toko||'—']||(T[f.toko||'—']={f:[],r:[]})).f.push(f));
-  m.r.forEach(r=>{const k=asal.get(r.f)||'—';(T[k]||(T[k]={f:[],r:[]})).r.push(r);});
-  const toko=Object.keys(T).sort().map(k=>{const t=T[k];t.k=k;t.tf=t.f.reduce((s,y)=>s+(y.tot||0),0);t.tr=t.r.reduce((s,y)=>s+(y.h||0),0);t.net=t.tf-t.tr;return t;});
+  const T={},bt=k=>T[k]||(T[k]={f:[],r:[],tt:[]});m.f.forEach(f=>bt(f.toko||'—').f.push(f));(m.tt||[]).forEach(f=>bt(f.toko||'—').tt.push(f));
+  m.r.forEach(r=>bt(asal.get(r.f)||'—').r.push(r));
+  const toko=Object.keys(T).sort().map(k=>{const t=T[k];t.k=k;t.tf=t.f.reduce((s,y)=>s+(y.tot||0),0);t.tr=t.r.reduce((s,y)=>s+(y.h||0),0);t.ttv=t.tt.reduce((s,y)=>s+(y.tot||0),0);t.net=t.tf-t.tr+t.ttv;return t;});
   const ke=_MG.M.findIndex(y=>y.k===m.k)+1, nomor=String(ke).padStart(4,'0')+'/SVD-NDS/TR/'+m.tutup.slice(5,7)+m.tutup.slice(2,4);
   const sementara=m.st!=='CLOSING', pos=_MG.diambil?new Date(_MG.diambil).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':tgp(_MG.kini);
   const baris=t=>`<tr class="sub"><td></td><td></td><td>TOTAL TAGIHAN TOKO ${x(t.k)}</td><td class="rp">: Rp.</td><td class="n">${a(t.net)}</td></tr>`;
@@ -1705,17 +1705,18 @@ ${m.tb?`<tr class="sub"><td></td><td></td><td><b>DIKURANGI PEMBAYARAN YANG SUDAH
 </tbody></table>`;
   const catatan=`<div class="kw-bawah"><div class="kw-catatan"><b>CATATAN</b><ol>
 <li>PEMBAYARAN DILAKUKAN DENGAN TRANSFER KE REKENING ${x(_MG_SVD.nama)}.<table class="polos"><tr><td>NO REKENING</td><td>:</td><td><b>BELUM DIISI (MENUNGGU DEVELOPER)</b></td></tr><tr><td>NAMA</td><td>:</td><td><b>${x(_MG_SVD.nama)}</b></td></tr></table></li>
-<li>TAGIHAN = FAKTUR PEMBELIAN BERTANGGAL MINGGU INI DIKURANGI RETUR PEMBELIAN (PRT) YANG DIBUAT MINGGU INI.${m.f.some(y=>y.j==='tertahan')?' TERMASUK HUTANG SALDO TERTAHAN (210302): UANG PESANAN MARKETPLACE PT SVARNA DIPA YANG MASUK KE REKENING NDS (NOMOR = KAS MASUK ASAL).':''}</li>
+<li>TAGIHAN = FAKTUR PEMBELIAN BERTANGGAL MINGGU INI DIKURANGI RETUR PEMBELIAN (PRT) YANG DIBUAT MINGGU INI.${(m.tt||[]).length?' DITAMBAH HUTANG SALDO TERTAHAN (210302): UANG PESANAN MARKETPLACE PT SVARNA DIPA YANG MASUK KE REKENING NDS (NOMOR = KAS MASUK ASAL), DIBAYAR TERPISAH.':''}</li>
 <li>KWITANSI INI SAH DAN BERLAKU APABILA DANA PEMBAYARAN TELAH DITERIMA OLEH ${x(_MG_SVD.nama)}.</li>
 <li>KWITANSI INI DIHASILKAN SECARA OTOMATIS OLEH SISTEM DARI DATA ACCURATE NDS PER ${x(pos.toUpperCase())} DAN SAH TANPA TANDA TANGAN.</li>
 </ol></div><div class="kw-meterai">TEMPAT<br>E-METERAI</div></div>`;
   const rinci=toko.map(t=>{
-    const rf=t.f.slice().sort(urut).map((f,i)=>{const d=RB.get(f.p);return `<tr><td>${i+1}</td><td>${tg(f.t)}</td><td>${x(f.p)}</td><td>${x(f.j==='tertahan'?'HUTANG SALDO TERTAHAN':d?.ct?.f||'—')}</td><td class="n">${d?a(d.j):a(f.tot)}</td><td class="n">${d?a(d.n):'—'}</td><td class="n">${a(f.tot)}</td></tr>`;}).join('');
+    const rf=t.f.slice().sort(urut).map((f,i)=>{const d=RB.get(f.p);return `<tr><td>${i+1}</td><td>${tg(f.t)}</td><td>${x(f.p)}</td><td>${x(d?.ct?.f||'—')}</td><td class="n">${d?a(d.j):a(f.tot)}</td><td class="n">${d?a(d.n):'—'}</td><td class="n">${a(f.tot)}</td></tr>`;}).join('');
     const rr=t.r.slice().sort(urut).map((r,i)=>`<tr><td>${i+1}</td><td>${tg(r.t)}</td><td>${x(r.p)}</td><td>${x(r.f||'—')}</td><td class="n">(${a(r.j)})</td><td class="n">(${a(r.n)})</td><td class="n">(${a(r.h)})</td></tr>`).join('');
     return `<div class="kw-div"><span>TOKO : ${x(t.k)}</span><span>PEMASOK : ${x(_MG_SVD.nama)}</span></div><div class="kw-geser"><table class="kw-r">
 <thead><tr><th colspan="7" class="jdl">FAKTUR</th></tr><tr><th>NO</th><th>TANGGAL</th><th>FAKTUR PEMBELIAN</th><th>FAKTUR PAJAK</th><th>SUB TOTAL</th><th>PPN</th><th>TOTAL (Rp.)</th></tr></thead>
 <tbody>${rf||'<tr><td colspan="7">TIDAK ADA FAKTUR PEMBELIAN</td></tr>'}<tr class="jml"><td colspan="6">GRAND TOTAL FAKTUR</td><td class="n">${a(t.tf)}</td></tr></tbody>
 ${t.r.length?`<tbody><tr><th colspan="7" class="jdl">RETUR PEMBELIAN (PRT)</th></tr><tr><th>NO</th><th>TANGGAL</th><th>NOMOR RETUR</th><th>FAKTUR ASAL</th><th>SUB TOTAL</th><th>PPN</th><th>TOTAL (Rp.)</th></tr>${rr}<tr class="jml"><td colspan="6">GRAND TOTAL RETUR</td><td class="n">(${a(t.tr)})</td></tr></tbody>`:''}
+${t.tt.length?`<tbody><tr><th colspan="7" class="jdl">HUTANG SALDO TERTAHAN (210302)</th></tr><tr><th>NO</th><th>TANGGAL</th><th>KAS MASUK ASAL</th><th colspan="3">KETERANGAN</th><th>TOTAL (Rp.)</th></tr>${t.tt.slice().sort(urut).map((f,i)=>`<tr><td>${i+1}</td><td>${tg(f.t)}</td><td>${x(f.p)}</td><td colspan="3">UANG PESANAN MARKETPLACE SVARNA MASUK REKENING NDS</td><td class="n">${a(f.tot)}</td></tr>`).join('')}<tr class="jml"><td colspan="6">GRAND TOTAL HUTANG SALDO TERTAHAN</td><td class="n">${a(t.ttv)}</td></tr></tbody>`:''}
 <tbody><tr class="jml akhir"><td colspan="6">TOTAL TAGIHAN TOKO ${x(t.k)}</td><td class="n">${a(t.net)}</td></tr></tbody></table></div>`;}).join('');
   return `<div class="kw"><div class="kop"><b>${x(_MG_SVD.nama.replace(/^PT /,'PT. '))}</b><div>${x(_MG_SVD_ALAMAT)}</div><div>NPWP ${x(_MG_SVD.npwp)}</div></div>
 <div class="kw-kotak"><div class="kw-judul">KWITANSI</div><table class="polos"><tr><td>NO KWITANSI</td><td>:</td><td><b>${x(nomor)}</b></td></tr><tr><td>TGL CETAK</td><td>:</td><td>${x(tgp(_MG.kini))}</td></tr></table></div>
@@ -3030,30 +3031,31 @@ const HALAMAN = {
         return ((new Date(L+'T00:00:00Z').getUTCDay()+6)%7)<=2?{k:geser(s0,-7),tutup:L}:{k:s0,tutup:L}; }
       const L2=akhirBln(geser(e0,1));   /* minggu depan memotong akhir bulan Senin-Rabu -> ikut ditutup di akhir bulan */
       return (L2>e0&&L2<=geser(e0,3))?{k:s0,tutup:L2}:{k:s0,tutup:e0};};
-    const W=new Map(), ambil=t=>{const q=periode(t);return W.get(q.k)||(W.set(q.k,{tutup:q.tutup,f:[],r:[]}),W.get(q.k));};
-    F.forEach(x=>x.t&&ambil(x.t).f.push(x)); P.forEach(x=>x.t&&ambil(x.t).r.push(x));
+    const W=new Map(), ambil=t=>{const q=periode(t);return W.get(q.k)||(W.set(q.k,{tutup:q.tutup,f:[],r:[],tt:[]}),W.get(q.k));};
+    F.forEach(x=>x.t&&ambil(x.t)[x.j==='tertahan'?'tt':'f'].push(x)); P.forEach(x=>x.t&&ambil(x.t).r.push(x));
     const hari=[...F,...P].map(x=>x.t).filter(Boolean).sort();
     for(let d=hari[0];d<=hari[hari.length-1];d=geser(d,1))ambil(d);   /* minggu tanpa transaksi tetap tampil */
     let kum=0;
     const M=[...W.keys()].sort().map(k=>{const w=W.get(k), tutup=w.tutup;
-      const tf=w.f.reduce((t,x)=>t+(x.tot||0),0), tr=w.r.reduce((t,x)=>t+(x.h||0),0), tb=w.f.reduce((t,x)=>t+(x.bay||0),0), net=tf-tr, harus=net-tb;
+      const tf=w.f.reduce((t,x)=>t+(x.tot||0),0), tr=w.r.reduce((t,x)=>t+(x.h||0),0), ttv=w.tt.reduce((t,x)=>t+(x.tot||0),0),
+        tb=[...w.f,...w.tt].reduce((t,x)=>t+(x.bay||0),0), net=tf-tr+ttv, harus=net-tb;   /* net = faktur - retur + Hutang Saldo Tertahan */
       kum+=harus;
       const st=tutup<kini?'CLOSING':tutup===kini?'CLOSING HARI INI':'BERJALAN';
-      return {k,tutup,f:w.f,r:w.r,tf,tr,tb,net,harus,kum,st};});
+      return {k,tutup,f:w.f,r:w.r,tt:w.tt,ttv,tf,tr,tb,net,harus,kum,st};});
     _MG.M=M;_MG.F=F;_MG.kini=kini;_MG.diambil=D.diambil||'';
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, kls=st=>st==='CLOSING'?'tb-lunas':'tb-belum';
-    const rows=[...M].reverse().map((m,i)=>`<tr data-p="${m.k}" data-t="" data-c="" data-v="${[m.tf,m.tr,m.net,m.tb,m.harus].map(v=>Math.round(v)).join(',')}">`+
+    const rows=[...M].reverse().map((m,i)=>`<tr data-p="${m.k}" data-t="" data-c="" data-v="${[m.tf,m.tr,m.ttv,m.net,m.tb,m.harus].map(v=>Math.round(v)).join(',')}">`+
       `<td>${jml(i+1)}</td><td class="utuh">${pendek(m.k)} – ${pendek(m.tutup)}</td><td class="utuh">${tg(m.k)}</td><td class="utuh">${tg(m.tutup)}</td>`+
-      `<td>${jml(m.f.length)}</td><td>${a(m.tf)}</td><td>${jml(m.r.length)}</td><td>${a(m.tr)}</td><td>${a(m.net)}</td><td>${a(m.tb)}</td><td><b>${a(m.harus)}</b></td><td>${a(m.kum)}</td><td class="utuh ${kls(m.st)}">${esc(m.st)}</td>`+
-      `<td class="mg-x"><button type="button" class="unduh mg-rinci" data-mg-buka="${m.k}"${m.f.length||m.r.length?'':' disabled'} aria-label="Rincian minggu ${pendek(m.k)} – ${pendek(m.tutup)}">${icon('list-checks')}Rincian</button></td></tr>`).join('');
-    const T=M.reduce((s,m)=>({f:s.f+m.f.length,tf:s.tf+m.tf,r:s.r+m.r.length,tr:s.tr+m.tr,net:s.net+m.net,tb:s.tb+m.tb,h:s.h+m.harus}),{f:0,tf:0,r:0,tr:0,net:0,tb:0,h:0});
+      `<td>${jml(m.f.length)}</td><td>${a(m.tf)}</td><td>${jml(m.r.length)}</td><td>${a(m.tr)}</td><td>${a(m.ttv)}</td><td>${a(m.net)}</td><td>${a(m.tb)}</td><td><b>${a(m.harus)}</b></td><td>${a(m.kum)}</td><td class="utuh ${kls(m.st)}">${esc(m.st)}</td>`+
+      `<td class="mg-x"><button type="button" class="unduh mg-rinci" data-mg-buka="${m.k}"${m.f.length||m.r.length||m.tt.length?'':' disabled'} aria-label="Rincian minggu ${pendek(m.k)} – ${pendek(m.tutup)}">${icon('list-checks')}Rincian</button></td></tr>`).join('');
+    const T=M.reduce((s,m)=>({f:s.f+m.f.length,tf:s.tf+m.tf,r:s.r+m.r.length,tr:s.tr+m.tr,tt:s.tt+m.ttv,net:s.net+m.net,tb:s.tb+m.tb,h:s.h+m.harus}),{f:0,tf:0,r:0,tr:0,tt:0,net:0,tb:0,h:0});
     const tabel=`<div class="rfp-blok"><div class="rfp-saring" role="group" aria-label="Unduh rekap mingguan"><output class="rfp-jumlah" aria-live="polite">${jml(M.length)} dari ${jml(M.length)} minggu</output>`+
       `<button type="button" class="unduh rfp-unduh" data-mg-unduh="Rekap Tagihan Mingguan NDS ke Svarna ${esc(kini)}">${icon('download')}Unduh Excel</button></div>`+
-      bungkusTabel('Rekap tagihan per minggu · closing setiap hari Minggu',`<table class="rfp tb-minggu-lengkap"><thead><tr><th colspan="14" class="rfp-judul">REKAP TAGIHAN MINGGUAN NDS KE SVARNA</th></tr><tr>${th('No')}${th('Minggu')}${th('Tanggal mulai')}${th('Tanggal closing')}${th('Jumlah faktur')}${th('Total faktur pembelian')}${th('Jumlah PRT')}${th('Total retur pembelian')}${th('Total tagihan minggu ini')}${th('Total dibayar')}${th('Total harus dibayar')}${th('Sisa kumulatif')}${th('Status')}${th('Rincian',' class="mg-x"')}</tr></thead><tbody>${rows}</tbody>`+
-      `<tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${jml(T.f)}</td><td data-tot="0">${a(T.tf)}</td><td>${jml(T.r)}</td><td data-tot="1">${a(T.tr)}</td><td data-tot="2">${a(T.net)}</td><td data-tot="3">${a(T.tb)}</td><td data-tot="4">${a(T.h)}</td><td></td><td></td><td class="mg-x"></td></tr></tfoot></table>`,
-      'Total harus dibayar = faktur pembelian minggu itu − Retur Pembelian (PRT) yang dibuat minggu itu − pembayaran. Sisa kumulatif = total yang belum dibayar sampai closing minggu itu.')+`</div>`;
+      bungkusTabel('Rekap tagihan per minggu · closing setiap hari Minggu',`<table class="rfp tb-minggu-lengkap"><thead><tr><th colspan="15" class="rfp-judul">REKAP TAGIHAN MINGGUAN NDS KE SVARNA</th></tr><tr>${th('No')}${th('Minggu')}${th('Tanggal mulai')}${th('Tanggal closing')}${th('Jumlah faktur')}${th('Total faktur pembelian')}${th('Jumlah PRT')}${th('Total retur pembelian')}${th('Hutang Saldo Tertahan')}${th('Total tagihan minggu ini')}${th('Total dibayar')}${th('Total harus dibayar')}${th('Sisa kumulatif')}${th('Status')}${th('Rincian',' class="mg-x"')}</tr></thead><tbody>${rows}</tbody>`+
+      `<tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${jml(T.f)}</td><td data-tot="0">${a(T.tf)}</td><td>${jml(T.r)}</td><td data-tot="1">${a(T.tr)}</td><td data-tot="2">${a(T.tt)}</td><td data-tot="3">${a(T.net)}</td><td data-tot="4">${a(T.tb)}</td><td data-tot="5">${a(T.h)}</td><td></td><td></td><td class="mg-x"></td></tr></tfoot></table>`,
+      'Total harus dibayar = faktur pembelian minggu itu − Retur Pembelian (PRT) yang dibuat minggu itu + Hutang Saldo Tertahan (210302, uang pesanan marketplace Svarna yang masuk ke rekening NDS) − pembayaran. Sisa kumulatif = total yang belum dibayar sampai closing minggu itu.')+`</div>`;
     /* rincian per minggu (developer 17 Des 2026): template kwitansi tagihan, lihat _mgKwitansi */
-    const rinci=[...M].reverse().filter(m=>m.f.length||m.r.length).map(m=>{
+    const rinci=[...M].reverse().filter(m=>m.f.length||m.r.length||m.tt.length).map(m=>{
       return `<details class="kep-rinci tb-minggu" data-toko="minggu-${m.k}"><summary>${icon('calendar')}<span class="mg-periode">${pendek(m.k)} – ${pendek(m.tutup)}</span>
         <span class="mg-status ${kls(m.st)}">${esc(m.st)}</span>
         <span class="mg-nominal"><small>Harus dibayar</small><b>${rp(m.harus)}</b></span></summary><div class="kep-rinci-isi"><div class="mg-alat"><button type="button" class="unduh" data-mg-surat="${m.k}">${icon('receipt')}Cetak kwitansi tagihan (PDF)</button><button type="button" class="unduh" data-mg-xlsx="${m.k}">${icon('download')}Excel rincian faktur &amp; PRT</button>${m.st==='CLOSING'?'':'<span class="kecil">minggu belum closing: kwitansi bertanda SEMENTARA</span>'}</div><iframe class="kw-bingkai" title="Kwitansi tagihan minggu ${pendek(m.k)} – ${pendek(m.tutup)}"></iframe></div></details>`;}).join('');
@@ -3070,12 +3072,14 @@ const HALAMAN = {
     const FA=new Map(Object.values(D.masa).flat().map(x=>[x.p,x]));
     const PRT_MASA=Object.values(DATA.rincian_retur?.beli?.masa||{}).flatMap(m=>m.rincian||[]).filter(x=>(x.t||'').slice(0,7)===periodePilihan).sort((p,q)=>p.t<q.t?-1:p.t>q.t?1:p.p<q.p?-1:1);
     const tokoPrt=x=>FA.get(x.f)?.toko||'—', retToko=k=>PRT_MASA.filter(x=>tokoPrt(x)===k);
-    const jum=(B,P)=>{const s=B.reduce((s,x)=>({f:s.f+1,b:s.b+(lunas(x)?0:1),tot:s.tot+(x.tot||0),bay:s.bay+(x.bay||0)}),{f:0,b:0,tot:0,bay:0});
-      s.rn=P.length;s.ret=P.reduce((t,x)=>t+(x.h||0),0);s.sisa=s.tot-s.ret-s.bay;return s;};
+    const jum=(B,P)=>{const s={f:0,b:0,tot:0,bay:0,tt:0,ttn:0};   /* Hutang Saldo Tertahan (j:'tertahan') dijumlah terpisah dari faktur */
+      B.forEach(x=>{if(x.j==='tertahan'){s.ttn++;s.tt+=x.tot||0;}else{s.f++;s.tot+=x.tot||0;}if(!lunas(x))s.b++;s.bay+=x.bay||0;});
+      s.rn=P.length;s.ret=P.reduce((t,x)=>t+(x.h||0),0);s.sisa=s.tot-s.ret+s.tt-s.bay;return s;};
     const T=jum(R,PRT_MASA), cek=(D.cek_saldo||[]).find(c=>c.bulan===periodePilihan);
     const kotak=`<div class="pj-angka rfp-kotak tb-kotak">`+
       `<div data-saring=""><span>Tagihan Svarna masa ini</span><b>${rp(T.tot)}</b><small>${jml(T.f)} faktur pembelian</small></div>`+
       `<div><span>Dipotong Retur Pembelian</span><b>${rp(T.ret)}</b><small>${jml(T.rn)} PRT terbit ${esc(namaMasa(periodePilihan))}</small></div>`+
+      (T.ttn?`<div><span>Hutang Saldo Tertahan</span><b>${rp(T.tt)}</b><small>${jml(T.ttn)} Kas Masuk · dibayar lewat kas</small></div>`:'')+
       `<div><span>Sudah dibayar ke Svarna</span><b>${rp(T.bay)}</b><small>${T.bay?'lewat Pembayaran Pembelian':'belum ada pembayaran'}</small></div>`+
       `<div class="${T.sisa>0?'pj-setor':''}" data-saring="t=belum lunas"><span>Sisa belum dibayar</span><b>${rp(T.sisa)}</b><small>${cek?(Math.abs(cek.neraca+(cek.tertahan||0)-T.sisa)<1?(cek.tertahan?'sama dengan neraca Utang Usaha + Hutang Saldo Tertahan akhir bulan':'sama dengan neraca Utang Usaha akhir bulan'):'neraca akhir bulan '+rp(cek.neraca+(cek.tertahan||0))):jml(T.b)+' faktur belum dibayar'}</small></div></div>`;
     /* umur tagihan: SEMUA masa yang belum lunas, dihitung dari tanggal faktur (termin C.O.D = jatuh tempo hari itu juga) */
@@ -3086,16 +3090,16 @@ const HALAMAN = {
     const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], pendek=v=>+v.slice(8,10)+' '+BLN[+v.slice(5,7)-1];
     /* ikut BULAN ANALISIS (developer 16 Des 2026): minggu masuk bulan tanggal closing-nya, tidak dobel antar bulan */
     const MG=[...(_MG.M||[])].reverse().filter(m=>m.tutup.slice(0,7)===periodePilihan), thm=l=>`<th scope="col">${esc(l)}</th>`;
-    const umur=MG.length?bungkusTabel('Rekap tagihan per minggu · closing '+namaMasa(periodePilihan),`<table class="rfp tb-minggu-ringkas"><thead><tr>${['No','Minggu','Tanggal mulai','Tanggal closing','Jumlah faktur','Total faktur pembelian','Total retur pembelian','Total harus dibayar','Status'].map(thm).join('')}<th scope="col" class="mg-x">Rincian</th></tr></thead><tbody>`+
-      MG.map((m,i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${pendek(m.k)} – ${pendek(m.tutup)}</td><td class="utuh">${tgl(m.k)}</td><td class="utuh">${tgl(m.tutup)}</td><td>${jml(m.f.length)}</td><td>${a(m.tf)}</td><td>${a(m.tr)}</td><td><b>${a(m.harus)}</b></td><td class="utuh ${m.st==='CLOSING'?'tb-lunas':'tb-belum'}">${esc(m.st)}</td><td class="mg-x"><button type="button" class="unduh mg-rinci" data-mg-buka="${m.k}"${m.f.length||m.r.length?'':' disabled'} aria-label="Rincian minggu ${pendek(m.k)} – ${pendek(m.tutup)}">${icon('list-checks')}Rincian</button></td></tr>`).join('')+
-      `</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${jml(MG.reduce((t,m)=>t+m.f.length,0))}</td><td>${a(MG.reduce((t,m)=>t+m.tf,0))}</td><td>${a(MG.reduce((t,m)=>t+m.tr,0))}</td><td>${a(MG.reduce((t,m)=>t+m.harus,0))}</td><td></td><td class="mg-x"></td></tr></tfoot></table>`,
+    const umur=MG.length?bungkusTabel('Rekap tagihan per minggu · closing '+namaMasa(periodePilihan),`<table class="rfp tb-minggu-ringkas"><thead><tr>${['No','Minggu','Tanggal mulai','Tanggal closing','Jumlah faktur','Total faktur pembelian','Total retur pembelian','Hutang Saldo Tertahan','Total harus dibayar','Status'].map(thm).join('')}<th scope="col" class="mg-x">Rincian</th></tr></thead><tbody>`+
+      MG.map((m,i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${pendek(m.k)} – ${pendek(m.tutup)}</td><td class="utuh">${tgl(m.k)}</td><td class="utuh">${tgl(m.tutup)}</td><td>${jml(m.f.length)}</td><td>${a(m.tf)}</td><td>${a(m.tr)}</td><td>${a(m.ttv)}</td><td><b>${a(m.harus)}</b></td><td class="utuh ${m.st==='CLOSING'?'tb-lunas':'tb-belum'}">${esc(m.st)}</td><td class="mg-x"><button type="button" class="unduh mg-rinci" data-mg-buka="${m.k}"${m.f.length||m.r.length||m.tt.length?'':' disabled'} aria-label="Rincian minggu ${pendek(m.k)} – ${pendek(m.tutup)}">${icon('list-checks')}Rincian</button></td></tr>`).join('')+
+      `</tbody><tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${jml(MG.reduce((t,m)=>t+m.f.length,0))}</td><td>${a(MG.reduce((t,m)=>t+m.tf,0))}</td><td>${a(MG.reduce((t,m)=>t+m.tr,0))}</td><td>${a(MG.reduce((t,m)=>t+m.ttv,0))}</td><td>${a(MG.reduce((t,m)=>t+m.harus,0))}</td><td></td><td class="mg-x"></td></tr></tfoot></table>`,
       'Minggu yang closing di '+namaMasa(periodePilihan)+'. Closing hari Minggu; minggu yang memotong akhir bulan ditutup di tanggal akhir bulan (akhir bulan Senin–Rabu digabung ke minggu sebelumnya). Tombol Rincian membuka kwitansi tagihan minggu itu (perincian per toko, bisa dicetak PDF).'):
       `<section class="tabelwadah"><h3>Rekap tagihan per minggu · closing ${esc(namaMasa(periodePilihan))}</h3><p class="kecil">Belum ada minggu yang closing di ${esc(namaMasa(periodePilihan))}.</p></section>`;
     const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`;
     const toko={};R.forEach(x=>(toko[x.toko||'—']||(toko[x.toko||'—']=[])).push(x));
-    const tToko=bungkusTabel('Tagihan per toko · '+namaMasa(periodePilihan),`<table class="rfp"><thead><tr>${th('No')}${th('Toko')}${th('Jumlah faktur')}${th('Total tagihan')}${th('Retur terbit masa ini')}${th('Dibayar')}${th('Sisa belum dibayar')}${th('Faktur belum dibayar')}</tr></thead><tbody>`+
-      Object.entries(toko).sort((p,q)=>p[0]<q[0]?-1:1).map(([k,B],i)=>{const s=jum(B,retToko(k));return `<tr><td>${jml(i+1)}</td><td>${esc(k)}</td><td>${jml(s.f)}</td><td>${a(s.tot)}</td><td>${a(s.ret)}</td><td>${a(s.bay)}</td><td>${a(s.sisa)}</td><td>${jml(s.b)}</td></tr>`;}).join('')+
-      `</tbody><tfoot><tr><th scope="row" colspan="2">Jumlah</th><td>${jml(T.f)}</td><td>${a(T.tot)}</td><td>${a(T.ret)}</td><td>${a(T.bay)}</td><td>${a(T.sisa)}</td><td>${jml(T.b)}</td></tr></tfoot></table>`);
+    const tToko=bungkusTabel('Tagihan per toko · '+namaMasa(periodePilihan),`<table class="rfp"><thead><tr>${th('No')}${th('Toko')}${th('Jumlah faktur')}${th('Total tagihan')}${th('Retur terbit masa ini')}${T.ttn?th('Hutang Saldo Tertahan'):''}${th('Dibayar')}${th('Sisa belum dibayar')}${th('Faktur belum dibayar')}</tr></thead><tbody>`+
+      Object.entries(toko).sort((p,q)=>p[0]<q[0]?-1:1).map(([k,B],i)=>{const s=jum(B,retToko(k));return `<tr><td>${jml(i+1)}</td><td>${esc(k)}</td><td>${jml(s.f)}</td><td>${a(s.tot)}</td><td>${a(s.ret)}</td>${T.ttn?`<td>${a(s.tt)}</td>`:''}<td>${a(s.bay)}</td><td>${a(s.sisa)}</td><td>${jml(s.b)}</td></tr>`;}).join('')+
+      `</tbody><tfoot><tr><th scope="row" colspan="2">Jumlah</th><td>${jml(T.f)}</td><td>${a(T.tot)}</td><td>${a(T.ret)}</td>${T.ttn?`<td>${a(T.tt)}</td>`:''}<td>${a(T.bay)}</td><td>${a(T.sisa)}</td><td>${jml(T.b)}</td></tr></tfoot></table>`);
     const rows=R.map((x,i)=>{const sf=sisaF(x),ls=lunas(x);return `<tr data-p="${esc(x.p.toLowerCase())}" data-t="${ls?'lunas':'belum lunas'}" data-c="${esc(x.toko)}" data-k="${esc(KEL.find(([,d,s])=>x.umur>=d&&x.umur<=s)[0])}" data-v="${[x.tot,x.bay,sf].map(v=>Math.round(v||0)).join(',')}">`+
       `<td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.toko||'—')}</td><td>${esc(x.p)}${x.j==='tertahan'?' <small class="kecil">Hutang Saldo Tertahan (210302) · dibayar lewat kas</small>':''}</td><td class="utuh">${tgl(x.jt)}</td><td>${a(x.tot)}</td><td>${a(x.bay)}</td><td>${a(sf)}</td>`+
       `<td class="utuh ${ls?'tb-lunas':'tb-belum'}">${ls?'LUNAS':'BELUM LUNAS'}</td><td class="utuh${sf>0&&x.umur>60?' tb-tua':''}">${sf>0?jml(x.umur)+' hari':'—'}</td></tr>`;}).join('');
@@ -3109,7 +3113,7 @@ const HALAMAN = {
       `<output class="rfp-jumlah" aria-live="polite">${jml(R.length)} dari ${jml(R.length)} faktur</output>`+
       `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="Tagihan Pembelian NDS ${esc(periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
     const tabel=bungkusTabel('Rincian tagihan per faktur · '+jml(R.length)+' faktur',`<table class="rfp"><thead><tr><th colspan="10" class="rfp-judul">TAGIHAN PEMBELIAN NDS DARI SVARNA</th></tr><tr>${th('No')}${th('Tanggal faktur')}${th('Toko')}${th('Nomor faktur')}${th('Jatuh tempo')}${th('Total tagihan')}${th('Dibayar')}${th('Sisa faktur')}${th('Status')}${th('Umur')}</tr></thead><tbody>${rows}</tbody>`+
-      `<tfoot><tr><th scope="row" colspan="5">Jumlah</th><td data-tot="0">${a(T.tot)}</td><td data-tot="1">${a(T.bay)}</td><td data-tot="2">${a(T.tot-T.bay)}</td><td></td><td></td></tr></tfoot></table>`,
+      `<tfoot><tr><th scope="row" colspan="5">Jumlah</th><td data-tot="0">${a(T.tot+T.tt)}</td><td data-tot="1">${a(T.bay)}</td><td data-tot="2">${a(T.tot+T.tt-T.bay)}</td><td></td><td></td></tr></tfoot></table>`,
       'Retur tidak dipotong per faktur: semua Retur Pembelian memotong pembayaran di masa tanggal PRT terbit (tabel di bawah).');
     /* daftar PRT yang terbit masa ini: memotong pembayaran masa ini, faktur asal boleh dari masa lain */
     const tPrt=bungkusTabel('Retur Pembelian terbit '+namaMasa(periodePilihan)+' · memotong pembayaran masa ini',PRT_MASA.length?`<table class="rfp"><thead><tr>${th('No')}${th('Tanggal PRT')}${th('Nomor PRT')}${th('Toko')}${th('Nomor faktur asal')}${th('Tanggal faktur asal')}${th('Nilai retur')}</tr></thead><tbody>`+
