@@ -159,6 +159,8 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 table.rfp th,table.rfp td{text-align:center;vertical-align:middle}table.rfp thead th{text-transform:uppercase}table.rfp th.rfp-judul{font-size:1.02em;letter-spacing:.04em}
 #isi table.rfp :is(th,td){text-align:center!important;vertical-align:middle}.rfp-saring{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 12px}.rfp-saring label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--muted)}.rfp-saring :is(input,select){min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:inherit;font-size:13px;min-width:150px}.rfp-jumlah{font-size:12.5px;font-weight:700;padding-bottom:9px}
 .rfp-saring .rfp-unduh{margin-left:auto;gap:6px}
+.kes-pita{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.04em;text-decoration:none;background:color-mix(in srgb,#e8a33a 18%,transparent);color:var(--warn);white-space:nowrap}.kes-pita.buruk{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.kes-pita[hidden]{display:none}.kes-pita::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.kes-daftar{display:grid;gap:12px;margin:0 0 18px}.kes-kartu{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:14px 16px;background:var(--panel)}.kes-kartu.buruk{border-left-color:var(--bad)}.kes-kartu h4{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 6px}.kes-kartu ul{margin:6px 0 0 1.1em;font-size:13px;line-height:1.5}.kes-kartu .kes-aksi{margin-top:8px;font-size:13px;font-weight:650}.kes-kartu .kes-pulih{margin-top:6px;font-size:12.5px;color:var(--good)}#isi tr.kes-grup th{background:var(--sub);text-align:left!important;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}@media(max-width:790px){.data-waktu{flex-wrap:wrap;min-width:0}.kes-pita{margin:2px 0 0 22px;font-size:10px;padding:2px 8px}}
 /* TAGIHAN PEMBELIAN (BEN 16 Des 2026) */#isi .tb-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .tb-umur{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:-4px}#isi table.rfp td.tb-lunas{color:var(--good);font-weight:700}#isi table.rfp td.tb-belum{color:var(--bad);font-weight:700}#isi table.rfp td.tb-tua{color:var(--bad)}
 .rfp-saring label{max-width:100%}.rfp-saring :is(input,select){max-width:100%}
 #isi .rfp-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .rfp-kotak>div,#isi .rfp-kotak :is(span,b,small){text-align:center!important}@media(max-width:1100px){#isi .rfp-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:790px){#isi .rfp-kotak{grid-template-columns:1fr}}
@@ -1307,6 +1309,16 @@ document.getElementById("tombolMasuk").onclick = async () => {
 document.getElementById("sandi").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("tombolMasuk").click(); });
 document.getElementById("keluar").onclick = () => { localStorage.removeItem(KUNCI); tampilMasuk(); };
 
+/* BEN 16 Des 2026: pita kesehatan di kepala - muncul bila Bot Pengawas NDS menemukan bot/jalur yang tidak sehat */
+function pitaKesehatan(){
+  let kp=byId('kesPita');
+  if(!kp){kp=document.createElement('a');kp.id='kesPita';kp.href='#bot';byId('infoData').after(kp);}
+  const K=DATA.kesehatan, n=(K?.butir||[]).filter(b=>b.status!=='SEHAT').length;
+  kp.hidden=!n;
+  kp.className='kes-pita'+(['MATI','MACET'].includes(K?.status)?' buruk':'');
+  kp.textContent=n?n+' bot/jalur perlu perhatian':'';
+  kp.title=n?(K.butir||[]).filter(b=>b.status!=='SEHAT').map(b=>b.nama+': '+b.status).join('\n'):'';
+}
 async function muat() {
   const baruMasuk=document.getElementById('isi').hidden;
   const r = await api("/api/data");
@@ -1316,6 +1328,7 @@ async function muat() {
   const t = new Date(DATA.dibuat);
   document.getElementById("infoData").textContent = "Data per " + t.toLocaleString("id-ID", {dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta"}) + " WIB"
     + (DATA.galat && DATA.galat.length ? " · " + DATA.galat.length + " sumber gagal dibaca" : "");
+  pitaKesehatan();
   gambarMenu();
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
@@ -2967,6 +2980,7 @@ const HALAMAN = {
     return ket+kotak+tBpe+tNtpn+tBelum;
   },
   bot() {
+    if(DATA.kesehatan?.butir)return this._kesehatan();
     const bots=(DATA.bot||[]).map(b=>{
       const t=b.terakhir?new Date(b.terakhir):null,menit=t?(Date.now()-t)/60000:Infinity;
       /* bot harian (audit 00.00) dinilai per hari; bot yang menunggu login = kuning, bukan merah */
@@ -2977,7 +2991,34 @@ const HALAMAN = {
       const st=String(b.status||'').split(/\s+-\s+/);
       return `<div class="kartu"><h3>Bot ${esc(b.bot)}</h3><p class="kecil"><span class="titik ${kelas}"></span>${label}</p><dl><div class="baris"><dt>Terakhir</dt><dd>${t?t.toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':'—'}</dd></div><div class="baris"><dt>Status</dt><dd>${esc(st[0])}${st[1]?'<small class="st-ket">'+esc(st.slice(1).join(' - '))+'</small>':''}</dd></div></dl></div>`;
     }).join('');
-    return '<div class="kisi">'+(bots||kosong('Status bot belum tersedia.'))+'</div>'+(DATA.galat?.length?'<section class="tabelwadah sumber-gagal"><h3>Sumber gagal dibaca</h3>'+DATA.galat.map(g=>'<p>'+esc(g)+'</p>').join('')+'</section>':'');
+    return '<div class="kisi">'+(bots||kosong('Status bot belum tersedia.'))+'</div>'+this._sumberGagal();
+  },
+  _sumberGagal(){return (DATA.galat?.length?'<section class="tabelwadah sumber-gagal"><h3>Sumber gagal dibaca</h3>'+DATA.galat.map(g=>'<p>'+esc(g)+'</p>').join('')+'</section>':'');},
+  _kesehatan(){
+    const K=DATA.kesehatan, B=K.butir||[], tidak=B.filter(b=>b.status!=='SEHAT');
+    const kls=s=>s==='SEHAT'?'':['MATI','MACET'].includes(s)?'buruk':'peringatan';
+    const pil=s=>`<span class="pil ${kls(s)}"><i></i>${esc(s)}</span>`;
+    const wkt=v=>{if(!v)return '-';const t=new Date(v);return t.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});};
+    const lalu=v=>{if(!v)return '';const m=(Date.now()-new Date(v))/60000;return m<60?Math.max(1,Math.round(m))+' menit lalu':m<1440?Math.round(m/60)+' jam lalu':Math.round(m/1440)+' hari lalu';};
+    const sehat=B.length-tidak.length, pl=K.pulih_24jam||[];
+    const ket=`<p class="kecil">Bot Pengawas NDS memeriksa ${jml(B.length)} bot dan jalur data dashboard ini tiap 5 menit, dari situs sampai sumbernya (Accurate NDS, Shopee, WMS, Coretax). Bot hanya-baca yang macet dinyalakan ulang otomatis; bot yang login atau menulis ke Accurate tidak disentuh dan ditandai untuk developer. Pemeriksaan terakhir ${esc(lalu(K.diperiksa))}.</p>`;
+    const kotak=`<div class="pj-angka rfp-kotak tb-kotak">`+
+      `<div class="${K.status==='SEHAT'?'':'pj-setor'}"><span>Status keseluruhan</span><b>${esc(K.status==='SEHAT'?'Semua sehat':K.status==='PERLU DEVELOPER'?'Perlu tindakan':K.status)}</b><small>diperiksa ${esc(wkt(K.diperiksa))}</small></div>`+
+      `<div><span>Bot dan jalur sehat</span><b>${jml(sehat)} dari ${jml(B.length)}</b><small>${jml(tidak.length)} perlu perhatian</small></div>`+
+      `<div class="${tidak.some(b=>b.tindakan_developer)?'pj-setor':''}"><span>Perlu tindakan developer</span><b>${jml(tidak.filter(b=>b.tindakan_developer).length)}</b><small>lihat daftar di bawah</small></div>`+
+      `<div><span>Dipulihkan otomatis 24 jam</span><b>${jml(pl.length)}</b><small>${pl.length?'terakhir '+esc(lalu(pl[pl.length-1].waktu)):'tidak ada yang perlu dipulihkan'}</small></div></div>`;
+    const kartu=tidak.length?'<div class="kes-daftar">'+tidak.map(b=>`<article class="kes-kartu ${kls(b.status)==='buruk'?'buruk':''}"><h4>${esc(b.nama)} ${pil(b.status)}</h4><p class="kecil">${esc(b.alasan||'')}</p>`+
+      (b.rincian?.length?'<ul>'+b.rincian.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>':'')+
+      (b.tindakan_developer?`<p class="kes-aksi">Yang perlu dilakukan: ${esc(b.tindakan_developer)}</p>`:'')+
+      (b.pulih_otomatis?`<p class="kes-pulih">Sudah dipulihkan otomatis: ${esc(b.pulih_otomatis)}</p>`:'')+'</article>').join('')+'</div>':'';
+    const grup=[...new Set(B.map(b=>b.kelompok))];
+    const baris=grup.map(g=>`<tr class="kes-grup"><th colspan="5" scope="colgroup">${esc(g)}</th></tr>`+B.filter(b=>b.kelompok===g).map(b=>
+      `<tr><th scope="row" class="teks">${esc(b.nama)}</th><td>${pil(b.status)}</td><td class="uraian">${esc(b.alasan||'')}${b.rincian?.length&&b.status==='SEHAT'?'<br><small>'+esc(b.rincian.join(' · '))+'</small>':''}</td><td class="utuh">${esc(wkt(b.terakhir))}</td><td>${b.batas_menit?esc(b.batas_menit+' menit'):'-'}</td></tr>`).join('')).join('');
+    const tabel=bungkusTabel('Semua bot dan jalur · '+jml(B.length),`<table>${kepala(['Bot / jalur','Status','Keterangan','Terakhir berhasil','Batas wajar'])}<tbody>${baris}</tbody></table>`);
+    const R=(K.riwayat||[]).filter(r=>r.dari).slice(-15).reverse();
+    const riw=R.length?bungkusTabel('Riwayat perubahan status',`<table>${kepala(['Waktu','Bot / jalur','Dari','Menjadi','Keterangan'])}<tbody>${R.map(r=>`<tr><td class="utuh">${esc(wkt(r.waktu))}</td><th scope="row" class="teks">${esc(r.nama)}</th><td>${r.dari?pil(r.dari):'-'}</td><td>${pil(r.ke)}</td><td class="uraian">${esc(r.alasan||'')}</td></tr>`).join('')}</tbody></table>`):'';
+    const pul=pl.length?bungkusTabel('Pemulihan otomatis 24 jam terakhir',`<table>${kepala(['Waktu','Tindakan'])}<tbody>${pl.slice().reverse().map(x=>`<tr><td class="utuh">${esc(wkt(x.waktu))}</td><td class="uraian">${esc(x.teks)}</td></tr>`).join('')}</tbody></table>`):'';
+    return ket+kotak+kartu+tabel+pul+riw+this._sumberGagal();
   }
 };
 
