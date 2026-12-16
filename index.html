@@ -2537,15 +2537,15 @@ const HALAMAN = {
     const MB=DATA.monitor_retur?.baris||[], cek=x=>String(x.cek||'').split('; '), belumSR=MB.filter(x=>cek(x).includes('BELUM RETUR PENJUALAN'));
     const L=[
       ['Retur Penjualan dibuat untuk retur Shopee yang sudah final (semua bulan)',!belumSR.length,belumSR.length?`${jml(belumSR.length)} pesanan belum: ${daf(belumSR)}`:'semua sudah dibuat','!Bot Retur Penjualan NDS, putaran berikut'],
-      ['Retur Penjualan masuk gudang '+G.P,!salahG.length,salahG.length?`${jml(salahG.length)} pesanan masih di gudang lain: ${daf(salahG)}`:'semua di '+G.P,'!Menunggu keputusan developer per pesanan (daftar di bawah)'],
+      ['Retur Penjualan masuk gudang '+G.P,!salahG.length,salahG.length?`${jml(salahG.length)} pesanan masih di gudang lain: ${daf(salahG)}`:'semua di '+G.P,'!BEN memindah gudang Retur Penjualan ke '+G.P+' (pindah_retur_ke_gudang_retur.py), lalu bot melanjutkan'],
       ['Barang diterima WMS Svarna (Receiving Return)',!mW.length,mW.length?`${jml(mW.length)} pesanan belum diterima: ${daf(mW)}`:'semua sudah diterima','!Gudang Svarna menerima barang dan mencatat RI di WMS'],
       ['Pindah Barang PB.<pesanan> dari '+G.P+' ke '+G.W,!mPB.length,mPB.length?`${jml(mPB.length)} pesanan: ${daf(mPB)}`:'tidak ada yang tertunda','!Bot Pembelian NDS, putaran berikut (otomatis)'],
       ['Retur Pembelian PRT.<pesanan> ke Svarna dari gudang '+G.W,!mPRT.length,mPRT.length?`${jml(mPRT.length)} pesanan: ${daf(mPRT)}`:'tidak ada yang tertunda','!Bot Pembelian NDS, putaran berikut (otomatis)'],
-      ['Gudang keluar Retur Pembelian sama dengan gudang masuk Retur Penjualan',!beda.length,beda.length?`${jml(beda.length)} pesanan beda gudang: ${daf(beda)}`:'semua sama','!Menunggu keputusan developer (daftar di bawah)'],
+      ['Gudang keluar Retur Pembelian sama dengan gudang masuk Retur Penjualan',!beda.length,beda.length?`${jml(beda.length)} pesanan beda gudang: ${daf(beda)}`:'semua sama','!BEN membuat Pindah Barang dan mengubah gudang Retur Pembelian ke '+G.W+' (betulkan_prt_gudang_retur.py)'],
       ['Semua pesanan retur '+namaMasa(periodePilihan)+' SELESAI',sel.length===P.length,`${jml(sel.length)} dari ${jml(P.length)} pesanan selesai`,'!Menunggu langkah di atas']];
     const lanjut=x=>{const prt=x.prt.map(r=>r.nomor).join(', ');
-      if(x.sr.gudang!=='P'&&!x.prt.length)return [`Pilih: (1) ubah gudang Retur Penjualan ${esc(x.sr.nomor)} ke ${esc(G.P)} lalu bot melanjutkan Pindah Barang dan Retur Pembelian, atau (2) pengecualian / hapus Retur Penjualan. Menunggu keputusan developer.`,'Developer, lalu Bot Pembelian NDS'];
-      if(x.status==='PERIKSA'&&x.prt.length)return [`Pilih: (1) buat Pindah Barang PB.${esc(x.sn)} dari ${esc(G.P)} ke ${esc(G.W)} lalu ubah gudang ${esc(prt)} ke ${esc(G.W)}, atau (2) biarkan. Menunggu keputusan developer.`,'Developer, lalu BEN'];
+      if(x.sr.gudang!=='P'&&!x.prt.length)return [`Gudang Retur Penjualan ${esc(x.sr.nomor)} diubah ke ${esc(G.P)} sesuai alur dua tahap, lalu bot membuat Pindah Barang dan Retur Pembelian.`,'BEN, lalu Bot Pembelian NDS'];
+      if(x.status==='PERIKSA'&&x.prt.length)return [`Buat Pindah Barang PB.${esc(x.sn)} dari ${esc(G.P)} ke ${esc(G.W)}, lalu ubah gudang ${esc(prt)} ke ${esc(G.W)} sesuai alur dua tahap.`,'BEN'];
       if(x.status==='MENUNGGU WMS')return [`Gudang Svarna menerima barang ${x.barang.map(([k,,n])=>esc(k)+' × '+jml(n)).join(', ')} dan mencatat RI di WMS. Sesudah itu bot otomatis membuat Pindah Barang dan Retur Pembelian.`,'Gudang Svarna (WMS)'];
       if(x.status==='MENUNGGU PINDAH BARANG')return [`Bot membuat PB.${esc(x.sn)} (kirim) dan PB.${esc(x.sn)}-T (terima) ke ${esc(G.W)}.`,'Bot Pembelian NDS (otomatis)'];
       if(x.status==='MENUNGGU RETUR PEMBELIAN')return [`Bot membuat PRT.${esc(x.sn)} dari gudang ${esc(G.W)}.`,'Bot Pembelian NDS (otomatis)'];
@@ -3702,11 +3702,11 @@ function _pyKgr(sn){
   if(gS!=='P'&&!x.prt.length){
     sebab=`Retur Penjualan ${b(x.sr.nomor)} mencatat barang masuk gudang ${b(nm(gS))}, bukan ${b(G.P)}. Bot Pindah Barang hanya memindah barang dari ${esc(G.P)}, jadi pesanan ini berhenti: Pindah Barang dan Retur Pembelian ke Svarna tidak dibuat.`;
     dampak=`Barang retur tercampur di stok ${b(nm(gS))} dan tidak terlihat di gudang retur. Hutang ke Svarna belum dikurangi Retur Pembelian.`;
-    tindak=`(1) Ubah gudang Retur Penjualan ${b(x.sr.nomor)} ke ${b(G.P)}; bot lalu melanjutkan Pindah Barang dan Retur Pembelian. Atau (2) bila memang sengaja di ${esc(nm(gS))}, putuskan pengecualian untuk pesanan ini.`;
+    tindak=`Sesuai alur dua tahap (arahan developer 16 Des 2026): BEN mengubah gudang Retur Penjualan ${b(x.sr.nomor)} ke ${b(G.P)}, lalu bot membuat Pindah Barang dan Retur Pembelian.`;
   }else if(x.prt.length&&prtG!==gS){
     sebab=`Barang masuk lewat Retur Penjualan ${b(x.sr.nomor)} ke gudang ${b(nm(gS))}, tetapi Retur Pembelian ${b(prtNo)} (${_pyTg(x.prt[0].tanggal)}) mengeluarkan barang dari gudang ${b(nm(prtG))}. Gudang masuk dan gudang keluar tidak sama, dan Pindah Barang antargudang tidak ada.`;
     dampak=(sisa?`Saldo gudang retur dari pesanan ini: ${sisa}, padahal barangnya sudah kembali ke Svarna. `:'')+`Gudang ${b(nm(prtG))} berkurang tanpa pernah menerima barang ini.`;
-    tindak=`Samakan gudangnya: (1) ubah gudang Retur Pembelian ${b(prtNo)} ke ${b(nm(gS))} supaya saldo gudang retur kembali nol, atau (2) kembalikan gudang Retur Penjualan ${b(x.sr.nomor)} ke ${b(nm(prtG))} seperti pasangan lama.`;
+    tindak=`Sesuai alur dua tahap (arahan developer 16 Des 2026): BEN membuat Pindah Barang ${b(pbNo)} dari ${b(G.P)} ke ${b(G.W)}, lalu mengubah gudang Retur Pembelian ${b(prtNo)} ke ${b(G.W)}.`;
   }else if(x.pb&&!x.pbt){
     sebab=`Pindah Barang kirim ${b(x.pb.nomor)} (${_pyTg(x.pb.tanggal)}) sudah dibuat, tetapi dokumen terimanya ${b(x.pb.nomor+'-T')} di ${esc(G.W)} belum ada.`;
     dampak='Barang tercatat dalam perjalanan antargudang; Retur Pembelian belum bisa dibuat.';
@@ -3730,7 +3730,7 @@ const _PY_CEK={
   'BELUM ADA FAKTUR PENJUALAN':'Syarat retur sudah terpenuhi, tetapi Faktur Penjualan pesanan ini belum ada.',
   'PPN DILEPAS TANPA RETUR PENJUALAN':'Faktur Penjualan sudah tidak kena PPN (PPN dilepas), tetapi Retur Penjualan tidak ada.'};
 const _PY_TINDAK={
-  'BELUM RETUR PEMBELIAN (barang sudah di gudang retur)':'Buka Kontrol Gudang Retur, cek gudang Retur Penjualan; setelah sesuai, bot membuat Pindah Barang dan Retur Pembelian.',
+  'BELUM RETUR PEMBELIAN (barang sudah di gudang retur)':'BEN memindah gudang Retur Penjualan ke Retur (Penjualan NDS) bila belum; bot lalu membuat Pindah Barang dan Retur Pembelian.',
   'SR SUDAH DIBUAT, STATUS SHOPEE BELUM FINAL':'Tunggu status Shopee final, atau putuskan Retur Penjualan dibatalkan dulu.',
   'BELUM RETUR PENJUALAN':'Bot Retur Penjualan NDS membuat Retur Penjualan pada putaran berikut; bila tetap tidak muncul, cek kenapa bot melewatinya.',
   'PPN DILEPAS TANPA RETUR PENJUALAN':'Buat Retur Penjualan, atau kembalikan status kena PPN Faktur Penjualan.',
