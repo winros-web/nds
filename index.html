@@ -2216,7 +2216,7 @@ const HALAMAN = {
     const tCancel=x.cancel.length?'<table>'+kepala(['No pesanan','Toko','Batal','Oleh','Kontrol','Tindakan','Barang','Resi / AWB','Scan keluar','Pickup','No RI kembali'])+'<tbody>'+
       x.cancel.map(r=>{const ok=String(r.TINDAKAN||'').startsWith('SUDAH ');return `<tr><th scope="row">${esc(r['NO PESANAN'])}</th><td>${esc(r.TOKO)}</td><td>${tgl(r.BATAL)}</td><td>${esc(r['BATAL OLEH']||'')}</td><td class="uraian">${esc(r.KONTROL||'')}</td><td class="uraian"><span class="titik ${ok?'ok':'buruk'}"></span>${esc(r.TINDAKAN||'')}</td><td class="uraian">${esc(r.BARANG||'')}</td><td>${esc(r['RESI / AWB']||'')}</td><td>${tgl(r['CPLS (SCAN KELUAR)'])}</td><td>${tgl(r.PICKUP)}</td><td>${esc(r['NO RI KEMBALI']||'')}</td></tr>`;}).join('')+'</tbody></table>':kosong('Tidak ada pesanan batal yang perlu dikontrol.');
     const tRetur=x.retur.length?'<table>'+kepala(['No pesanan','Toko','Jenis','Status retur','Tanggal retur','Alasan','Resi retur','Refund','No RI WMS','Masuk gudang retur','Kontrol'])+'<tbody>'+
-      x.retur.map(r=>{const periksa=String(r.KONTROL||'').startsWith('PERIKSA:');return `<tr><th scope="row">${esc(r['NO PESANAN'])}</th><td>${esc(r.TOKO)}</td><td>${esc(r.JENIS||'')}</td><td>${esc(r['STATUS RETUR']||'')}</td><td>${tgl(r['TANGGAL RETUR'])}</td><td class="uraian">${esc(r.ALASAN||'')}</td><td>${esc(r['RESI RETUR']||'')}</td><td>${Number.isFinite(r['NILAI REFUND'])?rp(r['NILAI REFUND']):'—'}</td><td>${esc(r['NO RI WMS']||'')}</td><td>${tgl(r['MASUK GUDANG RETUR'])}</td><td class="uraian"><span class="titik ${periksa?'buruk':'ok'}"></span>${esc(r.KONTROL||'')}</td></tr>`;}).join('')+'</tbody></table>':kosong('Tidak ada retur pada bulan ini.');
+      x.retur.map(r=>{const periksa=String(r.KONTROL||'').startsWith('PERIKSA:');return `<tr><th scope="row">${esc(r['NO PESANAN'])}</th><td>${esc(r.TOKO)}</td><td>${esc(r.JENIS||'')}</td><td>${esc(r['STATUS RETUR']||'')}</td><td>${tgl(r['TANGGAL RETUR'])}</td><td class="uraian">${esc(r.ALASAN||'')}</td><td>${esc(r['RESI RETUR']||'')}</td><td>${Number.isFinite(r['NILAI REFUND'])?rp(r['NILAI REFUND']):'—'}</td><td>${esc(r['NO RI WMS']||'')}</td><td>${tgl(r['MASUK GUDANG RETUR'])}</td><td class="uraian"><span class="titik ${periksa?'buruk':'ok'}"></span>${periksa?tombolPenyebab('ctl',r['NO PESANAN'],r.KONTROL||''):esc(r.KONTROL||'')}</td></tr>`;}).join('')+'</tbody></table>':kosong('Tidak ada retur pada bulan ini.');
     const kartu=(j,n,ket,cls)=>`<div class="kartu"><h3>${esc(j)}</h3><div class="angka">${jml(n)}</div><p class="kecil"><span class="titik ${cls}"></span>${esc(ket)}</p></div>`;
     return `<p class="kecil">Hasil Bot Control Pengiriman NDS bulan ${esc(x.bulan)} · diperbarui ${esc(x.diubah.replace('T',' '))} · <a class="unduh" href="#" data-f="${esc(x.berkas)}">Unduh Excel</a>. Alur: pesanan dibuat › CPL › CPLS (scan keluar) › packing AWB › pickup › pengiriman › diterima › selesai.</p>`+
       `<div class="kisi">${kartu('Pesanan',x.jumlah,'4 toko NDS','ok')}${kartu('Cancel perlu tindakan',perluC.length,'dari '+x.cancel.length+' cancel terkontrol',perluC.length?'buruk':'ok')}${kartu('Retur perlu diperiksa',perluR.length,'dari '+x.retur.length+' retur',perluR.length?'buruk':'ok')}</div>`+
@@ -2367,7 +2367,7 @@ const HALAMAN = {
       `<td>${esc(x.wms?.nomor||'')}</td><td>${tg(x.wms?.tanggal)}</td>`+
       `<td>${esc(x.pb?.nomor||'')}</td><td>${esc(x.pbt?.nomor||'')}</td><td>${tg((x.pbt||x.pb)?.tanggal)}</td>`+
       `<td>${x.prt.map(r=>esc(r.nomor)).join('<br>')}</td><td>${x.prt.map(r=>tg(r.tanggal)).join('<br>')}</td><td>${x.prt.map(r=>nmG(r.gudang)).join('<br>')}</td>`+
-      `<td class="uraian">${esc(x.pos)}${x.qP+x.qW>0?' · '+jml(x.qP+x.qW)+' unit':''}</td><td class="${kls[x.st]||''}"><b>${esc(x.st)}</b></td><td class="uraian">${esc(x.ket)}</td></tr>`).join('');
+      `<td class="uraian">${esc(x.pos)}${x.qP+x.qW>0?' · '+jml(x.qP+x.qW)+' unit':''}</td><td class="${kls[x.st]||''}"><b>${x.st==='PERIKSA'?tombolPenyebab('kgr',x.sn,x.st):esc(x.st)}</b></td><td class="uraian">${esc(x.ket)}</td></tr>`).join('');
     const uniq=f=>[...new Set(P.map(f).filter(Boolean))].sort();
     const opsi=(l,arr)=>`<option value="">Semua ${l}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
     const saring=`<div class="rfp-saring" role="search" aria-label="Saring Kontrol Gudang Retur">`+
@@ -2413,7 +2413,7 @@ const HALAMAN = {
       `<td>${esc(x.sr?.nomor||'')}</td><td>${tg(x.sr?.tanggal)}</td><td>${a(x.sr?.nilai)}</td>`+
       `<td>${esc(x.prt?.nomor||'')}</td><td>${tg(x.prt?.tanggal)}</td><td>${a(x.prt?.nilai)}</td>`+
       `<td>${esc(x.ri||'')}</td><td>${tg(x.masuk)}</td>`+
-      `<td class="${kls[x.hasil]||''}"><b>${esc(x.hasil)}</b></td><td class="uraian">${esc([x.cek,x.info].filter(Boolean).join('; '))}</td></tr>`).join('');
+      `<td class="${kls[x.hasil]||''}"><b>${x.hasil==='PERIKSA'?tombolPenyebab('mon',x.sn,x.hasil):esc(x.hasil)}</b></td><td class="uraian">${esc([x.cek,x.info].filter(Boolean).join('; '))}</td></tr>`).join('');
     const uniq=k=>[...new Set(B.map(k).filter(Boolean))].sort();
     const opsi=(l,arr)=>`<option value="">Semua ${l}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
     const saring=`<div class="rfp-saring" role="search" aria-label="Saring Monitor Retur Penjualan">`+
@@ -3485,6 +3485,100 @@ async function bukaBukti(jenis,no,teks){
 document.addEventListener('click',e=>{const t=e.target.closest?.('.bukti-btn');if(t)bukaBukti(t.dataset.bukti,t.dataset.no,t.dataset.teks);});
 window.tombolBukti=tombolBukti;   /* dipakai HALAMAN di skrip lain */
 
+/* SUMBER PENYEBAB PERIKSA (developer 16 Des 2026 "yang PERIKSA saya bisa klik agar saya tau sumber penyebabnya di semua dashboard"):
+   klik status PERIKSA -> jendela berisi penyebab, alur seharusnya per langkah (sesuai / tidak sesuai / belum), dokumen dan gudangnya,
+   bot pembuat tiap dokumen, dampak, dan yang perlu dilakukan. Data dari DATA.kontrol_gudang_retur, DATA.monitor_retur, DATA.control. */
+function tombolPenyebab(jenis,sn,teks){return `<button type="button" class="bukti-btn penyebab-btn" data-penyebab="${jenis}" data-sn="${esc(sn)}" title="Klik untuk melihat sumber penyebab">${esc(teks)}</button>`;}
+const _pyTg=v=>v?String(v).slice(8,10)+'/'+String(v).slice(5,7)+'/'+String(v).slice(0,4):'';
+const _pyAlur=L=>'<ol class="py-alur">'+L.map(([st,judul,isi,oleh])=>`<li class="py-${st}"><b>${st==='ok'?'✓ ':st==='salah'?'✗ ':'… '}${esc(judul)}</b><span>${isi}</span>${oleh?`<small>Dibuat oleh: ${esc(oleh)}</small>`:''}</li>`).join('')+'</ol>';
+const _pyBagian=(sebab,alur,dampak,tindak,lain)=>`<h3>Penyebab</h3><div class="py-sebab">${sebab}</div><h3>Alur seharusnya</h3>${alur}`+
+  (dampak?`<h3>Dampak</h3><p>${dampak}</p>`:'')+`<h3>Yang perlu dilakukan</h3><p>${tindak}</p>`+(lain||'');
+function _pyKgr(sn){
+  const K=DATA.kontrol_gudang_retur||{}, x=(K.pesanan||[]).find(p=>p.sn===sn); if(!x)return null;
+  const G=K.gudang||{}, nm=v=>String(v||'').split(', ').map(g=>G[g]||g).join(', '), b=v=>'<b>'+esc(v)+'</b>';
+  const gS=x.sr.gudang, prtG=[...new Set(x.prt.map(r=>r.gudang))].join(', '), prtNo=x.prt.map(r=>r.nomor).join(', ');
+  const BOT_PB='Bot Pindah Barang retur NDS', pbNo='PB.'+sn;
+  const alur=_pyAlur([
+    [gS==='P'?'ok':'salah','Retur Penjualan: barang masuk gudang '+G.P,`${esc(x.sr.nomor)} · ${_pyTg(x.sr.tanggal)} · gudang ${b(nm(gS))}`,'Bot Retur Penjualan NDS'],
+    [x.wms?'ok':'belum','Barang diterima WMS Svarna (Receiving Return)',x.wms?`${esc(x.wms.nomor)} · ${_pyTg(x.wms.tanggal)}`:'nomor RI belum ada','Gudang Svarna (WMS)'],
+    [x.pb?'ok':x.prt.length?'salah':'belum','Pindah Barang kirim dari '+G.P,x.pb?`${esc(x.pb.nomor)} · ${_pyTg(x.pb.tanggal)}`:esc(pbNo)+' tidak ada',BOT_PB],
+    [x.pbt?'ok':x.prt.length||x.pb?'salah':'belum','Pindah Barang terima di '+G.W,x.pbt?`${esc(x.pbt.nomor)} · ${_pyTg(x.pbt.tanggal)}`:esc(pbNo)+'-T tidak ada',BOT_PB],
+    [!x.prt.length?'belum':x.prt.every(r=>r.gudang==='W'||(r.gudang==='P'&&gS==='P'))?'ok':'salah','Retur Pembelian ke Svarna: barang keluar dari '+G.W,
+      x.prt.length?x.prt.map(r=>`${esc(r.nomor)} · ${_pyTg(r.tanggal)} · gudang ${b(nm(r.gudang))}`).join('<br>'):'PRT.'+esc(sn)+' belum ada','Bot Pembelian NDS (Retur Pembelian)']]);
+  const q={};(K.mutasi||[]).filter(m=>m.sn===sn).forEach(m=>q[m.g]=(q[m.g]||0)+m.q);
+  const sisa=Object.entries(q).filter(([,v])=>Math.abs(v)>1e-9).map(([g,v])=>`${b(G[g]||g)} ${v>0?'tersisa':'minus'} ${jml(Math.abs(v))} unit`).join(', ');
+  let sebab,dampak,tindak;
+  if(gS!=='P'&&!x.prt.length){
+    sebab=`Retur Penjualan ${b(x.sr.nomor)} mencatat barang masuk gudang ${b(nm(gS))}, bukan ${b(G.P)}. Bot Pindah Barang hanya memindah barang dari ${esc(G.P)}, jadi pesanan ini berhenti: Pindah Barang dan Retur Pembelian ke Svarna tidak dibuat.`;
+    dampak=`Barang retur tercampur di stok ${b(nm(gS))} dan tidak terlihat di gudang retur. Hutang ke Svarna belum dikurangi Retur Pembelian.`;
+    tindak=`(1) Ubah gudang Retur Penjualan ${b(x.sr.nomor)} ke ${b(G.P)}; bot lalu melanjutkan Pindah Barang dan Retur Pembelian. Atau (2) bila memang sengaja di ${esc(nm(gS))}, putuskan pengecualian untuk pesanan ini.`;
+  }else if(x.prt.length&&prtG!==gS){
+    sebab=`Barang masuk lewat Retur Penjualan ${b(x.sr.nomor)} ke gudang ${b(nm(gS))}, tetapi Retur Pembelian ${b(prtNo)} (${_pyTg(x.prt[0].tanggal)}) mengeluarkan barang dari gudang ${b(nm(prtG))}. Gudang masuk dan gudang keluar tidak sama, dan Pindah Barang antargudang tidak ada.`;
+    dampak=(sisa?`Saldo gudang retur dari pesanan ini: ${sisa}, padahal barangnya sudah kembali ke Svarna. `:'')+`Gudang ${b(nm(prtG))} berkurang tanpa pernah menerima barang ini.`;
+    tindak=`Samakan gudangnya: (1) ubah gudang Retur Pembelian ${b(prtNo)} ke ${b(nm(gS))} supaya saldo gudang retur kembali nol, atau (2) kembalikan gudang Retur Penjualan ${b(x.sr.nomor)} ke ${b(nm(prtG))} seperti pasangan lama.`;
+  }else if(x.pb&&!x.pbt){
+    sebab=`Pindah Barang kirim ${b(x.pb.nomor)} (${_pyTg(x.pb.tanggal)}) sudah dibuat, tetapi dokumen terimanya ${b(x.pb.nomor+'-T')} di ${esc(G.W)} belum ada.`;
+    dampak='Barang tercatat dalam perjalanan antargudang; Retur Pembelian belum bisa dibuat.';
+    tindak=`Buat Pindah Barang terima ${b(x.pb.nomor+'-T')} ke ${b(G.W)}.`;
+  }else{sebab=esc(x.ket||'tidak sesuai alur');dampak='';tindak='Periksa dokumen pada alur di atas.';}
+  const M=(K.mutasi||[]).filter(m=>m.sn===sn);
+  const tbl=M.length?'<h3>Mutasi gudang retur pesanan ini</h3><table><thead><tr><th>Tanggal</th><th>Gudang</th><th>Dokumen</th><th>Nomor</th><th>Barang</th><th>Unit</th></tr></thead><tbody>'+
+    M.map(m=>`<tr><td>${_pyTg(m.t)}</td><td>${esc(G[m.g]||m.g)}</td><td>${esc(m.j)}</td><td>${esc(m.no)}</td><td>${esc(m.k)}</td><td>${m.q>0?'+':''}${jml(m.q)}</td></tr>`).join('')+'</tbody></table>':'';
+  return {judul:'Kenapa PERIKSA · '+sn+' · '+x.toko,isi:_pyBagian(sebab,alur,dampak,tindak,tbl+`<p class="kecil">Catatan bot: ${esc(x.ket||'')}. Barang: ${x.barang.map(([k,,n])=>esc(k)+' × '+jml(n)).join(', ')}.</p>`)};
+}
+const _PY_CEK={
+  'BELUM RETUR PEMBELIAN (barang sudah di gudang retur)':'Retur Penjualan sudah ada dan barang sudah diterima WMS Svarna, tetapi Retur Pembelian ke Svarna belum dibuat. Lihat Kontrol Gudang Retur pesanan ini: biasanya gudang Retur Penjualan bukan gudang retur, sehingga bot berhenti.',
+  'MENUNGGU BARANG MASUK GUDANG RETUR WMS':'Retur Penjualan sudah ada, barang belum diterima WMS Svarna.',
+  'PPN FAKTUR BELUM DILEPAS':'Faktur Penjualan masih berstatus kena PPN, padahal pesanannya sudah diretur.',
+  'FAKTUR PENJUALAN TIDAK ADA':'Retur Penjualan ada, tetapi Faktur Penjualan pesanan ini tidak ditemukan.',
+  'TIDAK ADA DI DAFTAR RETUR SHOPEE 60 HARI':'Retur Penjualan dibuat, tetapi pesanan ini tidak ada di daftar retur Shopee 60 hari terakhir.',
+  'SR SUDAH DIBUAT, STATUS SHOPEE BELUM FINAL':'Retur Penjualan sudah dibuat, padahal status retur di Shopee belum final. Syarat Retur Penjualan: Dana Dikembalikan, Banding Ditolak, atau Compensation Credited, dengan barang.',
+  'NILAI SR BEDA DENGAN FAKTUR':'Nilai Retur Penjualan tidak sama dengan nilai Faktur Penjualan.',
+  'RETUR PEMBELIAN ADA TANPA RETUR PENJUALAN':'Retur Pembelian ke Svarna sudah dibuat, tetapi Retur Penjualan pesanan ini tidak ada.',
+  'BELUM RETUR PENJUALAN':'Syarat retur sudah terpenuhi (status Shopee final, batal, atau gagal kirim) dan Faktur Penjualan ada, tetapi Retur Penjualan belum dibuat.',
+  'BELUM ADA FAKTUR PENJUALAN':'Syarat retur sudah terpenuhi, tetapi Faktur Penjualan pesanan ini belum ada.',
+  'PPN DILEPAS TANPA RETUR PENJUALAN':'Faktur Penjualan sudah tidak kena PPN (PPN dilepas), tetapi Retur Penjualan tidak ada.'};
+const _PY_TINDAK={
+  'BELUM RETUR PEMBELIAN (barang sudah di gudang retur)':'Buka Kontrol Gudang Retur, cek gudang Retur Penjualan; setelah sesuai, bot membuat Pindah Barang dan Retur Pembelian.',
+  'SR SUDAH DIBUAT, STATUS SHOPEE BELUM FINAL':'Tunggu status Shopee final, atau putuskan Retur Penjualan dibatalkan dulu.',
+  'BELUM RETUR PENJUALAN':'Bot Retur Penjualan NDS membuat Retur Penjualan pada putaran berikut; bila tetap tidak muncul, cek kenapa bot melewatinya.',
+  'PPN DILEPAS TANPA RETUR PENJUALAN':'Buat Retur Penjualan, atau kembalikan status kena PPN Faktur Penjualan.',
+  'PPN FAKTUR BELUM DILEPAS':'Lepas PPN Faktur Penjualan (tanda kena PPN dihapus).'};
+function _pyMon(sn){
+  const x=((DATA.monitor_retur||{}).baris||[]).find(r=>r.sn===sn); if(!x)return null;
+  const C=String(x.cek||'').split('; ').filter(Boolean), ada=k=>C.some(c=>c.startsWith(k));
+  const alur=_pyAlur([
+    [x.status?'ok':'belum','Status retur / batal di Shopee',esc(x.status||'tidak ada')+(x.solusi?' · '+esc(x.solusi):'')+(x.dana?' · dana '+rp(x.dana):''),'Bot Shopee NDS'],
+    [x.f_tgl?'ok':'salah','Faktur Penjualan',x.f_tgl?`${_pyTg(x.f_tgl)} · ${rp(x.f_nilai)} · kena PPN ${x.f_kp?'YA':'TIDAK'}`:'tidak ada','Bot Penjualan NDS'],
+    [x.sr?(ada('SR SUDAH DIBUAT')||ada('NILAI SR')?'salah':'ok'):ada('BELUM RETUR PENJUALAN')||ada('PPN DILEPAS')?'salah':'belum','Retur Penjualan',x.sr?`${esc(x.sr.nomor)} · ${_pyTg(x.sr.tanggal)} · ${rp(x.sr.nilai)}`:'belum ada','Bot Retur Penjualan NDS'],
+    [x.ri||x.masuk?'ok':'belum','Barang kembali di WMS Svarna',x.ri||x.masuk?`${esc(x.ri||'')} · ${_pyTg(x.masuk)}`:'belum ada'+(x.kontrol?' · '+esc(x.kontrol):''),'Gudang Svarna (WMS)'],
+    [x.prt?'ok':ada('BELUM RETUR PEMBELIAN')?'salah':'belum','Retur Pembelian ke Svarna',x.prt?`${esc(x.prt.nomor)} · ${_pyTg(x.prt.tanggal)} · ${rp(x.prt.nilai)}`:'belum ada','Bot Pembelian NDS (Retur Pembelian)']]);
+  const sebab='<ul>'+C.map(c=>`<li><b>${esc(c)}</b>: ${esc(_PY_CEK[c]||'')}</li>`).join('')+'</ul>';
+  const tindak=C.map(c=>_PY_TINDAK[c]).filter(Boolean).map(esc).join(' ')||'Periksa dokumen pada alur di atas.';
+  return {judul:'Kenapa PERIKSA · '+sn+' · '+x.toko,isi:_pyBagian(sebab,alur,'',tindak,`<p class="kecil">${esc(x.jenis||'')}${x.kontrol?' · Kontrol pengiriman: '+esc(x.kontrol):''}${x.info?' · '+esc(x.info):''}</p>`)};
+}
+function _pyCtl(sn){
+  let r=null,bl='';for(const c of DATA.control||[])for(const z of c.retur||[])if(z['NO PESANAN']===sn){r=z;bl=c.bulan;}
+  if(!r)return null;
+  const K=['TOKO','JENIS','STATUS RETUR','TANGGAL RETUR','ALASAN','RESI RETUR','NILAI REFUND','NO RI WMS','MASUK GUDANG RETUR'];
+  const alur=_pyAlur([[r['STATUS RETUR']?'ok':'belum','Retur di Shopee',esc(r['STATUS RETUR']||'—')+' · '+esc(r['TANGGAL RETUR']||''),'Bot Shopee NDS'],
+    [r['RESI RETUR']?'ok':'belum','Barang dikirim balik pembeli',esc(r['RESI RETUR']||'resi retur belum ada'),'Pembeli / kurir'],
+    [r['NO RI WMS']?'ok':'salah','Barang masuk gudang retur WMS Svarna',esc(r['NO RI WMS']||'belum ada')+' · '+esc(r['MASUK GUDANG RETUR']||''),'Gudang Svarna (WMS)']]);
+  return {judul:'Kenapa PERIKSA · '+sn+' · '+(r.TOKO||''),isi:_pyBagian(esc(String(r.KONTROL||'').replace(/^PERIKSA:\s*/,'')),alur,'','Cek barang retur di gudang dan nomor RI di WMS.',
+    '<h3>Data Bot Control Pengiriman ('+esc(bl)+')</h3><table><tbody>'+K.map(k=>`<tr><th scope="row">${esc(k)}</th><td>${esc(r[k]??'')}</td></tr>`).join('')+'</tbody></table>')};
+}
+function bukaPenyebab(jenis,sn){
+  const h=jenis==='kgr'?_pyKgr(sn):jenis==='mon'?_pyMon(sn):jenis==='ctl'?_pyCtl(sn):null; if(!h)return;
+  let d=document.getElementById('pyDialog');
+  if(!d){d=document.createElement('dialog');d.id='pyDialog';d.className='bukti-dialog py-dialog';d.setAttribute('aria-labelledby','pyJudul');
+    d.innerHTML='<div class="bukti-kepala"><h2 id="pyJudul"></h2><button type="button" class="unduh" id="pyTutup" aria-label="Tutup">Tutup</button></div><div class="py-isi" id="pyIsi"></div>';
+    document.body.append(d);d.querySelector('#pyTutup').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close();});}
+  d.querySelector('#pyJudul').textContent=h.judul;d.querySelector('#pyIsi').innerHTML=h.isi;d.querySelector('#pyIsi').scrollTop=0;
+  if(!d.open)d.showModal();
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-penyebab]');if(t){e.preventDefault();e.stopPropagation();bukaPenyebab(t.dataset.penyebab,t.dataset.sn);}},true);
+window.tombolPenyebab=tombolPenyebab;
+
 function ndsPresisi(){
   for(const table of konten.querySelectorAll('table')){
     const head=table.tHead?.rows[table.tHead.rows.length-1]; if(!head)continue;
@@ -4357,7 +4451,8 @@ if(info){new MutationObserver(()=>{if(!info.querySelector(".hd-lalu"))lalu();}).
 
 /* BUKTI SPT POP UP (developer 16 Des 2026) */
 #isi #konten .bukti-btn{all:unset;cursor:pointer;color:var(--act);text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:inherit;white-space:normal;overflow-wrap:anywhere}
-#isi #konten .bukti-btn:hover{color:var(--ink)}
+#isi #konten .py-dialog{height:auto;max-height:92vh;width:min(780px,96vw)}.py-isi{overflow:auto;padding:16px 20px 22px;font-size:14px;line-height:1.55}.py-isi h3{margin:18px 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.py-isi h3:first-child{margin-top:0}.py-isi p{margin:0}.py-sebab{padding:12px 14px;border-radius:12px;border:1px solid var(--bad);background:rgba(220,80,80,.08)}.py-sebab ul{margin:0;padding-left:18px}.py-alur{list-style:none;margin:0;padding:0;display:grid;gap:6px}.py-alur li{display:grid;gap:2px;padding:8px 12px;border-radius:10px;border:1px solid var(--line)}.py-alur li.py-ok>b{color:var(--good)}.py-alur li.py-salah{border-color:var(--bad)}.py-alur li.py-salah>b{color:var(--bad)}.py-alur li.py-belum>b{color:var(--muted)}.py-alur small,.py-isi .kecil{color:var(--muted);font-size:12px}.py-isi .kecil{margin-top:14px}.py-isi table{width:100%;border-collapse:collapse;font-size:13px}.py-isi :is(th,td){padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}.penyebab-btn{color:var(--bad)!important;font-weight:800;cursor:pointer}
+.bukti-btn:hover{color:var(--ink)}
 #isi #konten .bukti-btn:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:4px}
 .bukti-dialog{width:min(920px,96vw);height:min(92vh,1100px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden}
 .bukti-dialog[open]{display:flex;flex-direction:column}
