@@ -3322,8 +3322,49 @@ const HALAMAN = {
     function wktBayar(){return D.diambil?new Date(D.diambil).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':'-';}
     return ket+kotak+umur+tBayar+tToko+`<div class="rfp-blok">`+saring+tabel+'</div>'+tPrt;
   },
+  /* KONTROL RETUR PENJUALAN SVARNA (developer 16 Des 2026 "dibawahnya rekap ini inputan retur penjualan dari Accurate Svarna,
+     control Svarna-nya sudah input belum"): per pesanan Retur Pembelian NDS ke Svarna vs Retur Penjualan Svarna dari NDS.*
+     (Accurate Svarna). Sumber DATA.control_svarna.masa[].retur.rinci = BOT LAPOR PAJAK NDS/control_nds_svarna.py (tiap 60 menit),
+     sama dengan Excel CONTROL RETUR NDS VS SVARNA; acuan = Retur Pembelian NDS. */
+  _kontrolReturSvarna() {
+    const CS=DATA.control_svarna, M=(CS?.masa||[]).find(m=>m.masa===periodePilihan), R=M?.retur?.rinci;
+    const judul='<h3 class="rfp-subjudul">Retur Penjualan Svarna (Accurate Svarna) · sudah input atau belum</h3>';
+    if(!R)return judul+kosong('Kontrol Retur Penjualan Svarna '+namaMasa(periodePilihan)+' belum tersedia (Bot Lapor Pajak NDS, tiap 60 menit).');
+    const a=v=>v===null||v===undefined||v===''?'':jml(v), tg=v=>v?String(v).split(', ').map(t=>esc(t.slice(8,10)+'/'+t.slice(5,7)+'/'+t.slice(0,4))).join('<br>'):'';
+    const st=x=>{const T=x.tindakan||[], ada=k=>T.some(t=>t.startsWith(k));
+      return ada('TUNGGU WMS')?'TUNGGU WMS':ada('BELUM DI INPUT')?'BELUM INPUT':ada('HAPUS TRANSAKSI')?'SVARNA ADA, NDS TIDAK':ada('TUNGGU NDS')?'TUNGGU NDS':x.ekual==='EKUAL'?'SUDAH INPUT · SAMA':'SUDAH INPUT · SELISIH';};
+    const B=R.map(x=>({...x,st:st(x)}));
+    const ST=['SUDAH INPUT · SAMA','SUDAH INPUT · SELISIH','BELUM INPUT','TUNGGU WMS','TUNGGU NDS','SVARNA ADA, NDS TIDAK'];
+    const ARTI={'SUDAH INPUT · SAMA':'Svarna sudah input, sama dengan Retur Pembelian NDS','SUDAH INPUT · SELISIH':'Svarna sudah input, ada yang perlu diedit',
+      'BELUM INPUT':'barang sudah diterima WMS, Svarna belum input retur','TUNGGU WMS':'barang belum diterima WMS Svarna, belum bisa input',
+      'TUNGGU NDS':'Svarna sudah input, Retur Pembelian NDS belum dibuat','SVARNA ADA, NDS TIDAK':'Svarna input retur, NDS tidak punya retur'};
+    const n=k=>B.filter(x=>x.st===k).length, merah=new Set(['SUDAH INPUT · SELISIH','BELUM INPUT','SVARNA ADA, NDS TIDAK']);
+    const kotak=`<div class="pj-angka rfp-kotak mr-kotak">`+ST.filter(k=>n(k)||!['TUNGGU NDS','SVARNA ADA, NDS TIDAK'].includes(k)).map(k=>
+      `<div data-saring="t=${esc(k)}" class="${merah.has(k)&&n(k)?'pj-setor':''}"><span>${esc(k)}</span><b>${jml(n(k))}</b><small>${esc(ARTI[k])}</small></div>`).join('')+`</div>`;
+    const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, r2=' rowspan="2"';
+    const head=`<thead><tr><th colspan="15" class="rfp-judul">KONTROL RETUR PENJUALAN SVARNA (ACCURATE SVARNA) VS RETUR PEMBELIAN NDS</th></tr><tr>${th('No',r2)}${th('Toko',r2)}${th('Nomor pesanan',r2)}${th('Diterima WMS Svarna',r2)}${th('Retur Pembelian NDS ke Svarna',' colspan="3"')}${th('Retur Penjualan Svarna dari NDS',' colspan="4"')}${th('Selisih (Svarna − NDS)',r2)}${th('Status',r2)}${th('Tindakan di Accurate Svarna',r2)}</tr>`+
+      `<tr>${th('Nomor')}${th('Tanggal')}${th('Harga input')}${th('Nomor')}${th('Tanggal')}${th('Harga input')}${th('PPN dicentang')}</tr></thead>`;
+    const kls=x=>x.st==='SUDAH INPUT · SAMA'?'mr-lengkap':merah.has(x.st)?'mr-periksa':'';
+    const rows=B.map((x,i)=>{const N=x.nds||{}, S=x.svarna||{}, T=(x.tindakan||[]).filter(t=>!t.startsWith('TUNGGU WMS'));
+      return `<tr data-p="${esc(String(x.pesanan).toLowerCase())}" data-t="${esc(x.st.toLowerCase())}" data-c="${esc(x.toko)}" data-v="${N.total||0},${S.total||0},${x.selisih||0}"><td>${jml(i+1)}</td><td>${esc(x.toko)}</td><td>${esc(x.pesanan)}</td>`+
+      `<td class="uraian">${esc(x.wms==='BELUM ADA DI WMS'?'belum diterima':x.wms)}</td>`+
+      `<td>${esc(N.nomor||'')}</td><td>${tg(N.tgl)}</td><td>${a(N.total)}</td>`+
+      `<td>${esc(S.nomor||'')}</td><td>${tg(S.tgl)}</td><td>${a(S.total)}</td><td>${esc(S.ppn_centang||'')}</td>`+
+      `<td>${x.selisih?a(x.selisih):''}</td><td class="${kls(x)}"><b>${esc(x.st)}</b></td><td class="uraian">${T.length?esc(T.join('; ')):'-'}</td></tr>`;}).join('');
+    const tot=k=>B.reduce((t,x)=>t+((k==='s'?x.selisih:(x[k]||{}).total)||0),0);
+    const foot=`<tfoot><tr><th scope="row" colspan="6">Jumlah</th><td data-tot="0">${jml(tot('nds'))}</td><td colspan="2"></td><td data-tot="1">${jml(tot('svarna'))}</td><td></td><td data-tot="2">${jml(tot('s'))}</td><td colspan="2"></td></tr></tfoot>`;
+    const opsi=(l,arr)=>`<option value="">Semua ${l}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    const saring=`<div class="rfp-saring" role="search" aria-label="Saring Kontrol Retur Penjualan Svarna">`+
+      `<label>Cari nomor pesanan<input type="search" data-rfp="p" placeholder="ketik nomor..." autocomplete="off"></label>`+
+      `<label>Status<select data-rfp="t">${opsi('status',ST.filter(n))}</select></label>`+
+      `<label>Toko<select data-rfp="c">`+`<option value="">Semua toko</option>`+[...new Set(B.map(x=>x.toko).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')+`</select></label>`+
+      `<output class="rfp-jumlah" aria-live="polite">${jml(B.length)} dari ${jml(B.length)} pesanan</output>`+
+      `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="Kontrol Retur Penjualan Svarna ${esc(periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
+    const ket=`<p class="kecil">Acuan = Retur Pembelian NDS ke Svarna (Accurate NDS). Retur Penjualan Svarna dari NDS.* di Accurate Svarna dicocokkan lewat nomor pesanan / faktur asal. Svarna baru bisa input retur sesudah barang diterima WMS Svarna (Receiving Return / Adjustment In). Data Bot Lapor Pajak NDS (control_nds_svarna.py, tiap 60 menit), terakhir ${esc(String(CS.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
+    return judul+ket+kotak+`<div class="rfp-blok">`+saring+bungkusTabel('Kontrol Retur Penjualan Svarna · '+jml(B.length)+' pesanan',`<table class="rfp mr">${head}<tbody>${rows}</tbody>${foot}</table>`)+'</div>';
+  },
   rretur_beli() {
-    return this._tabRincian('Rincian Retur Pembelian','package',()=>this._rincianFaktur('rbeli'),
+    return this._tabRincian('Rincian Retur Pembelian','package',()=>this._rincianFaktur('rbeli')+this._kontrolReturSvarna(),
       ()=>this._jalurTabel(DATA.jalur_retur?.beli,null,'Aturan Retur Pembelian NDS ke Svarna diperiksa langsung ke salinan Accurate NDS (semua masa). Penanggung jawab: Agen Retur NDS.',x=>x.selesai?null:'!Ditunda: retur di-skip developer'));
   },
   /* PAJAK > Daftar SPT (developer 16 Des 2026 "dikasi keterangan untuk pajak apa"). Sumber DATA.pajak_bpe_ntpn.bpe
