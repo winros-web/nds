@@ -1938,9 +1938,9 @@ function kontrolBulanan(){
   const lp=(DATA.lapor_pajak?.masa||[]).find(x=>x.masa===b), sp=(lp?.status||[]).find(x=>x.jenis==='PPN');
   const tunggu=new Set(daftarJalur(b).filter(r=>r.putusan&&(r.putusan.status||'menunggu')==='menunggu').map(r=>r.putusan.id)).size, semua=DATA.keputusan?.menunggu;
   const kotak=`<div class="pj-angka rfp-kotak ejb-kotak rk-kotak"><div><span>Sudah cocok</span><b>${jml(st('rk-hijau').length+st('rk-kuning').length)} dari ${jml(uji.length)}</b><small>${jml(st('rk-hijau').length)} sama, ${jml(st('rk-kuning').length)} selisih terjelaskan${st('an-kosong').length?', '+jml(st('an-kosong').length)+' belum ada pembanding':''}</small></div>`+
-    `<div class="${merah.length?'pj-setor':''}"><span>Perlu diperiksa</span><b>${jml(merah.length)}</b><small>${esc(merah.map(x=>x.nama).join(', ')||'tidak ada')}</small></div>`+
-    (kur?`<div><span>${esc(kur.nama)}</span><b>${rp(Math.abs(kur.lawan))}</b><small>menurut draf SPT${sp?`, ${esc(String(sp.status_bayar||'').toLowerCase())}, tenggat ${esc(tglPendekId(sp.tenggat_setor))}`:''}</small></div>`:'')+
-    `<div><span>Menunggu keputusan</span><b>${jml(tunggu)}</b><small>bulan ini${Number.isFinite(semua)?', '+jml(semua)+' untuk semua bulan':''}</small></div></div>`;
+    `<div class="${merah.length?'pj-setor':''}"${merah.length===1&&(merah[0].url||merah[0].menu)?` data-ke="${merah[0].url||linkBulan(merah[0].menu,b)}"`:''}><span>Perlu diperiksa</span><b>${jml(merah.length)}</b><small>${esc(merah.map(x=>x.nama).join(', ')||'tidak ada')}</small></div>`+
+    (kur?`<div data-ke="${linkBulan('pajak_status',b)}"><span>${esc(kur.nama)}</span><b>${rp(Math.abs(kur.lawan))}</b><small>menurut draf SPT${sp?`, ${esc(String(sp.status_bayar||'').toLowerCase())}, tenggat ${esc(tglPendekId(sp.tenggat_setor))}`:''}</small></div>`:'')+
+    `<div data-ke="#keputusan"><span>Menunggu keputusan</span><b>${jml(tunggu)}</b><small>bulan ini${Number.isFinite(semua)?', '+jml(semua)+' untuk semua bulan':''}</small></div></div>`;
   return kotak+`<section class="an-lembar kontrol-utama"><div class="an-heading"><h2>Hasil ekualisasi</h2></div>
     <table class="an-banding rk"><thead><tr>${['Yang dibandingkan','Accurate NDS','Nilai pembanding','Selisih','Status','Rincian'].map(h=>'<th scope="col">'+esc(h)+'</th>').join('')}</tr></thead><tbody>${L.map(kartuSumber).join('')}</tbody></table>
     <p class="an-cat">Selisih = Accurate NDS dikurangi pembanding. Sama: selisih paling banyak pembulatan Rp1 per faktur pajak. Terjelaskan: penyebab selisih sudah diketahui. Perlu diperiksa: masih ada yang harus dikerjakan.</p></section>`+
@@ -2629,7 +2629,7 @@ const HALAMAN = {
     const R=H.R, a=v=>jml(Math.round(v||0)), tgl=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'-', SP='<td class="ejb-s" aria-hidden="true"></td>', k='<td class="ejb-k">-</td>';
     const yt=v=>v===null||v===undefined?'<td class="ejb-e ejb-k">-</td>':v?'<td class="ejb-e ejb-y">YA</td>':'<td class="ejb-e ejb-t">TIDAK</td>';
     const sel=x=>(x.sh?.n||0)-(x.ac?.n||0);
-    const rows=R.map((x,i)=>`<tr${x.ms===false?' class="ejb-bm"':''} data-p="${esc(x.p.toLowerCase())}" data-t="${esc((x.sh||x.ac).t||'')}" data-c="${esc(x.k||'')}" data-ms="${x.ms==null?'-':x.ms?'ya':'tidak'}" data-ds="${x.ns==null?'-':x.ns?'ya':'tidak'}" data-v="${[x.sh?.dp,x.sh?.n,x.ac?.n,sel(x)].map(v=>Math.round(v||0)).join(',')}">`+
+    const rows=R.map((x,i)=>`<tr${x.ms===false?' class="ejb-bm"':''} data-p="${esc(x.p.toLowerCase())}" data-t="${esc((x.sh||x.ac).t||'')}" data-c="${esc(x.k||'')}" data-ms="${x.ms==null?'-':x.ms?'ya':'tidak'}" data-ds="${x.ns==null?'-':x.ns?'ya':'tidak'}" data-ps="${x.ms===true&&x.ns===true?'sesuai':'tidak'}" data-v="${[x.sh?.dp,x.sh?.n,x.ac?.n,sel(x)].map(v=>Math.round(v||0)).join(',')}">`+
       `<td>${jml(i+1)}</td><td>${esc(x.k||'-')}</td><td>${esc(x.p)}</td>`+
       (x.sh?`<td class="utuh">${tgl(x.sh.t)}</td><td>${a(x.sh.dp)}</td><td>${a(x.sh.n)}</td>`:k.repeat(3))+SP+
       yt(x.ms)+yt(x.ns)+`<td class="ejb-e${Math.abs(sel(x))>1?' ejb-t':''}">${a(sel(x))}</td>`+SP+
@@ -2644,15 +2644,15 @@ const HALAMAN = {
     const yn=(kd,l)=>`<label>${l}<select data-rfp="${kd}"><option value="">Semua</option><option value="ya">YA</option><option value="tidak">TIDAK</option><option value="-">- (satu sisi)</option></select></label>`;
     const saring=`<div class="rfp-saring" role="search" aria-label="Saring ${esc(JD)}">`+
       `<label>Cari nomor pesanan<input type="search" data-rfp="p" placeholder="ketik nomor..." autocomplete="off"></label>`+
-      `<label>Toko<select data-rfp="c">${opsi('toko',uniq(x=>x.k))}</select></label>`+yn('ms','Masa sama')+yn('ds','Nilai sama')+
+      `<label>Toko<select data-rfp="c">${opsi('toko',uniq(x=>x.k))}</select></label>`+yn('ms','Masa sama')+yn('ds','Nilai sama')+`<label>Status<select data-rfp="ps"><option value="">Semua</option><option value="sesuai">Sesuai</option><option value="tidak">Tidak sesuai</option></select></label>`+
       `<output class="rfp-jumlah" aria-live="polite">${jml(R.length)} dari ${jml(R.length)} pesanan</output>`+
       `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="${esc('Ekualisasi PPh 22 NDS '+periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
     const tdk=H.hs+H.ha+H.bm+H.bn;
-    const kotak=`<div class="pj-angka rfp-kotak ejb-kotak"><div><span>PPh 22 dipotong Shopee</span><b>${rp(H.sh)}</b><small>dana dilepas ${esc(namaMasa(periodePilihan))}</small></div>`+
-      `<div><span>PPh 22 di Accurate NDS</span><b>${rp(H.ac)}</b><small>Penerimaan ${esc(namaMasa(periodePilihan))}, akun 110502</small></div>`+
-      `<div class="${Math.abs(H.sh-H.ac)>1?'pj-setor':''}"><span>Selisih (Shopee - Accurate)</span><b>${rp(H.sh-H.ac)}</b><small>${jml(H.hs)} pesanan belum ada Penerimaan</small></div>`+
+    const kotak=`<div class="pj-angka rfp-kotak ejb-kotak"><div data-saring=""><span>PPh 22 dipotong Shopee</span><b>${rp(H.sh)}</b><small>dana dilepas ${esc(namaMasa(periodePilihan))}</small></div>`+
+      `<div data-saring=""><span>PPh 22 di Accurate NDS</span><b>${rp(H.ac)}</b><small>Penerimaan ${esc(namaMasa(periodePilihan))}, akun 110502</small></div>`+
+      `<div class="${Math.abs(H.sh-H.ac)>1?'pj-setor':''}" data-saring="ps=tidak"><span>Selisih (Shopee - Accurate)</span><b>${rp(H.sh-H.ac)}</b><small>${jml(H.hs)} pesanan belum ada Penerimaan</small></div>`+
       `<div class="${H.bp?'':'pj-setor'}"><span>Bukti potong Coretax NDS</span><b>${H.bp?rp(H.bp.n):'Belum ada'}</b><small>${H.bp?jml(H.bp.baris)+' bukti potong PPh 22':'belum ada di Coretax'}</small></div>`+
-      `<div class="${tdk?'pj-setor':''}"><span>Pesanan tidak sesuai</span><b>${jml(tdk)}</b><small>${jml(H.bm)} beda masa, ${jml(H.bn)} beda nilai</small></div></div>`;
+      `<div class="${tdk?'pj-setor':''}" data-saring="ps=tidak"><span>Pesanan tidak sesuai</span><b>${jml(tdk)}</b><small>${jml(H.bm)} beda masa, ${jml(H.bn)} beda nilai</small></div></div>`;
     const ket=`<p class="kecil">PPh 22 yang dipotong Shopee per pesanan 4 toko NDS (rincian penghasilan Shopee, Bot Shopee NDS) disandingkan dengan potongan akun 110502 Uang Muka PPh 22 - Marketplace di Penerimaan Accurate NDS untuk nomor pesanan yang sama. Baris = pesanan yang dana dilepas atau Penerimaannya bertanggal ${esc(namaMasa(periodePilihan))}; kotak hanya menjumlah yang bertanggal masa ini. Bukti potong diambil dari Coretax NDS (Bot Coretax NDS). Diperbarui tiap 10 menit, terakhir ${esc((DATA.dibuat||'').replace('T',' ').slice(0,16))}.</p>`;
     return ket+kotak+`<div class="rfp-blok">`+saring+bungkusTabel(JD+' · '+jml(R.length)+' pesanan',`<table class="rfp ejb">${head}<tbody>${rows}</tbody>${foot}</table>`)+'</div>';
   },
@@ -3280,6 +3280,47 @@ function ndsTandaiUang(el, label) {
   const teks=nilai.textContent.trim();
   if ((ndsRupiah.test(teks)||ndsAngka.test(teks)) && /[1-9]/.test(teks)) nilai.classList.add('nds-selisih');
 }
+/* KOTAK BISA DIKLIK (developer 16 Des 2026): semua kotak angka di atas halaman membuka rinciannya.
+   data-ke = pindah halaman; data-saring="kunci=nilai;..." = isi saringan tabel lalu gulir ke tabel;
+   tanpa keduanya = gulir ke tabel yang judulnya cocok dengan label kotak (SPT -> tab Jalur Penyelesaian). */
+const NDS_KOTAK_COCOK=[[/^spt/i,'jalur'],[/bukti potong/i,/bukti potong/i],[/disetor|buku besar/i,/buku besar|setor/i],[/accurate/i,/transaksi akun/i],[/faktur pajak/i,/faktur pajak/i],[/retur/i,/retur/i]];
+const ndsKotakTuju=new WeakMap();
+function ndsTujuanKotak(d){
+  if(d.dataset.ke)return {ke:d.dataset.ke};
+  const wadah='.rfp-blok,section.tabelwadah,section.an-lembar';
+  const ikut=[...konten.querySelectorAll(wadah)].filter(x=>!x.contains(d)&&(d.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)&&!x.parentElement.closest(wadah));
+  if(d.dataset.saring!==undefined){const b=ikut.find(x=>x.matches('.rfp-blok'));if(b)return {el:b};}
+  const lab=d.querySelector('span')?.textContent.trim()||'';
+  for(const [l,t] of NDS_KOTAK_COCOK){
+    if(!l.test(lab))continue;
+    if(t==='jalur'){const a=konten.querySelector('nav.dua-kartu a[href$="~jalur"]');if(a)return {ke:a.getAttribute('href')};continue;}
+    const x=ikut.find(x=>t.test(x.querySelector('h2,h3')?.textContent||''));if(x)return {el:x};
+  }
+  return ikut[0]?{el:ikut[0]}:null;
+}
+function ndsKotakKlik(){
+  for(const d of konten.querySelectorAll('.pj-angka:not(.ppn-kotak) > div')){
+    if(d.dataset.kotakSiap)continue;d.dataset.kotakSiap='1';
+    const t=ndsTujuanKotak(d);if(!t)continue;
+    ndsKotakTuju.set(d,t);d.classList.add('kotak-klik');d.tabIndex=0;d.setAttribute('role','button');
+    d.title=t.ke?'Klik untuk membuka halamannya':'Klik untuk melihat rinciannya';
+  }
+}
+function ndsBukaKotak(d){
+  const t=ndsKotakTuju.get(d);if(!t)return;
+  if(t.ke){location.hash=t.ke;return;}
+  const s=d.dataset.saring;
+  if(s!==undefined&&t.el.matches('.rfp-blok')){
+    t.el.querySelectorAll('[data-rfp]').forEach(i=>i.value='');
+    s.split(';').filter(Boolean).forEach(p=>{const [k,v]=p.split('=');const i=t.el.querySelector(`[data-rfp="${k}"]`);if(i)i.value=v;});
+    saringRFP(t.el);
+  }
+  t.el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  t.el.classList.remove('kotak-sorot');void t.el.offsetWidth;t.el.classList.add('kotak-sorot');
+}
+document.addEventListener('click',e=>{const d=e.target.closest?.('.kotak-klik');if(d)ndsBukaKotak(d);});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const d=e.target.closest?.('.kotak-klik');if(d&&e.target===d){e.preventDefault();ndsBukaKotak(d);}});
+
 function ndsPresisi(){
   for(const table of konten.querySelectorAll('table')){
     const head=table.tHead?.rows[table.tHead.rows.length-1]; if(!head)continue;
@@ -3378,6 +3419,7 @@ function rapikan(){
  });
  rapiTeks();
  ndsPresisi();
+ ndsKotakKlik();
  /* tabel yang lebih lebar dari kartunya: tanda "geser" + bisa diseret dengan tetikus */
  konten.querySelectorAll(".scroll").forEach(s=>{
   const lebih=s.scrollWidth>s.clientWidth+4;s.classList.toggle("seret",lebih);
@@ -4138,6 +4180,16 @@ if(info){new MutationObserver(()=>{if(!info.querySelector(".hd-lalu"))lalu();}).
   #isi #konten .ppn-pilihan > summary { margin-left: 0!important; }
 }
 
+
+/* KOTAK BISA DIKLIK (developer 16 Des 2026) */
+#isi #konten .pj-angka > .kotak-klik{cursor:pointer;transition:translate .12s ease-out,box-shadow .12s ease-out,border-color .12s ease-out}
+@media(hover:hover){#isi #konten .pj-angka > .kotak-klik:hover{translate:0 -2px;border-color:var(--act);box-shadow:var(--nds-elevasi)}}
+#isi #konten .pj-angka > .kotak-klik:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+#isi #konten .pj-angka > .kotak-klik:active{translate:0 1px}
+#isi #konten :is(.rfp-blok,section.tabelwadah,section.an-lembar){scroll-margin-top:96px}
+#isi #konten .kotak-sorot{animation:kotakSorot 1.6s ease-out}
+@keyframes kotakSorot{0%{box-shadow:0 0 0 3px var(--act)}100%{box-shadow:0 0 0 3px transparent}}
+@media(prefers-reduced-motion:reduce){#isi #konten .kotak-sorot{animation:none}}
 </style>
 </body>
 </html>
