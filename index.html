@@ -3116,7 +3116,20 @@ const HALAMAN = {
       'Tanggal faktur asal yang berwarna berarti faktur dari masa lain: returnya tetap memotong pembayaran di masa PRT terbit.');
     const wkt=D.diambil?new Date(D.diambil).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':'-';
     const ket=`<p class="kecil">Tagihan Pembelian NDS masa ${esc(namaMasa(periodePilihan))}: setiap Faktur Pembelian NDS dari PT Svarna Dipa (harga = HJ − 35%) adalah tagihan Svarna yang harus dibayar NDS dan tercatat di Utang Usaha (210101), termin C.O.D. <b>Retur Pembelian (PRT) memotong pembayaran di masa tanggal PRT terbit, tidak digandeng ke faktur asalnya</b> (faktur dan retur bisa beda masa). Sisa masa = faktur masa ini − PRT bertanggal masa ini − pembayaran, sama dengan saldo Utang Usaha di neraca akhir bulan.${R.some(x=>x.j==='tertahan')?' <b>Hutang Saldo Tertahan (210302)</b> = uang pesanan marketplace Svarna yang masuk ke rekening NDS; ikut ditagih (nomor = Kas Masuk asal, per toko) dan dibayar lewat kas.':''} Sumber: salinan Bot Accurate NDS, daftar hutang diperbarui ${esc(wkt)}.</p>`;
-    return ket+kotak+umur+tToko+`<div class="rfp-blok">`+saring+tabel+'</div>'+tPrt;
+    /* DAFTAR PEMBAYARAN HUTANG (developer 16 Des 2026 "dibuatkan daftar pembayaran hutangnya"): dokumen yang dibuat tombol
+       Bayar (DATA.tagihan_beli.bayar dari bot bayar_tagihan_nds.py), untuk minggu tagihan yang closing di masa ini. */
+    const BY=Object.entries(D.bayar||{}).filter(([k,r])=>r.status==='DIBAYAR'&&(r.tutup||k).slice(0,7)===periodePilihan)
+      .flatMap(([k,r])=>(r.dokumen||[]).map(d=>({k,tutup:r.tutup||k,tg:r.tanggal,w:r.waktu,...d})))
+      .sort((p,q)=>p.tg<q.tg?-1:p.tg>q.tg?1:p.nomor<q.nomor?-1:1);
+    const byTot=BY.reduce((t,d)=>t+(d.nilai||0),0), byAcc=MG.reduce((t,m)=>t+m.tb,0);
+    const tBayar=bungkusTabel('Daftar pembayaran hutang ke Svarna · tagihan '+namaMasa(periodePilihan),BY.length?`<table class="rfp"><thead><tr>${['No','Tanggal bayar','Nomor dokumen','Jenis','Minggu tagihan','Dari akun','Faktur dilunasi','Nilai','Dicatat'].map(thm).join('')}</tr></thead><tbody>`+
+      BY.map((d,i)=>`<tr><td>${jml(i+1)}</td><td class="utuh">${tgl(d.tg)}</td><td>${esc(d.nomor)}</td><td>${esc(d.jenis==='Pembayaran Lain'?'Pembayaran Lain · Hutang Saldo Tertahan (210302)':'Pembayaran Pembelian · Utang Usaha (210101)')}</td><td class="utuh">${pendek(d.k)} – ${pendek(d.tutup)}</td><td class="utuh">Kas 110101</td><td>${d.baris?jml(d.baris):'—'}</td><td>${d.nilai!=null?a(d.nilai):'—'}</td><td class="utuh">${esc((d.w||'').slice(8,10)+'/'+(d.w||'').slice(5,7)+' '+(d.w||'').slice(11,16))}</td></tr>`).join('')+
+      `</tbody><tfoot><tr><th scope="row" colspan="7">Jumlah ${jml(BY.length)} dokumen</th><td>${a(byTot)}</td><td></td></tr></tfoot></table>`
+      :`<p class="kecil">Belum ada pembayaran hutang untuk tagihan ${esc(namaMasa(periodePilihan))}. Pembayaran dibuat lewat tombol Bayar di tabel rekap per minggu di atas.</p>`,
+      'Dokumen yang dibuat tombol Bayar di Accurate NDS, uang dari Kas 110101: faktur lewat Pembayaran Pembelian, Hutang Saldo Tertahan lewat Pembayaran Lain.'+
+      (Math.abs(byAcc-byTot)>1?' Pembayaran tercatat di Accurate untuk minggu-minggu ini '+rp(byAcc)+' (salinan data per '+wktBayar()+'): beda '+rp(byAcc-byTot)+' = pembayaran di luar tombol atau salinan belum diperbarui.':''));
+    function wktBayar(){return D.diambil?new Date(D.diambil).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':'-';}
+    return ket+kotak+umur+tBayar+tToko+`<div class="rfp-blok">`+saring+tabel+'</div>'+tPrt;
   },
   rretur_beli() {
     return this._tabRincian('Rincian Retur Pembelian','package',()=>this._rincianFaktur('rbeli'),
