@@ -159,6 +159,7 @@ tr.rinci-isi>td{padding:0!important;text-align:left!important;white-space:normal
 table.rfp th,table.rfp td{text-align:center;vertical-align:middle}table.rfp thead th{text-transform:uppercase}table.rfp th.rfp-judul{font-size:1.02em;letter-spacing:.04em}
 #isi table.rfp :is(th,td){text-align:center!important;vertical-align:middle}.rfp-saring{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 12px}.rfp-saring label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--muted)}.rfp-saring :is(input,select){min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:inherit;font-size:13px;min-width:150px}.rfp-jumlah{font-size:12.5px;font-weight:700;padding-bottom:9px}
 .rfp-saring .rfp-unduh{margin-left:auto;gap:6px}
+/* TAGIHAN PEMBELIAN (BEN 16 Des 2026) */#isi .tb-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .tb-umur{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:-4px}#isi table.rfp td.tb-lunas{color:var(--good);font-weight:700}#isi table.rfp td.tb-belum{color:var(--bad);font-weight:700}#isi table.rfp td.tb-tua{color:var(--bad)}
 .rfp-saring label{max-width:100%}.rfp-saring :is(input,select){max-width:100%}
 #isi .rfp-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .rfp-kotak>div,#isi .rfp-kotak :is(span,b,small){text-align:center!important}@media(max-width:1100px){#isi .rfp-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:790px){#isi .rfp-kotak{grid-template-columns:1fr}}
 #isi .mr-kotak{grid-template-columns:repeat(5,minmax(0,1fr))}#isi .pj-angka.mr-kotak .pj-setor b{color:var(--bad)}#isi table.mr td.uraian{white-space:normal;min-width:180px;text-align:left!important}#isi table.mr td.mr-periksa b{color:var(--bad)}#isi table.mr td.mr-lengkap b{color:var(--good)}@media(max-width:1100px){#isi .mr-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1319,7 +1320,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_bpe:'receipt',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', ekual_pph21:'scale', ekual_pph42:'scale', pickup_tanpa_scan:'truck'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_bpe:'receipt',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', tagihan_beli:'wallet', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', ekual_pph21:'scale', ekual_pph42:'scale', pickup_tanpa_scan:'truck'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1511,7 +1512,7 @@ const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di at
   ['KEPUTUSAN',['keputusan']],  /* developer 16 Des 2026: Keputusan jadi modul sendiri, paling atas */
   ['MONITOR',['monitor_retur','pickup_wms','pickup_tanpa_scan','control','bot']],
   ['PENJUALAN',['rincian_jual','ringkas_jual','rretur_jual']],
-  ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','ekual_jb','rincian_jb']],
+  ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','tagihan_beli','ekual_jb','rincian_jb']],
   ['BIAYA MARKETPLACE',['biaya_mp']],
   ['EKUALISASI',['ringkasan','ekual_ppn','ekual_pph22','ekual_pph23','ekual_pph21','ekual_pph42']],  /* developer 16 Des 2026: Ringkasan Ekualisasi pindah dari MODUL LAMA */
   ['PAJAK',['pajak_status','pajak_spt','pajak_bpe']],  /* developer 16 Des 2026: modul PAJAK = Setor dan lapor + Daftar SPT */
@@ -1522,7 +1523,7 @@ const JUDUL_NDS={
   mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
 
   pajak_status:'Setor dan lapor',pajak_spt:'Daftar SPT',pajak_bpe:'Rekap BPE dan NTPN',
-  alur_svnds:'Alur Svarna–NDS',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_ppn:'Ekualisasi PPN',ekual_pph22:'Ekualisasi PPh 22',ekual_pph23:'PPh 23 Unifikasi',ekual_pph21:'Ekualisasi PPh 21',ekual_pph42:'Ekualisasi PPh 4(2)',monitor_retur:'Retur Penjualan',
+  alur_svnds:'Alur Svarna–NDS',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',tagihan_beli:'Tagihan Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_ppn:'Ekualisasi PPN',ekual_pph22:'Ekualisasi PPh 22',ekual_pph23:'PPh 23 Unifikasi',ekual_pph21:'Ekualisasi PPh 21',ekual_pph42:'Ekualisasi PPh 4(2)',monitor_retur:'Retur Penjualan',
   keputusan:'Keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',bot:'Status bot'
 };
 const LAPORAN_TERKINI=new Set(['keputusan','audit','eksekutor','bot','pajak_spt','pickup_wms']);
@@ -2864,6 +2865,51 @@ const HALAMAN = {
   rretur_jual() {
     return this._tabRincian('Rincian Retur Penjualan','package',()=>this._rincianFaktur('rjual'),
       ()=>this._jalurTabel(DATA.jalur_retur?.jual,null,'Aturan Retur Penjualan NDS diperiksa langsung ke salinan Accurate NDS dan Monitor Retur Penjualan (semua masa). Penanggung jawab: Agen Retur NDS.',x=>x.selesai?null:'!Ditunda: retur di-skip developer'));
+  },
+  /* PEMBELIAN > TAGIHAN PEMBELIAN (developer 16 Des 2026): tagihan Svarna ke NDS = Faktur Pembelian NDS dan sisa hutangnya
+     (Utang Usaha 210101). Data DATA.tagihan_beli (bangun_data.py baca_tagihan_beli, salinan Bot Accurate NDS). */
+  tagihan_beli() {
+    return this._tabRincian('Tagihan Pembelian','wallet',()=>this._tagihanBeli(),
+      ()=>this._jalurTabel(DATA.tagihan_beli?.jalur,null,'Tagihan Svarna ke NDS diperiksa langsung ke salinan Accurate NDS (semua masa): daftar hutang, potongan Retur Pembelian, saldo Utang Usaha di neraca, dan pembayaran.',x=>x.selesai?null:/Pembayaran/.test(x.teks)?'!Menunggu developer: jadwal dan rekening pembayaran ke Svarna':null));
+  },
+  _tagihanBeli() {
+    const D=DATA.tagihan_beli, R=D?.masa?.[periodePilihan];
+    if(!R)return kosong('Tagihan Pembelian untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    const a=v=>jml(Math.round(v||0)), tgl=v=>v?esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)):'—';
+    const jum=B=>B.reduce((s,x)=>({f:s.f+1,b:s.b+(x.st==='LUNAS'?0:1),tot:s.tot+x.tot,ret:s.ret+x.ret,bay:s.bay+x.bay,sisa:s.sisa+x.sisa}),{f:0,b:0,tot:0,ret:0,bay:0,sisa:0});
+    const T=jum(R);
+    const kotak=`<div class="pj-angka rfp-kotak tb-kotak">`+
+      `<div><span>Tagihan Svarna masa ini</span><b>${rp(T.tot)}</b><small>${jml(T.f)} faktur pembelian</small></div>`+
+      `<div><span>Dipotong Retur Pembelian</span><b>${rp(T.ret)}</b><small>${jml(R.filter(x=>x.ret>0).length)} faktur ada PRT</small></div>`+
+      `<div><span>Sudah dibayar ke Svarna</span><b>${rp(T.bay)}</b><small>${T.bay?'lewat Pembayaran Pembelian':'belum ada pembayaran'}</small></div>`+
+      `<div class="${T.sisa>0?'pj-setor':''}"><span>Sisa belum dibayar</span><b>${rp(T.sisa)}</b><small>${jml(T.b)} faktur belum lunas</small></div></div>`;
+    /* umur tagihan: SEMUA masa yang belum lunas, dihitung dari tanggal faktur (termin C.O.D = jatuh tempo hari itu juga) */
+    const semua=Object.values(D.masa).flat().filter(x=>x.sisa>0);
+    const KEL=[['0–30 hari',0,30],['31–60 hari',31,60],['61–90 hari',61,90],['Lebih dari 90 hari',91,1e9]];
+    const umur=`<p class="kecil" style="margin-top:14px"><b>Umur tagihan yang belum dibayar, semua masa</b> (dari tanggal faktur, posisi ${esc(tglR(D.hari_ini))}): total ${rp(semua.reduce((t,x)=>t+x.sisa,0))} dari ${jml(semua.length)} faktur.</p>`+
+      `<div class="pj-angka rfp-kotak tb-umur">`+KEL.map(([l,d,s])=>{const K=semua.filter(x=>x.umur>=d&&x.umur<=s);return `<div class="${s>60&&K.length?'pj-setor':''}"><span>${l}</span><b>${rp(K.reduce((t,x)=>t+x.sisa,0))}</b><small>${jml(K.length)} faktur</small></div>`;}).join('')+`</div>`;
+    const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`;
+    const toko={};R.forEach(x=>(toko[x.toko||'—']||(toko[x.toko||'—']=[])).push(x));
+    const tToko=bungkusTabel('Tagihan per toko · '+namaMasa(periodePilihan),`<table class="rfp"><thead><tr>${th('No')}${th('Toko')}${th('Jumlah faktur')}${th('Total tagihan')}${th('Dipotong retur')}${th('Dibayar')}${th('Sisa belum dibayar')}${th('Faktur belum lunas')}</tr></thead><tbody>`+
+      Object.entries(toko).sort((p,q)=>p[0]<q[0]?-1:1).map(([k,B],i)=>{const s=jum(B);return `<tr><td>${jml(i+1)}</td><td>${esc(k)}</td><td>${jml(s.f)}</td><td>${a(s.tot)}</td><td>${a(s.ret)}</td><td>${a(s.bay)}</td><td>${a(s.sisa)}</td><td>${jml(s.b)}</td></tr>`;}).join('')+
+      `</tbody><tfoot><tr><th scope="row" colspan="2">Jumlah</th><td>${jml(T.f)}</td><td>${a(T.tot)}</td><td>${a(T.ret)}</td><td>${a(T.bay)}</td><td>${a(T.sisa)}</td><td>${jml(T.b)}</td></tr></tfoot></table>`);
+    const rows=R.map((x,i)=>`<tr data-p="${esc((x.p+' '+x.prt.join(' ')).toLowerCase())}" data-t="${x.st==='LUNAS'?'lunas':'belum lunas'}" data-c="${esc(x.toko)}" data-k="${esc(KEL.find(([,d,s])=>x.umur>=d&&x.umur<=s)[0])}" data-v="${[x.tot,x.ret,x.bay,x.sisa].map(v=>Math.round(v||0)).join(',')}">`+
+      `<td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><td>${esc(x.toko||'—')}</td><td>${esc(x.p)}</td><td class="utuh">${tgl(x.jt)}</td><td>${a(x.tot)}</td><td>${a(x.ret)}</td><td>${esc(x.prt.join(', ')||'—')}</td><td>${a(x.bay)}</td><td>${a(x.sisa)}</td>`+
+      `<td class="utuh ${x.st==='LUNAS'?'tb-lunas':'tb-belum'}">${esc(x.st)}</td><td class="utuh${x.sisa>0&&x.umur>60?' tb-tua':''}">${x.sisa>0?jml(x.umur)+' hari':'—'}</td></tr>`).join('');
+    const uniq=k=>[...new Set(R.map(k).filter(Boolean))].sort();
+    const opsi=(l,arr)=>`<option value="">Semua ${l}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    const saring=`<div class="rfp-saring" role="search" aria-label="Saring Tagihan Pembelian">`+
+      `<label>Cari nomor faktur / PRT<input type="search" data-rfp="p" placeholder="ketik nomor..." autocomplete="off"></label>`+
+      `<label>Toko<select data-rfp="c">${opsi('toko',uniq(x=>x.toko))}</select></label>`+
+      `<label>Status<select data-rfp="t"><option value="">Semua status</option><option value="belum lunas">BELUM LUNAS</option><option value="lunas">LUNAS</option></select></label>`+
+      `<label>Umur<select data-rfp="k">${opsi('umur',KEL.map(k=>k[0]))}</select></label>`+
+      `<output class="rfp-jumlah" aria-live="polite">${jml(R.length)} dari ${jml(R.length)} faktur</output>`+
+      `<button type="button" class="unduh rfp-unduh" data-rfp-unduh="Tagihan Pembelian NDS ${esc(periodePilihan)}">${icon('download')}Unduh Excel</button></div>`;
+    const tabel=bungkusTabel('Rincian tagihan per faktur · '+jml(R.length)+' faktur',`<table class="rfp"><thead><tr><th colspan="12" class="rfp-judul">TAGIHAN PEMBELIAN NDS DARI SVARNA</th></tr><tr>${th('No')}${th('Tanggal faktur')}${th('Toko')}${th('Nomor faktur')}${th('Jatuh tempo')}${th('Total tagihan')}${th('Dipotong retur')}${th('Nomor PRT')}${th('Dibayar')}${th('Sisa')}${th('Status')}${th('Umur')}</tr></thead><tbody>${rows}</tbody>`+
+      `<tfoot><tr><th scope="row" colspan="5">Jumlah</th><td data-tot="0">${a(T.tot)}</td><td data-tot="1">${a(T.ret)}</td><td></td><td data-tot="2">${a(T.bay)}</td><td data-tot="3">${a(T.sisa)}</td><td></td><td></td></tr></tfoot></table>`);
+    const wkt=D.diambil?new Date(D.diambil).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':'-';
+    const ket=`<p class="kecil">Tagihan Pembelian NDS masa ${esc(namaMasa(periodePilihan))}: setiap Faktur Pembelian NDS dari PT Svarna Dipa (harga = HJ − 35%) adalah tagihan Svarna yang harus dibayar NDS dan tercatat di Utang Usaha (210101), termin C.O.D. Sisa = total tagihan − Retur Pembelian (PRT) − pembayaran. Status LUNAS saat ini hanya karena faktur dipotong penuh oleh PRT; pembayaran ke Svarna belum ada. Sumber: salinan Bot Accurate NDS, daftar hutang diperbarui ${esc(wkt)}.</p>`;
+    return ket+kotak+umur+tToko+`<div class="rfp-blok">`+saring+tabel+'</div>';
   },
   rretur_beli() {
     return this._tabRincian('Rincian Retur Pembelian','package',()=>this._rincianFaktur('rbeli'),
