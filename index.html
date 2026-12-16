@@ -1245,7 +1245,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_bpe:'receipt',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', tagihan_beli:'wallet', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', ekual_pph21:'scale', ekual_pph42:'scale', pickup_tanpa_scan:'truck'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_bpe:'receipt',pajak_nota_retur:'receipt',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', tagihan_beli:'wallet', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', ekual_pph21:'scale', ekual_pph42:'scale', pickup_tanpa_scan:'truck'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1440,19 +1440,19 @@ const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di at
   ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','tagihan_beli','ekual_jb','rincian_jb']],
   ['BIAYA MARKETPLACE',['biaya_mp']],
   ['EKUALISASI',['ringkasan','ekual_ppn','ekual_pph22','ekual_pph23','ekual_pph21','ekual_pph42']],  /* developer 16 Des 2026: Ringkasan Ekualisasi pindah dari MODUL LAMA */
-  ['PAJAK',['pajak_status','pajak_spt','pajak_bpe']],  /* developer 16 Des 2026: modul PAJAK = Setor dan lapor + Daftar SPT */
+  ['PAJAK',['pajak_status','pajak_spt','pajak_bpe','pajak_nota_retur']],  /* developer 17 Des 2026: + kartu Nota Retur */  /* developer 16 Des 2026: modul PAJAK = Setor dan lapor + Daftar SPT */
   ['MODUL LAMA',['alur_svnds','mapping','audit','eksekutor','jalur']]
 ];
 const JUDUL_NDS={
   ringkasan:'Ringkasan Ekualisasi',jalur:'Jalur penyelesaian',
   mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
 
-  pajak_status:'Setor dan lapor',pajak_spt:'Daftar SPT',pajak_bpe:'Rekap BPE dan NTPN',
+  pajak_status:'Setor dan lapor',pajak_spt:'Daftar SPT',pajak_bpe:'Rekap BPE dan NTPN',pajak_nota_retur:'Nota Retur',
   alur_svnds:'Alur Svarna–NDS',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',tagihan_beli:'Tagihan Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_ppn:'Ekualisasi PPN',ekual_pph22:'Ekualisasi PPh 22',ekual_pph23:'PPh 23 Unifikasi',ekual_pph21:'Ekualisasi PPh 21',ekual_pph42:'Ekualisasi PPh 4(2)',monitor_retur:'Kontrol Gudang Retur',
   keputusan:'Keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',bot:'Status bot'
 };
 /* tab Jalur Penyelesaian untuk modul yang belum punya sendiri (developer 16 Des 2026): menu -> [ikon tab utama, fungsi jalur] */
-const JALUR_MODUL={pickup_wms:['truck','_jalurPickupWms'],control:['truck','_jalurControl'],bot:['cpu','_jalurBot'],keputusan:['list-checks','_jalurKeputusan'],ringkasan:['scale','_jalurRingkasan'],pajak_status:['landmark','_jalurPajakStatus'],pajak_spt:['sheet','_jalurPajakBukti'],pajak_bpe:['sheet','_jalurPajakBukti'],alur_svnds:['activity','_jalurAlur'],mapping:['scale','_jalurMapping'],audit:['list-checks','_jalurAudit'],eksekutor:['activity','_jalurEksekutor']};
+const JALUR_MODUL={pickup_wms:['truck','_jalurPickupWms'],control:['truck','_jalurControl'],bot:['cpu','_jalurBot'],keputusan:['list-checks','_jalurKeputusan'],ringkasan:['scale','_jalurRingkasan'],pajak_status:['landmark','_jalurPajakStatus'],pajak_spt:['sheet','_jalurPajakBukti'],pajak_bpe:['sheet','_jalurPajakBukti'],pajak_nota_retur:['receipt','_jalurNotaRetur'],alur_svnds:['activity','_jalurAlur'],mapping:['scale','_jalurMapping'],audit:['list-checks','_jalurAudit'],eksekutor:['activity','_jalurEksekutor']};
 const LAPORAN_TERKINI=new Set(['keputusan','audit','eksekutor','bot','pajak_spt','pickup_wms']);
 const REKON=new Set(['pajak_ekualisasi']);
 const metrikBulanan={jual:['Penjualan','jual','total'],terima:['Penerimaan','terima','total'],faktur:['Faktur penjualan','jual','n']};
@@ -3433,6 +3433,59 @@ const HALAMAN = {
     const tk=D.tarik||{}, wkt=v=>v?new Date(v).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':'-';
     const ket=`<p class="kecil"><b>BPE</b> (Bukti Penerimaan Elektronik) = tanda SPT sudah diterima DJP; satu SPT satu BPE, pembetulan mendapat BPE baru. <b>NTPN</b> (Nomor Transaksi Penerimaan Negara) = tanda setoran pajak sudah masuk kas negara; satu kode billing yang dibayar satu NTPN. Sumber: Coretax NDS (SPT ditarik ${esc(wkt(tk.spt))}, buku besar ${esc(wkt(tk['buku-besar']))}). Kode setor 411121 = PPh 21, 411122 = PPh 22, 411124 = PPh 23, 411127 = PPh 26, 411128 = PPh Final, 411211 = PPN dalam negeri.</p>`;
     return ket+kotak+tBpe+tNtpn+tBelum;
+  },
+  /* PAJAK > Nota Retur (developer 17 Des 2026 "di modul pajak dibuatkan kartu Nota Retur"). Nota retur = Retur Pajak Masukan
+     NDS atas faktur pajak Svarna, satu per Retur Pembelian NDS (PRT), nilai = PRT NDS DPP 11/12 (SOP 4). Sumber:
+     DATA.control_svarna.masa[].coretax_tindakan.rinci_nr (yang harus dibuat), .rumah_retur (toko, Excel input) dan
+     DATA.nota_retur_coretax (nota retur yang sudah ada di Coretax NDS, ditarik Bot Coretax NDS). */
+  _notaRetur(){
+    const C=DATA.control_svarna; if(!C)return null;
+    const toko={};(C.rumah_retur?.baris||[]).forEach(b=>{toko[b.pesanan]=b.toko;});
+    const ctx={};(DATA.nota_retur_coretax||[]).forEach(n=>{if(n.pesanan)(ctx[n.pesanan]=ctx[n.pesanan]||[]).push(n);});
+    const R=[];(C.masa||[]).forEach(m=>(m.coretax_tindakan?.rinci_nr||[]).forEach(x=>R.push({...x,masa:m.masa,toko:toko[x.pesanan]||'',ctx:ctx[x.pesanan]||[]})));
+    R.sort((a,b)=>b.masa.localeCompare(a.masa)||String(a.tgl_retur).localeCompare(String(b.tgl_retur)));
+    const batal=n=>/CANCEL|BATAL|REPLACE|DIGANTI/i.test(n.status||'');
+    const tunggu=(C.rumah_retur?.baris||[]).filter(b=>b.rumah==='retur_jual');
+    return {R,batal,tunggu,C,berkas:C.rumah_retur?.berkas_nota_retur,ada:(DATA.nota_retur_coretax||[])};
+  },
+  pajak_nota_retur(){
+    const N=this._notaRetur(); if(!N)return kosong('Data nota retur belum tersedia: hasil BOT LAPOR PAJAK NDS (control Svarna) belum terbaca.');
+    const {batal,tunggu,ada}=N, kr=' style="text-align:left;white-space:normal"';
+    const R=N.R.filter(x=>x.masa===periodePilihan||(x.masa<periodePilihan&&x.tindakan!=='SUDAH BENAR'));
+    const buat=R.filter(x=>x.tindakan==='BUAT NOTA RETUR'), tfp=R.filter(x=>/TUNGGU FAKTUR/.test(x.tindakan)), tw=R.filter(x=>x.tindakan==='TUNGGU WMS'), lain=R.filter(x=>/BATAL/.test(x.tindakan));
+    const aktif=ada.filter(n=>!batal(n)), mati=ada.filter(batal);
+    const sum=(a,k)=>a.reduce((t,x)=>t+(Number(x[k])||0),0);
+    const kotak=`<div class="pj-angka rfp-kotak">`+
+      `<div class="${buat.length?'pj-setor':''}"><span>Perlu dibuat di Coretax</span><b>${jml(buat.length)}</b><small>DPP ${rp(sum(buat,'dpp_nds'))} · PPN ${rp(sum(buat,'ppn_nds'))}</small></div>`+
+      `<div><span>Menunggu faktur pajak asal</span><b>${jml(tfp.length)}</b><small>faktur pajak Svarna belum terbit</small></div>`+
+      `<div><span>Menunggu barang diterima WMS</span><b>${jml(tunggu.length+tw.length)}</b><small>retur pembelian belum bisa dibuat</small></div>`+
+      `<div class="${mati.length?'pj-setor':''}"><span>Ada di Coretax NDS</span><b>${jml(aktif.length)}</b><small>${mati.length?jml(mati.length)+' tidak berlaku (faktur pajak asal dibatalkan)':'semua berlaku'}</small></div>`+
+      (lain.length?`<div class="pj-setor"><span>Perlu dibetulkan</span><b>${jml(lain.length)}</b><small>batalkan / buat ulang</small></div>`:'')+`</div>`;
+    const pilT=t=>`<span class="pil ${t==='BUAT NOTA RETUR'?'peringatan':/TUNGGU/.test(t)?'netral':/BATAL/.test(t)?'buruk':''}"><i></i>${esc(t)}</span>`;
+    const nCtx=x=>x.ctx.length?x.ctx.map(n=>`${esc(n.nomor)}<br><small>${esc(tglR(n.tgl))} · DPP ${jml(n.dpp)}${batal(n)?' · <b class="ejb-t">tidak berlaku: faktur pajak asal '+esc(n.fp)+' dibatalkan</b>':''}</small>`).join('<br>'):'<span class="kecil">belum ada</span>';
+    const rows=R.map(x=>`<tr><th scope="row">${esc(x.pesanan)}<br><small>${esc(x.toko)}</small></th><td class="utuh">${esc(x.retur||'-')}<br><small>${esc(tglR(x.tgl_retur))}${x.masa!==periodePilihan?' · masa '+esc(namaMasa(x.masa)):''}</small></td><td class="utuh">${esc(String(x.wms||'-').replace(/^RI /,''))}</td><td class="utuh">${esc(x.fp_asal||'-')}</td><td>${jml(x.dpp_nds)}</td><td>${jml(x.ppn_nds)}</td><td class="utuh">${nCtx(x)}</td><td>${pilT(x.tindakan)}</td><td style="text-align:left;white-space:normal;min-width:260px">${esc(x.ket||'')}${x.ctx.some(batal)?' Nota retur lama tidak dipakai lagi; buat baru atas faktur pajak pengganti.':''}</td></tr>`).join('')||'<tr><td colspan="9">Tidak ada retur pembelian NDS yang perlu nota retur.</td></tr>';
+    const foot=`<tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${jml(sum(R,'dpp_nds'))}</td><td>${jml(sum(R,'ppn_nds'))}</td><td colspan="3"></td></tr></tfoot>`;
+    const unduh=[N.berkas?`<a class="unduh" href="#" data-f="${esc(N.berkas)}">Unduh Excel input nota retur (per barang)</a>`:'',
+      ...(N.C.masa||[]).filter(m=>m.coretax_tindakan?.berkas).map(m=>`<a class="unduh" href="#" data-f="${esc(m.coretax_tindakan.berkas)}">Unduh tindakan Coretax ${esc(namaMasa(m.masa))}</a>`)].filter(Boolean).join(' ');
+    const ket=`<p class="kecil"><b>Nota retur</b> (Retur Pajak Masukan) dibuat admin NDS di Coretax NDS untuk setiap Retur Pembelian NDS ke Svarna, atas faktur pajak Svarna asal pesanan itu. Nilainya mengikuti Retur Pembelian NDS (DPP 11/12 dan PPN 12%), bukan nilai retur Svarna. Nota retur baru bisa dibuat setelah barang diterima WMS Svarna, Retur Pembelian NDS dibuat, dan faktur pajak asal sudah terbit. Setelah nota retur disubmit, Bot Coretax NDS menariknya dan baris di bawah berubah status. Tabel memuat retur bulan terpilih ditambah retur bulan sebelumnya yang nota returnya belum selesai.${unduh?' '+unduh:''}</p>`;
+    const tAda=bungkusTabel('Nota retur di Coretax NDS · '+jml(ada.length),`<table class="rfp ejb">${kepala(['Nomor nota retur','Tanggal retur','Pesanan','Faktur pajak asal','Penjual','DPP','PPN','Keterangan'])}<tbody>${
+      ada.map(n=>`<tr><th scope="row" class="utuh">${esc(n.nomor)}</th><td class="utuh">${esc(tglR(n.tgl))}</td><td class="utuh">${esc(n.pesanan||'-')}</td><td class="utuh">${esc(n.fp)}<br><small>${esc(tglR(n.tgl_fp))}</small></td><td>${esc(n.penjual||'')}</td><td>${jml(n.dpp)}</td><td>${jml(n.ppn)}</td><td${kr}>${batal(n)?'<b class="ejb-t">Tidak berlaku</b>: faktur pajak asal sudah dibatalkan (diganti), nota retur dibuat ulang atas faktur pajak pengganti':'<b style="color:var(--good)">Berlaku</b>'}</td></tr>`).join('')||'<tr><td colspan="8">Belum ada nota retur di Coretax NDS.</td></tr>'}</tbody></table>`);
+    return ket+kotak+bungkusTabel('Nota retur '+namaMasa(periodePilihan)+' · '+jml(R.length)+' pesanan',`<table class="rfp ejb">${kepala(['Pesanan','Retur pembelian NDS','Diterima WMS (RI)','Faktur pajak asal','DPP 11/12','PPN','Nota retur Coretax','Tindakan','Keterangan'])}<tbody>${rows}</tbody>${foot}</table>`)+tAda;
+  },
+  _jalurNotaRetur(){
+    const N=this._notaRetur(); if(!N)return kosong('Jalur Nota Retur belum tersedia.');
+    const {R,batal,tunggu,ada}=N, pil=this._jalurPil;
+    const buat=R.filter(x=>x.tindakan==='BUAT NOTA RETUR'), tfp=R.filter(x=>/TUNGGU FAKTUR/.test(x.tindakan)), mati=ada.filter(batal);
+    const L=[
+      ['Barang retur diterima WMS Svarna',!tunggu.length,tunggu.length?`${jml(tunggu.length)} pesanan belum diterima WMS: `+tunggu.map(b=>b.pesanan).join(', '):'semua sudah diterima','!Gudang Svarna menerima barang (Receiving Return)'],
+      ['Retur Pembelian NDS dibuat dari gudang Retur (WMS Svarna)',true,'dibuat otomatis oleh bot sesudah barang diterima WMS',null],
+      ['Faktur pajak asal Svarna sudah terbit',!tfp.length,tfp.length?`${jml(tfp.length)} pesanan: `+tfp.map(x=>x.pesanan).join(', '):'lengkap','!Admin pajak Svarna menerbitkan faktur pajak'],
+      ['Nota retur dibuat di Coretax NDS dengan nilai PRT NDS',!buat.length,buat.length?`${jml(buat.length)} belum dibuat`:'lengkap','!Admin NDS membuat nota retur (Excel input di kartu Nota Retur)'],
+      ['Nota retur lama atas faktur pajak yang dibatalkan diganti',!mati.length,mati.length?mati.map(n=>n.nomor+' ('+(n.pesanan||'-')+')').join(', '):'tidak ada','!Admin NDS membuat nota retur baru atas faktur pajak pengganti'],
+      ['Bot Coretax NDS menarik nota retur',!!ada.length||!R.length,'ditarik tiap putaran Bot Coretax NDS',null]];
+    const D=[...buat.map(x=>[esc(x.pesanan)+`<br><small>${esc(x.toko)} · ${esc(x.retur)}</small>`,pil('BUAT NOTA RETUR','peringatan'),`Buat nota retur atas faktur pajak ${esc(x.fp_asal)}: DPP 11/12 ${jml(x.dpp_nds)}, PPN ${jml(x.ppn_nds)}`+(x.ctx.some(batal)?`; nota retur lama ${esc(x.ctx.map(n=>n.nomor).join(', '))} tidak berlaku`:''),'Admin NDS (Coretax)']),
+      ...tfp.map(x=>[esc(x.pesanan)+`<br><small>${esc(x.toko)} · ${esc(x.retur)}</small>`,pil('TUNGGU FAKTUR PAJAK','netral'),esc(x.ket||'Faktur pajak asal Svarna belum terbit'),'Admin pajak Svarna'])];
+    return this._jalurUmum(L,'Urutan nota retur NDS: barang diterima WMS, Retur Pembelian NDS, faktur pajak asal Svarna, lalu nota retur di Coretax NDS dengan nilai Retur Pembelian NDS.',this._jalurDaftar('Nota retur yang belum selesai',D));
   },
   bot() {
     if(DATA.kesehatan?.butir)return this._kesehatan();
