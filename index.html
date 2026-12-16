@@ -1451,6 +1451,8 @@ const JUDUL_NDS={
   alur_svnds:'Alur Svarna–NDS',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',tagihan_beli:'Tagihan Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_ppn:'Ekualisasi PPN',ekual_pph22:'Ekualisasi PPh 22',ekual_pph23:'PPh 23 Unifikasi',ekual_pph21:'Ekualisasi PPh 21',ekual_pph42:'Ekualisasi PPh 4(2)',monitor_retur:'Kontrol Gudang Retur',
   keputusan:'Keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',bot:'Status bot'
 };
+/* tab Jalur Penyelesaian untuk modul yang belum punya sendiri (developer 16 Des 2026): menu -> [ikon tab utama, fungsi jalur] */
+const JALUR_MODUL={pickup_wms:['truck','_jalurPickupWms'],control:['truck','_jalurControl'],bot:['cpu','_jalurBot'],keputusan:['list-checks','_jalurKeputusan'],ringkasan:['scale','_jalurRingkasan'],pajak_status:['landmark','_jalurPajakStatus'],pajak_spt:['sheet','_jalurPajakBukti'],pajak_bpe:['sheet','_jalurPajakBukti'],alur_svnds:['activity','_jalurAlur'],mapping:['scale','_jalurMapping'],audit:['list-checks','_jalurAudit'],eksekutor:['activity','_jalurEksekutor']};
 const LAPORAN_TERKINI=new Set(['keputusan','audit','eksekutor','bot','pajak_spt','pickup_wms']);
 const REKON=new Set(['pajak_ekualisasi']);
 const metrikBulanan={jual:['Penjualan','jual','total'],terima:['Penerimaan','terima','total'],faktur:['Faktur penjualan','jual','n']};
@@ -1520,7 +1522,7 @@ function gambarMenu() {
   if(pindah&&decision)kepLembar=decision.status||'menunggu';
   if(!terkini&&!riwayat&&!periodePilihan)konten.innerHTML=kosong('Belum ada data bulanan yang bisa ditampilkan.');
   else if(pajak&&DATA.lapor_pajak&&!masaPajakTerpilih().length)konten.innerHTML=kosong('Data pelaporan untuk '+namaMasa(periodePilihan)+' belum tersedia.');
-  else {konten.innerHTML=HALAMAN[MENU]();konten.querySelectorAll('.rfp-blok').forEach(saringRFP);}
+  else {const J=JALUR_MODUL[MENU];konten.innerHTML=J?HALAMAN._tabRincian(JUDUL_NDS[MENU],J[0],()=>HALAMAN[MENU](),()=>HALAMAN[J[1]]()):HALAMAN[MENU]();konten.querySelectorAll('.rfp-blok').forEach(saringRFP);}
   if(pindah){
     const target=decision?byId('kep-'+decision.id):MENU==='audit'&&SUBHAL?byId('audit-'+SUBHAL):MENU==='pajak_ekualisasi'&&['persediaan','keluaran'].includes(bagianRute)?konten.querySelector('[data-rinci="'+bagianRute+'"]'):null;
     if(target)requestAnimationFrame(()=>{if(MENU==='audit'&&target.querySelector('.isi-audit[hidden]'))bukaKartuAudit(target);target.classList.add('an-dituju');target.scrollIntoView({block:'center',behavior:'instant'});});
@@ -2325,8 +2327,9 @@ const HALAMAN = {
     const tab=(k,ik,l)=>`<a href="${dasar}${k?'~'+k:''}"${bag===k?' aria-current="page"':''}>${icon(ik)}${l}</a>`;
     /* developer 16 Des 2026 "ini diganti untuk kontrol gudang retur penjualan nds dan retur wms svarna": tab utama = Kontrol Gudang Retur;
        tab Rumah Retur dibuang (developer 16 Des 2026 "ini dibuang aja") */
-    const nav=`<nav class="dua-kartu" aria-label="Isi modul">${tab('','package','Kontrol Gudang Retur')}${tab('monitor','activity','Monitor per Pesanan')}</nav>`;
+    const nav=`<nav class="dua-kartu tiga-kartu" aria-label="Isi modul">${tab('','package','Kontrol Gudang Retur')}${tab('monitor','activity','Monitor per Pesanan')}${tab('jalur','list-checks','Jalur Penyelesaian')}</nav>`;
     if(bag==='monitor')return nav+this._monitorRetur();
+    if(bag==='jalur')return nav+this._jalurMonitorRetur();
     return nav+this._kontrolGudangRetur();
   },
   _kontrolGudangRetur() {
@@ -2512,6 +2515,194 @@ const HALAMAN = {
         return `<div class="scroll"><table>${kepala(['Langkah','Status','Keterangan','Tindak lanjut','Rincian'])}<tbody>${P.map((x,i)=>{const [a,b]=tl(x);return `<tr><th scope="row">${i+1}. ${esc(x.teks)}</th><td>${pil(x.selesai,'SELESAI','BELUM')}</td><td class="uraian">${esc(x.ket)}</td><td>${a}</td><td>${b}</td></tr>`;}).join('')}</tbody></table></div>`;})()
       :`<div class="scroll"><table>${kepala(['Langkah','Status','Keterangan'])}<tbody>${P.map((x,i)=>`<tr><th scope="row">${i+1}. ${esc(x.teks)}</th><td>${pil(x.selesai,'SELESAI','BELUM')}</td><td class="uraian">${esc(x.ket)}</td></tr>`).join('')}</tbody></table></div>`)+
       (lanjutan&&lanjutan.length?`<h3 style="margin-top:22px">Tahap berikutnya</h3><div class="scroll"><table>${kepala(['Pekerjaan','Status','Jumlah'])}<tbody>${lanjutan.map(x=>`<tr><th scope="row">${esc(x.teks)}</th><td>${pil(x.selesai,'SELESAI','MENUNGGU')}</td><td>${jml(x.jumlah)}</td></tr>`).join('')}</tbody></table></div>`:'')+`</section>`;
+  },
+  /* JALUR PENYELESAIAN SEMUA MODUL (developer 16 Des 2026 "semua modul dan kartu dibuatkan jalur penyelesaiannya"):
+     modul yang belum punya tab Jalur Penyelesaian dibungkus _tabRincian di gambarMenu (JALUR_MODUL). Tiap jalur = langkah dari
+     data modul itu (SELESAI / BELUM + siapa yang mengerjakan) lalu daftar butir/kartu yang belum selesai beserta langkah berikutnya. */
+  _jalurL(L){return L.map(([teks,selesai,ket,kartu])=>({teks,selesai:!!selesai,ket,kartu}));},
+  _jalurPil(t,k=''){return `<span class="pil ${k}"><i></i>${esc(t)}</span>`;},
+  _jalurDaftar(judul,R,ket=''){
+    if(!R.length)return '';
+    return bungkusTabel(judul+' · '+jml(R.length),`<table>${kepala(['Butir','Status','Langkah berikut','Dikerjakan oleh'])}<tbody>${R.map(([a,b,c,d])=>`<tr><th scope="row">${a}</th><td>${b}</td><td class="uraian">${c}</td><td>${esc(d)}</td></tr>`).join('')}</tbody></table>`,ket);
+  },
+  _jalurUmum(L,pengantar,daftar=''){return this._jalurTabel(this._jalurL(L),null,pengantar,x=>x.selesai?null:x.kartu||null)+daftar;},
+  _jalurMonitorRetur(){
+    const K=DATA.kontrol_gudang_retur;
+    if(!K)return kosong('Jalur Kontrol Gudang Retur belum tersedia.');
+    const G=K.gudang||{}, awal=periodePilihan+'-01', akhir=periodePilihan+'-31', pil=this._jalurPil;
+    const P=(K.pesanan||[]).filter(x=>x.sr.tanggal<=akhir&&(x.sr.tanggal>=awal||x.status!=='SELESAI'));
+    const st=s=>P.filter(x=>x.status===s), daf=a=>a.map(x=>x.sn).join(', ');
+    const salahG=P.filter(x=>x.sr.gudang!=='P'&&!x.prt.length), beda=P.filter(x=>x.status==='PERIKSA'&&x.prt.length);
+    const mW=st('MENUNGGU WMS'), mPB=st('MENUNGGU PINDAH BARANG'), mPRT=st('MENUNGGU RETUR PEMBELIAN'), sel=st('SELESAI');
+    const MB=DATA.monitor_retur?.baris||[], cek=x=>String(x.cek||'').split('; '), belumSR=MB.filter(x=>cek(x).includes('BELUM RETUR PENJUALAN'));
+    const L=[
+      ['Retur Penjualan dibuat untuk retur Shopee yang sudah final (semua bulan)',!belumSR.length,belumSR.length?`${jml(belumSR.length)} pesanan belum: ${daf(belumSR)}`:'semua sudah dibuat','!Bot Retur Penjualan NDS, putaran berikut'],
+      ['Retur Penjualan masuk gudang '+G.P,!salahG.length,salahG.length?`${jml(salahG.length)} pesanan masih di gudang lain: ${daf(salahG)}`:'semua di '+G.P,'!Menunggu keputusan developer per pesanan (daftar di bawah)'],
+      ['Barang diterima WMS Svarna (Receiving Return)',!mW.length,mW.length?`${jml(mW.length)} pesanan belum diterima: ${daf(mW)}`:'semua sudah diterima','!Gudang Svarna menerima barang dan mencatat RI di WMS'],
+      ['Pindah Barang PB.<pesanan> dari '+G.P+' ke '+G.W,!mPB.length,mPB.length?`${jml(mPB.length)} pesanan: ${daf(mPB)}`:'tidak ada yang tertunda','!Bot Pembelian NDS, putaran berikut (otomatis)'],
+      ['Retur Pembelian PRT.<pesanan> ke Svarna dari gudang '+G.W,!mPRT.length,mPRT.length?`${jml(mPRT.length)} pesanan: ${daf(mPRT)}`:'tidak ada yang tertunda','!Bot Pembelian NDS, putaran berikut (otomatis)'],
+      ['Gudang keluar Retur Pembelian sama dengan gudang masuk Retur Penjualan',!beda.length,beda.length?`${jml(beda.length)} pesanan beda gudang: ${daf(beda)}`:'semua sama','!Menunggu keputusan developer (daftar di bawah)'],
+      ['Semua pesanan retur '+namaMasa(periodePilihan)+' SELESAI',sel.length===P.length,`${jml(sel.length)} dari ${jml(P.length)} pesanan selesai`,'!Menunggu langkah di atas']];
+    const lanjut=x=>{const prt=x.prt.map(r=>r.nomor).join(', ');
+      if(x.sr.gudang!=='P'&&!x.prt.length)return [`Pilih: (1) ubah gudang Retur Penjualan ${esc(x.sr.nomor)} ke ${esc(G.P)} lalu bot melanjutkan Pindah Barang dan Retur Pembelian, atau (2) pengecualian / hapus Retur Penjualan. Menunggu keputusan developer.`,'Developer, lalu Bot Pembelian NDS'];
+      if(x.status==='PERIKSA'&&x.prt.length)return [`Pilih: (1) buat Pindah Barang PB.${esc(x.sn)} dari ${esc(G.P)} ke ${esc(G.W)} lalu ubah gudang ${esc(prt)} ke ${esc(G.W)}, atau (2) biarkan. Menunggu keputusan developer.`,'Developer, lalu BEN'];
+      if(x.status==='MENUNGGU WMS')return [`Gudang Svarna menerima barang ${x.barang.map(([k,,n])=>esc(k)+' × '+jml(n)).join(', ')} dan mencatat RI di WMS. Sesudah itu bot otomatis membuat Pindah Barang dan Retur Pembelian.`,'Gudang Svarna (WMS)'];
+      if(x.status==='MENUNGGU PINDAH BARANG')return [`Bot membuat PB.${esc(x.sn)} (kirim) dan PB.${esc(x.sn)}-T (terima) ke ${esc(G.W)}.`,'Bot Pembelian NDS (otomatis)'];
+      if(x.status==='MENUNGGU RETUR PEMBELIAN')return [`Bot membuat PRT.${esc(x.sn)} dari gudang ${esc(G.W)}.`,'Bot Pembelian NDS (otomatis)'];
+      return [esc(x.ket||'Periksa dokumen pesanan ini.'),'BEN'];};
+    const R=P.filter(x=>x.status!=='SELESAI').sort((a,b)=>a.status.localeCompare(b.status)).map(x=>{const [c,d]=lanjut(x);
+      return [(x.status==='PERIKSA'?tombolPenyebab('kgr',x.sn,x.sn):esc(x.sn))+`<br><small>${esc(x.toko)} · ${esc(x.sr.nomor)}</small>`,pil(x.status,x.status==='PERIKSA'?'buruk':'peringatan'),c,d];});
+    const TK={...(window._PY_CEK||{}),...(window._PY_TINDAK||{})};
+    const R2=MB.filter(x=>x.hasil==='PERIKSA'&&!(K.pesanan||[]).some(p=>p.sn===x.sn&&p.status!=='SELESAI')).map(x=>[tombolPenyebab('mon',x.sn,x.sn)+`<br><small>${esc(x.toko)}</small>`,pil('PERIKSA','buruk'),
+      esc(cek(x).map(c=>TK[c]||c).join(' ')),'BEN / developer']);
+    return this._jalurUmum(L,'Alur dua tahap: Retur Penjualan masuk '+esc(G.P)+' › diterima WMS Svarna › Pindah Barang ke '+esc(G.W)+' › Retur Pembelian ke Svarna. Pesanan '+esc(namaMasa(periodePilihan))+' ditambah pesanan bulan sebelumnya yang belum selesai.',
+      this._jalurDaftar('Pesanan yang belum selesai',R,'Klik nomor pesanan berstatus PERIKSA untuk melihat sumber penyebabnya.')+this._jalurDaftar('Monitor per Pesanan: PERIKSA lain',R2));
+  },
+  _jalurPickupWms(){
+    const P=DATA.pickup_wms;
+    if(!P)return kosong('Jalur pickup WMS belum tersedia.');
+    const B=P.baris||[], g={}, f=B.filter(r=>r.faktur), KP='penjualan-nds-faktur-tanpa-pickup-wms';
+    B.forEach(r=>(g[r.gudang]??=[]).push(r));
+    const d=(DATA.keputusan?.butir||[]).find(b=>b.id===KP), putus=!!d&&(d.status||'menunggu')!=='menunggu';
+    const gd=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);
+    const L=[
+      ['Bot WMS menarik scan pickup WMS',!!P.wms_ditarik,P.wms_ditarik?'terakhir '+new Date(P.wms_ditarik).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'})+' WIB':'belum terbaca','!Developer: periksa Bot WMS NDS'],
+      ['Gudang menginput pickup susulan di WMS',!B.length,B.length?`${jml(B.length)} pesanan: `+gd.map(k=>k+' '+g[k].length).join(', '):'tidak ada yang tertinggal','!Admin gudang masing-masing'],
+      ['Bot menahan Faktur Penjualan baru sampai pickup WMS masuk',true,`${jml(B.length-f.length)} pesanan sedang ditahan`,null],
+      ['Keputusan untuk pesanan yang sudah berfaktur tanpa pickup WMS',!f.length||putus,!f.length?'tidak ada':putus?'sudah diputuskan':`${jml(f.length)} pesanan menunggu keputusan`,KP],
+      ['Pesanan diserahkan ke jasa kirim tanpa pickup WMS = 0',!B.length,B.length?`${jml(B.length)} pesanan tersisa`:'semua sudah punya pickup WMS','!Menunggu langkah di atas']];
+    const R=gd.map(k=>[esc(k),this._jalurPil(jml(g[k].length)+' PESANAN','peringatan'),'Input pickup susulan di WMS untuk: '+g[k].slice(0,8).map(r=>esc(r.pesanan)).join(', ')+(g[k].length>8?` dan ${jml(g[k].length-8)} lainnya`:''),'Admin gudang '+k]);
+    return this._jalurUmum(L,'Pesanan yang sudah diserahkan ke jasa kirim (Shopee) wajib punya scan pickup WMS.',this._jalurDaftar('Per gudang',R));
+  },
+  _jalurControl(){
+    const x=(DATA.control||[]).find(i=>masaPengiriman(i)===periodePilihan);
+    if(!x||x.galat)return kosong('Jalur pengiriman untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    const perluC=x.cancel.filter(r=>!String(r.TINDAKAN||'').startsWith('SUDAH ')), perluR=x.retur.filter(r=>String(r.KONTROL||'').startsWith('PERIKSA:'));
+    const L=[
+      ['Bot Control Pengiriman menyusun laporan bulan ini',true,'diperbarui '+String(x.diubah||'').replace('T',' ').slice(0,16),null],
+      ['Pesanan batal ditindak (barang tidak jadi keluar atau kembali ke gudang)',!perluC.length,perluC.length?`${jml(perluC.length)} dari ${jml(x.cancel.length)} cancel belum ditindak`:`${jml(x.cancel.length)} cancel sudah ditindak`,'!Admin gudang dan admin toko'],
+      ['Barang retur masuk gudang retur WMS Svarna (paling lama 14 hari)',!perluR.length,perluR.length?`${jml(perluR.length)} dari ${jml(x.retur.length)} retur perlu diperiksa`:'semua retur sesuai','!Gudang Svarna (Receiving Return)'],
+      ['Semua cancel dan retur bulan ini tuntas',!perluC.length&&!perluR.length,`${jml(perluC.length+perluR.length)} tersisa`,'!Menunggu langkah di atas']];
+    const R=[...perluC.map(r=>[esc(r['NO PESANAN'])+`<br><small>${esc(r.TOKO)}</small>`,this._jalurPil('CANCEL','buruk'),esc(r.TINDAKAN||r.KONTROL||''),'Admin gudang']),
+      ...perluR.map(r=>[tombolPenyebab('ctl',r['NO PESANAN'],r['NO PESANAN'])+`<br><small>${esc(r.TOKO)}</small>`,this._jalurPil('RETUR','buruk'),esc(String(r.KONTROL||'').replace(/^PERIKSA:\s*/,''))+'. Cek barang retur di gudang dan catat nomor RI di WMS.','Gudang Svarna (WMS)'])];
+    return this._jalurUmum(L,'Pengiriman '+esc(namaMasa(periodePilihan))+': cancel dan retur yang masih perlu ditindak.',this._jalurDaftar('Yang belum ditindak',R));
+  },
+  _jalurBot(){
+    const K=DATA.kesehatan;
+    if(!K?.butir)return kosong('Jalur status bot belum tersedia (Bot Pengawas NDS belum terbaca).');
+    const B=K.butir, tidak=B.filter(b=>b.status!=='SEHAT'), dev=tidak.filter(b=>b.tindakan_developer), oto=tidak.filter(b=>!b.tindakan_developer);
+    const menit=K.diperiksa?(Date.now()-new Date(K.diperiksa))/60000:Infinity;
+    const L=[
+      ['Bot Pengawas NDS memeriksa semua bot tiap 5 menit',menit<15,Number.isFinite(menit)?'pemeriksaan terakhir '+jml(Math.max(1,Math.round(menit)))+' menit lalu':'belum terbaca','!Developer: periksa Bot Pengawas NDS di Mac Larose'],
+      ['Bot hanya-baca yang macet dipulihkan otomatis',!oto.length,oto.length?oto.map(b=>b.nama).join(', '):'tidak ada','!Bot Pengawas NDS (otomatis)'],
+      ['Tindakan developer untuk bot yang login atau menulis',!dev.length,dev.length?dev.map(b=>b.nama+': '+b.tindakan_developer).join('; '):'tidak ada','!Developer'],
+      ['Semua bot dan jalur data sehat',!tidak.length,`${jml(B.length-tidak.length)} dari ${jml(B.length)} sehat`,'!Menunggu langkah di atas']];
+    const R=tidak.map(b=>[esc(b.nama)+`<br><small>${esc(b.alasan||'')}</small>`,this._jalurPil(b.status,['MATI','MACET'].includes(b.status)?'buruk':'peringatan'),esc(b.tindakan_developer||'Dipulihkan otomatis pada pemeriksaan berikut.'),b.tindakan_developer?'Developer':'Bot Pengawas NDS']);
+    return this._jalurUmum(L,'Kesehatan bot dan jalur data dashboard NDS.',this._jalurDaftar('Bot yang belum sehat',R));
+  },
+  _jalurKeputusan(){
+    const B=DATA.keputusan?.butir||[];
+    if(!B.length)return kosong('Jalur keputusan belum tersedia.');
+    const st=b=>b.status||'menunggu', n=s=>B.filter(b=>st(b)===s).length, U={menunggu:0,diputuskan:1,dijalankan:2};
+    const L=[
+      ['Developer memutuskan semua kartu',!n('menunggu'),`${jml(n('menunggu'))} kartu menunggu keputusan`,'!Developer memilih di lembar Menunggu keputusan'],
+      ['Keputusan dijalankan bot atau BEN',!n('diputuskan'),`${jml(n('diputuskan'))} kartu sudah diputuskan, belum dijalankan`,'!Bot Eksekutor Audit / BEN'],
+      ['Hasil diverifikasi audit berikutnya',!n('dijalankan'),`${jml(n('dijalankan'))} kartu menunggu verifikasi`,'!Bot Audit NDS (00.00) dan Bot Eksekutor Audit'],
+      ['Semua kartu SELESAI',n('selesai')===B.length,`${jml(n('selesai'))} dari ${jml(B.length)} kartu selesai`,'!Menunggu langkah di atas']];
+    const LBL={menunggu:['MENUNGGU KEPUTUSAN','peringatan'],diputuskan:['SUDAH DIPUTUSKAN','biru'],dijalankan:['SUDAH DIJALANKAN','ok']};
+    const OLEH={menunggu:'Developer',diputuskan:'Bot Eksekutor Audit / BEN',dijalankan:'Bot Audit NDS (verifikasi)'};
+    const R=B.filter(b=>st(b)!=='selesai').sort((a,b)=>U[st(a)]-U[st(b)]).map(b=>{const s=st(b), sisa=(b.langkah||[]).slice(1).find(l=>!l.selesai);
+      const lanjut=s==='menunggu'?'Pilih salah satu pilihan di kartu'+(b.saran?'. Saran: '+String(b.saran).slice(0,160):''):sisa?sisa.teks:'Menunggu verifikasi audit';
+      return [`<a href="${esc(linkPutusan(b.id))}">${esc(b.judul||b.id)}</a><br><small>${esc(b.pengaju||'')}</small>`,this._jalurPil(...(LBL[s]||[s,''])),esc(lanjut),OLEH[s]||'BEN'];});
+    return this._jalurUmum(L,'Setiap kartu keputusan: diputuskan developer › dijalankan › diverifikasi audit › selesai.',this._jalurDaftar('Kartu yang belum selesai',R,'Klik judul kartu untuk membukanya.'));
+  },
+  _jalurRingkasan(){
+    const b=periodePilihan;
+    if(!b)return kosong('Belum ada periode.');
+    const U=bandingBulan(b).filter(x=>!x.grup&&!x.jumlah);
+    const L=U.map(x=>{const [k,t]=statusSumber(x), s=selisih(x.acc,x.lawan);
+      return [x.nama,k==='rk-hijau'||k==='rk-kuning',(t||'—')+(s!=null&&Number.isFinite(s)?' · selisih '+rp(s):'')+(x.sebab?' · '+x.sebab:''),
+        k==='an-kosong'?'!Menunggu data pembanding':'!Periksa di modul '+(JUDUL_NDS[x.menu]||x.nama)];});
+    const tunggu=new Set(daftarJalur(b).filter(r=>r.putusan&&(r.putusan.status||'menunggu')==='menunggu').map(r=>r.putusan.id)).size;
+    L.push(['Temuan audit bulan ini tidak ada yang menunggu keputusan',!tunggu,tunggu?`${jml(tunggu)} kartu menunggu keputusan`:'tidak ada','!Developer memutuskan di menu Keputusan']);
+    return this._jalurUmum(L,'Ekualisasi '+esc(namaMasa(b))+': setiap perbandingan Accurate NDS dengan pembandingnya harus Sama atau Terjelaskan.');
+  },
+  _jalurPajakStatus(){
+    const M=masaPajakTerpilih();
+    if(!M.length)return kosong('Jalur setor dan lapor '+namaMasa(periodePilihan)+' belum tersedia.');
+    const L=[];
+    M.forEach(m=>(m.status||[]).forEach(x=>{
+      const jalan=/BERJALAN/.test(x.status_bayar||'')||m.berjalan;
+      L.push(['Setor '+x.jenis+' (batas '+tglR(x.tenggat_setor)+')',jalan||!/BELUM|TERLAMBAT/.test(x.status_bayar||''),`${x.status_bayar||'—'} · harus ${x.perlu_bayar==null?'—':rp(x.perlu_bayar)} · sudah ${rp(x.dibayar||0)}`,jalan?'!Masa berjalan, dihitung sesudah tutup bulan':'!Admin pajak membuat kode billing dan menyetor']);
+      L.push(['Lapor SPT '+x.jenis+' (batas '+tglR(x.tenggat_lapor)+')',jalan||!/BELUM|TERLAMBAT/.test(x.status_lapor||''),x.status_lapor||'—',jalan?'!Masa berjalan, dilapor sesudah tutup bulan':'!Admin pajak melapor SPT di Coretax NDS']);}));
+    return this._jalurUmum(L,'Setor dan lapor pajak NDS masa '+esc(namaMasa(periodePilihan))+'.');
+  },
+  _jalurPajakBukti(){
+    const D=DATA.pajak_bpe_ntpn, J=this._SPT;
+    if(!D)return kosong('Jalur BPE dan NTPN belum tersedia: data Coretax NDS belum terbaca.');
+    const akhir={};D.bpe.forEach(x=>{const k=x.kode+'|'+x.masa;if(!akhir[k]||x.ke>akhir[k].ke)akhir[k]=x;});
+    const KODE={'PPN':'VAT','PPh 21':'ICT_WIT','PPh 21/26':'ICT_WIT','PPh Unifikasi':'ICT_WT'}, nt=[], bp=[];
+    (DATA.lapor_pajak?.masa||[]).forEach(m=>(m.status||[]).forEach(st=>{
+      const kode=KODE[st.jenis]; if(/BERJALAN/.test((st.status_bayar||'')+(st.status_lapor||'')))return;
+      if(/BELUM/.test(st.status_bayar||'')&&(st.perlu_bayar||0)>0)nt.push([m.masa,st.jenis,rp(st.perlu_bayar)+' belum disetor, batas setor '+tglR(st.tenggat_setor)]);
+      if(kode&&!akhir[kode+'|'+m.masa])bp.push([m.masa,J[kode]?.[0]||st.jenis,'SPT belum dilaporkan, batas lapor '+tglR(st.tenggat_lapor)]);}));
+    const L=[
+      ['Bot Coretax NDS menarik daftar SPT dan buku besar',!!(D.tarik?.spt),'SPT ditarik '+tglR(D.tarik?.spt)+', buku besar '+tglR(D.tarik?.['buku-besar']),'!Developer: periksa Bot Coretax NDS'],
+      ['Setiap kewajiban setor punya NTPN',!nt.length,nt.length?`${jml(nt.length)} belum disetor`:'lengkap','!Admin pajak membuat kode billing dan menyetor'],
+      ['Setiap SPT yang wajib dilapor punya BPE',!bp.length,bp.length?`${jml(bp.length)} SPT belum dilaporkan`:'lengkap','!Admin pajak melapor SPT di Coretax NDS'],
+      ['BPE dan NTPN NDS lengkap',!nt.length&&!bp.length,`${jml(nt.length+bp.length)} kurang`,'!Menunggu langkah di atas']];
+    const R=[...nt.map(([m,j,k])=>['NTPN · '+esc(namaMasa(m))+`<br><small>${esc(j)}</small>`,this._jalurPil('BELUM SETOR','buruk'),esc(k),'Admin pajak']),
+      ...bp.map(([m,j,k])=>['BPE · '+esc(namaMasa(m))+`<br><small>${esc(j)}</small>`,this._jalurPil('BELUM LAPOR','buruk'),esc(k),'Admin pajak'])];
+    return this._jalurUmum(L,'Bukti setor (NTPN) dan bukti lapor (BPE) NDS di Coretax.',this._jalurDaftar('Yang belum lengkap',R));
+  },
+  _jalurAlur(){
+    const m=(DATA.svarna_ppn?.masa||[]).find(x=>x.masa===periodePilihan), A=m?.alur;
+    if(!A)return kosong('Jalur Alur Svarna–NDS untuk '+namaMasa(periodePilihan)+' belum tersedia.');
+    const TUNGGU=new Set(['10','10A','10B']);
+    const L=['1','2','3','4','5','6A1','6A2','6B','7','8','9','10','10A','10B'].filter(k=>A.langkah[k]).map(k=>{const x=A.langkah[k];
+      return [k.replace(/A[12]$/,'A')+' · '+x.judul,!!x.ok,x.isi+(x.ket?' · '+x.ket:''),x.admin?'!Dikerjakan admin':TUNGGU.has(k)&&!x.siap?'!Belum tersambung, menunggu langkah sebelumnya':'!Bot Svarna–NDS / BEN'];});
+    const R=(A.kategori||[]).filter(k=>!k.putusan||(k.dijalankan||0)<k.jumlah).map(k=>[esc(k.kode)+`<br><small>${esc(k.judul)}</small>`,
+      k.putusan?this._jalurPil('DIJALANKAN '+jml(k.dijalankan||0)+'/'+jml(k.jumlah),'biru'):this._jalurPil('MENUNGGU · '+jml(k.jumlah)+' PESANAN','peringatan'),
+      k.putusan?'Bot menjalankan keputusan: '+esc(k.putusan):'Pilih: '+k.pilihan.map((p,i)=>`${i+1}. ${esc(p)}`).join(' / '),k.putusan?'Bot Svarna–NDS':'Developer']);
+    return this._jalurUmum(L,'Alur 10 langkah Faktur Svarna–NDS '+esc(namaMasa(periodePilihan))+'.',this._jalurDaftar('Kategori yang belum selesai',R));
+  },
+  _jalurMapping(){
+    const m=DATA.mapping_akun;
+    if(!m)return kosong('Jalur pemetaan biaya belum tersedia.');
+    const bulan=periodePilihan||bulanAda().at(-1), R=[];
+    const L=(DATA.toko||[]).map(t=>{const rows=m[t]?.[bulan]||[], sel=rows.filter(r=>Math.abs(r.selisih)>=1), bel=rows.reduce((a,r)=>a+(r.belum||0),0);
+      sel.forEach(r=>R.push([esc(t)+' · '+esc(r.akun)+`<br><small>${esc(r.nama_akun)}</small>`,this._jalurPil('SELISIH '+rp(r.selisih),'buruk'),
+        `Shopee ${rp(r.shopee)}, Accurate ${rp(r.accurate)}${r.belum?', belum dicatat '+rp(r.belum):''}. Catat yang kurang lewat ${esc(r.sumber||'Penerimaan Penjualan / Penerimaan Lain / Pembayaran Lain')}.`,'Bot Kas Bank NDS']));
+      return ['Biaya Shopee '+t+' tercatat sama di Accurate',!sel.length&&!bel,sel.length||bel?`${jml(sel.length)} akun selisih, Shopee belum dicatat ${rp(bel)}`:'semua akun sesuai','!Bot Kas Bank NDS, putaran berikut'];});
+    return this._jalurUmum(L,'Biaya Shopee '+esc(bln(bulan))+' per toko dibandingkan dengan catatan Accurate NDS.',this._jalurDaftar('Akun yang masih selisih',R));
+  },
+  _jalurAudit(){
+    const a=DATA.audit;
+    if(!a?.bot)return kosong('Jalur audit belum tersedia.');
+    const KB=new Map((DATA.keputusan?.butir||[]).map(b=>[b.id,b])), kep={};
+    (DATA.eksekutor?.butir||[]).forEach(b=>{if(b.keputusan_id&&(KB.get(b.keputusan_id)?.status||'menunggu')!=='selesai')(kep[b.kode]??=new Set()).add(b.keputusan_id);});
+    const L=a.bot.map(b=>{const ok=['LULUS','TERJELASKAN'].includes(b.status), k=[...(kep[b.kode]||[])];
+      return [b.kode+' · '+String(b.nama||'').replace(/^BOT (AUDIT )?/,''),ok,`${b.status} · ${jml(b.jumlah_temuan||0)} temuan dari ${jml(b.diperiksa||0)} diperiksa`,
+        k.length===1?k[0]:k.length?`!${jml(k.length)} kartu keputusan terbuka (menu Keputusan)`:/GAGAL|BELUM BISA/.test(b.status)?'!Developer: periksa sumber data bot audit':'!Bot Eksekutor Audit, putaran berikut'];});
+    return this._jalurUmum(L,'Setiap kartu audit harus LULUS atau TERJELASKAN. Temuan diteruskan ke Bot Eksekutor Audit; yang belum ada aturannya menjadi kartu keputusan.');
+  },
+  _jalurEksekutor(){
+    const E=DATA.eksekutor;
+    if(!E)return kosong('Jalur eksekutor belum tersedia.');
+    const S=E.ringkas||{}, B=E.butir||[], KB=new Map((DATA.keputusan?.butir||[]).map(b=>[b.id,b]));
+    const kartu=new Set(B.map(b=>b.keputusan_id).filter(Boolean)), buka=[...kartu].filter(id=>(KB.get(id)?.status||'menunggu')==='menunggu');
+    const L=[
+      ['Eksekutor membaca hasil audit terakhir',!!E.dibuat,'putaran '+String(E.dibuat||'').replace('T',' ').slice(0,16)+', audit '+String(E.audit_selesai||'').replace('T',' ').slice(0,16),'!Developer: periksa Bot Eksekutor Audit'],
+      ['Temuan yang aturannya jelas dieksekusi',!(S['MENUNGGU PUTARAN BERIKUT']||0)&&!(S.RENCANA||0),`${jml(S.DIEKSEKUSI||0)} dieksekusi, ${jml((S['MENUNGGU PUTARAN BERIKUT']||0)+(S.RENCANA||0))} menunggu putaran berikut`,'!Bot Eksekutor Audit, putaran berikut'],
+      ['Eksekusi gagal = 0',!(S.GAGAL||0),`${jml(S.GAGAL||0)} gagal`,'!BEN memeriksa penyebab gagal'],
+      ['Temuan tanpa aturan diputuskan di kartu keputusan',!buka.length,`${jml(S.KEPUTUSAN||0)} temuan di ${jml(kartu.size)} kartu, ${jml(buka.length)} kartu menunggu keputusan`,'!Developer memutuskan di menu Keputusan']];
+    const G=new Map();B.filter(b=>!['DIEKSEKUSI','BUKAN SELISIH'].includes(b.status)).forEach(b=>{const k=b.kode+'|'+(b.jenis||'')+'|'+b.status+'|'+(b.keputusan_id||'');
+      if(!G.has(k))G.set(k,{b,n:0});G.get(k).n++;});
+    const R=[...G.values()].sort((x,y)=>y.n-x.n).slice(0,60).map(({b,n})=>{const d=b.keputusan_id&&KB.get(b.keputusan_id), ds=d&&(d.status||'menunggu');
+      return [esc(b.kode+' '+(b.jenis||''))+`<br><small>${jml(n)} temuan · contoh ${esc(b.nomor||'')}</small>`,this._jalurPil(b.status,/GAGAL/.test(b.status)?'buruk':'peringatan'),
+        esc(b.rencana||'')+(d?` <a class="an-buka" href="${esc(linkPutusan(d.id))}">Kartu keputusan (${esc(tahapStatus(ds))})</a>`:''),
+        b.status==='KEPUTUSAN'?(ds==='menunggu'?'Developer':'Bot Eksekutor Audit'):b.status==='GAGAL'?'BEN':'Bot Eksekutor Audit'];});
+    return this._jalurUmum(L,'Temuan audit › dieksekusi bot bila aturannya jelas › selain itu kartu keputusan.',this._jalurDaftar('Temuan yang belum dieksekusi (per jenis)',R,G.size>60?`Ditampilkan 60 jenis terbanyak dari ${jml(G.size)}.`:''));
   },
   /* EKUALISASI JUAL/BELI (SVD-NDS) - developer 15 Des 2026, menu PEMBELIAN: satu baris per pesanan, kiri Faktur Penjualan
      Svarna ke NDS, tengah MASA/DPP/PPN SAMA, kanan Faktur Pembelian NDS dari Svarna. Data DATA.ekual_jb (svarna_lapor_ppn.py). */
@@ -3578,6 +3769,7 @@ function bukaPenyebab(jenis,sn){
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-penyebab]');if(t){e.preventDefault();e.stopPropagation();bukaPenyebab(t.dataset.penyebab,t.dataset.sn);}},true);
 window.tombolPenyebab=tombolPenyebab;
+window._PY_CEK=_PY_CEK;window._PY_TINDAK=_PY_TINDAK;   /* dipakai Jalur Penyelesaian Kontrol Gudang Retur (BEN 16 Des 2026) */
 
 function ndsPresisi(){
   for(const table of konten.querySelectorAll('table')){
