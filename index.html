@@ -2965,12 +2965,14 @@ const HALAMAN = {
     const T=M.reduce((s,m)=>({f:s.f+m.f.length,tf:s.tf+m.tf,r:s.r+m.r.length,tr:s.tr+m.tr,net:s.net+m.net,tb:s.tb+m.tb,h:s.h+m.harus}),{f:0,tf:0,r:0,tr:0,net:0,tb:0,h:0});
     const tabel=`<div class="rfp-blok"><div class="rfp-saring" role="group" aria-label="Unduh rekap mingguan"><output class="rfp-jumlah" aria-live="polite">${jml(M.length)} dari ${jml(M.length)} minggu</output>`+
       `<button type="button" class="unduh rfp-unduh" data-mg-unduh="Rekap Tagihan Mingguan NDS ke Svarna ${esc(kini)}">${icon('download')}Unduh Excel</button></div>`+
-      bungkusTabel('Rekap tagihan per minggu · closing setiap hari Minggu',`<table class="rfp"><thead><tr><th colspan="14" class="rfp-judul">REKAP TAGIHAN MINGGUAN NDS KE SVARNA</th></tr><tr>${th('No')}${th('Minggu')}${th('Tanggal mulai (Senin)')}${th('Tanggal closing (Minggu)')}${th('Jumlah faktur')}${th('Total faktur pembelian')}${th('Jumlah PRT')}${th('Total retur pembelian')}${th('Total tagihan minggu ini')}${th('Total dibayar')}${th('Total harus dibayar')}${th('Sisa kumulatif')}${th('Status')}${th('Rincian',' class="mg-x"')}</tr></thead><tbody>${rows}</tbody>`+
+      bungkusTabel('Rekap tagihan per minggu · closing setiap hari Minggu',`<table class="rfp tb-minggu-lengkap"><thead><tr><th colspan="14" class="rfp-judul">REKAP TAGIHAN MINGGUAN NDS KE SVARNA</th></tr><tr>${th('No')}${th('Minggu')}${th('Tanggal mulai (Senin)')}${th('Tanggal closing (Minggu)')}${th('Jumlah faktur')}${th('Total faktur pembelian')}${th('Jumlah PRT')}${th('Total retur pembelian')}${th('Total tagihan minggu ini')}${th('Total dibayar')}${th('Total harus dibayar')}${th('Sisa kumulatif')}${th('Status')}${th('Rincian',' class="mg-x"')}</tr></thead><tbody>${rows}</tbody>`+
       `<tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${jml(T.f)}</td><td data-tot="0">${a(T.tf)}</td><td>${jml(T.r)}</td><td data-tot="1">${a(T.tr)}</td><td data-tot="2">${a(T.net)}</td><td data-tot="3">${a(T.tb)}</td><td data-tot="4">${a(T.h)}</td><td></td><td></td><td class="mg-x"></td></tr></tfoot></table>`,
       'Total harus dibayar = faktur pembelian minggu itu − Retur Pembelian (PRT) yang dibuat minggu itu − pembayaran. Sisa kumulatif = total yang belum dibayar sampai closing minggu itu.')+`</div>`;
     /* rincian per minggu (developer 17 Des 2026): template kwitansi tagihan, lihat _mgKwitansi */
     const rinci=[...M].reverse().filter(m=>m.f.length||m.r.length).map(m=>{
-      return `<details class="kep-rinci tb-minggu" data-toko="minggu-${m.k}"><summary>${icon('calendar')}${pendek(m.k)} – ${pendek(m.tutup)} · ${esc(m.st)} · harus dibayar ${rp(m.harus)}</summary><div class="kep-rinci-isi"><div class="mg-alat"><button type="button" class="unduh" data-mg-surat="${m.k}">${icon('receipt')}Cetak kwitansi tagihan (PDF)</button><button type="button" class="unduh" data-mg-xlsx="${m.k}">${icon('download')}Excel rincian faktur &amp; PRT</button>${m.st==='CLOSING'?'':'<span class="kecil">minggu belum closing: kwitansi bertanda SEMENTARA</span>'}</div><iframe class="kw-bingkai" title="Kwitansi tagihan minggu ${pendek(m.k)} – ${pendek(m.tutup)}"></iframe></div></details>`;}).join('');
+      return `<details class="kep-rinci tb-minggu" data-toko="minggu-${m.k}"><summary>${icon('calendar')}<span class="mg-periode">${pendek(m.k)} – ${pendek(m.tutup)}</span>
+        <span class="mg-status ${kls(m.st)}">${esc(m.st)}</span>
+        <span class="mg-nominal"><small>Harus dibayar</small><b>${rp(m.harus)}</b></span></summary><div class="kep-rinci-isi"><div class="mg-alat"><button type="button" class="unduh" data-mg-surat="${m.k}">${icon('receipt')}Cetak kwitansi tagihan (PDF)</button><button type="button" class="unduh" data-mg-xlsx="${m.k}">${icon('download')}Excel rincian faktur &amp; PRT</button>${m.st==='CLOSING'?'':'<span class="kecil">minggu belum closing: kwitansi bertanda SEMENTARA</span>'}</div><iframe class="kw-bingkai" title="Kwitansi tagihan minggu ${pendek(m.k)} – ${pendek(m.tutup)}"></iframe></div></details>`;}).join('');
     const ket=`<p class="kecil">Rekap tagihan Svarna ke NDS per minggu untuk pembayaran. Minggu = Senin s.d. Minggu; <b>closing setiap hari Minggu</b>: semua Faktur Pembelian NDS dan Retur Pembelian (PRT) bertanggal minggu itu dijumlah, lalu dibayar ke Svarna. PRT atas faktur minggu sebelumnya memotong tagihan minggu PRT dibuat. Rekap ini mencakup semua bulan (tidak ikut pilihan bulan). Posisi ${esc(tg(kini))}.</p>`;
     return ket+tabel+`<section class="tabelwadah"><h3>Rincian per minggu</h3><p class="kecil">Tombol <b>Rincian</b> di kolom paling kanan membuka minggu itu di sini. Isinya <b>kwitansi tagihan</b> Svarna ke NDS dengan perincian per toko (faktur pembelian, faktur pajak, sub total, PPN, retur), bisa dicetak sebagai PDF, dan Excel rincian faktur &amp; PRT.</p>${rinci}</section>`;
   },
@@ -4255,6 +4257,123 @@ if(info){new MutationObserver(()=>{if(!info.querySelector(".hd-lalu"))lalu();}).
 .bukti-dialog .bukti-isi{flex:1;min-height:0;background:#fff}
 .bukti-dialog .bukti-isi iframe{width:100%;height:100%;border:0;display:block;background:#fff}
 .bukti-dialog .bukti-isi p{padding:16px;color:#333}
+</style>
+<style id="nds-kartu-dan-tagihan">
+/* Kedalaman kartu tetap terbaca saat memakai layar sentuh. */
+#isi #konten .ppn-pilihan button[data-ppn],
+#isi #konten .pj-angka > .kotak-klik {
+  --kartu-kaki: color-mix(in srgb, var(--act) 35%, var(--line));
+  border-color: var(--line)!important;
+  box-shadow: inset 0 1px 0 var(--nds-atas), 0 3px 0 var(--kartu-kaki),
+              0 5px 9px -4px var(--nds-jatuh)!important;
+}
+#isi #konten .ppn-pilihan button[data-ppn][aria-pressed=true] {
+  border-color: var(--act)!important;
+  box-shadow: inset 0 0 0 1px var(--act), inset 0 2px 4px var(--nds-jatuh)!important;
+}
+@media (hover:hover) {
+  #isi #konten .ppn-pilihan button[data-ppn]:hover,
+  #isi #konten .pj-angka > .kotak-klik:hover { border-color: var(--act)!important; }
+}
+#isi #konten .ppn-pilihan button[data-ppn]:active,
+#isi #konten .pj-angka > .kotak-klik:active {
+  translate: 0 2px;
+  box-shadow: inset 0 2px 3px var(--nds-jatuh), 0 1px 0 var(--kartu-kaki)!important;
+}
+@media (prefers-reduced-motion:reduce) {
+  #isi #konten .pj-angka > .kotak-klik:is(:hover,:active) { translate: none; transition: none; }
+}
+
+/* Di kedua tabel, mata mengikuti kolom harus dibayar sampai ke jumlah. */
+#isi #konten table.tb-minggu-ringkas tbody td:nth-child(8),
+#isi #konten table.tb-minggu-lengkap tbody td:nth-child(11),
+#isi #konten table.tb-minggu-ringkas tfoot td:nth-child(5),
+#isi #konten table.tb-minggu-lengkap tfoot td[data-tot="4"] {
+  background: var(--an-tint)!important;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right!important;
+  white-space: nowrap;
+}
+#isi #konten :is(table.tb-minggu-ringkas,table.tb-minggu-lengkap) td.tb-belum {
+  color: var(--warn);
+}
+/* Saat digeser ke nominal, periode tetap menjadi penanda baris. */
+#isi #konten :is(.tb-minggu-ringkas,.tb-minggu-lengkap) tbody td:first-child { position: static; }
+#isi #konten :is(.tb-minggu-ringkas,.tb-minggu-lengkap) thead tr:last-child th:first-child { left: auto; }
+#isi #konten :is(.tb-minggu-ringkas,.tb-minggu-lengkap) tbody td:nth-child(2),
+#isi #konten :is(.tb-minggu-ringkas,.tb-minggu-lengkap) thead tr:last-child th:nth-child(2) {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  white-space: nowrap!important;
+  background: var(--panel);
+  box-shadow: 1px 0 0 var(--line);
+}
+#isi #konten :is(.tb-minggu-ringkas,.tb-minggu-lengkap) thead tr:last-child th:nth-child(2) {
+  z-index: 4;
+  background: var(--an-tint);
+}
+#isi #konten .tb-minggu { border-radius: 14px; background: var(--panel); }
+#isi #konten .tb-minggu > summary {
+  display: grid;
+  grid-template-columns: auto minmax(7em,1fr) 10em 12em .65em;
+  align-items: center;
+  gap: 8px 14px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 13px;
+  letter-spacing: .025em;
+  text-align: left;
+  line-height: 1.35;
+}
+#isi #konten .tb-minggu > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid var(--act);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  justify-self: end;
+}
+#isi #konten .tb-minggu[open] > summary { background: var(--an-tint); border-color: var(--act); }
+#isi #konten .tb-minggu[open] > summary::after { transform: rotate(225deg); }
+#isi #konten .mg-status {
+  justify-self: start;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--good);
+  font-size: 11px;
+  font-weight: 700;
+}
+#isi #konten .mg-status.tb-belum { color: var(--warn); }
+#isi #konten .mg-nominal { display: grid; justify-items: end; min-width: 0; }
+#isi #konten .mg-nominal small { font-size: 11px; color: var(--muted); letter-spacing: .025em; }
+#isi #konten .mg-nominal b { font-size: 16px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#isi #konten .tb-minggu .kep-rinci-isi { padding: 14px clamp(8px,2vw,20px); }
+#isi #konten .tb-minggu .mg-alat { gap: 10px; }
+#isi #konten .tb-minggu .kw-bingkai { box-shadow: 0 2px 8px var(--nds-jatuh); }
+@media (max-width:640px) {
+  #isi #konten .tb-minggu > summary {
+    grid-template-columns: minmax(0,1fr) minmax(0,1.3fr) .65em;
+    grid-template-rows: auto auto;
+    gap: 4px 8px;
+    padding: 10px;
+  }
+  #isi #konten .tb-minggu > summary > svg { display: none; }
+  #isi #konten .mg-periode { grid-area: 1 / 1; }
+  #isi #konten .mg-status { grid-area: 2 / 1; }
+  #isi #konten .mg-nominal { grid-area: 1 / 2 / span 2; text-align: right; }
+  #isi #konten .tb-minggu > summary::after { grid-area: 1 / 3 / span 2; }
+  #isi #konten .tb-minggu .mg-alat .unduh { width: 100%; white-space: normal; justify-content: center; }
+}
+
 </style>
 </body>
 </html>
