@@ -161,7 +161,7 @@ table.rfp th,table.rfp td{text-align:center;vertical-align:middle}table.rfp thea
 .rfp-saring .rfp-unduh{margin-left:auto;gap:6px}
 .kes-pita{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.04em;text-decoration:none;background:color-mix(in srgb,#e8a33a 18%,transparent);color:var(--warn);white-space:nowrap}.kes-pita.buruk{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.kes-pita[hidden]{display:none}.kes-pita::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .kes-daftar{display:grid;gap:12px;margin:0 0 18px}.kes-kartu{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:14px 16px;background:var(--panel)}.kes-kartu.buruk{border-left-color:var(--bad)}.kes-kartu h4{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;margin:0 0 6px}.kes-kartu ul{margin:6px 0 0 1.1em;font-size:13px;line-height:1.5}.kes-kartu .kes-aksi{margin-top:8px;font-size:13px;font-weight:650}.kes-kartu .kes-pulih{margin-top:6px;font-size:12.5px;color:var(--good)}#isi tr.kes-grup th{background:var(--sub);text-align:left!important;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}@media(max-width:790px){.data-waktu{flex-wrap:wrap;min-width:0}.kes-pita{margin:2px 0 0 22px;font-size:10px;padding:2px 8px}}
-/* TAGIHAN PEMBELIAN (BEN 16 Des 2026) */#isi .mg-alat{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}#isi td.mg-x{text-align:center}#isi td.mg-x .unduh{white-space:nowrap;margin:0}#isi .tb-minggu{scroll-margin-top:96px}#isi .tb-minggu{margin:10px 0 0}.tb-minggu>summary{letter-spacing:.06em;text-transform:none}.tb-minggu h4{margin:14px 0 6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--act)}
+/* TAGIHAN PEMBELIAN (BEN 16 Des 2026) */#isi .mg-alat{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}#isi td.mg-x{text-align:center}#isi td.mg-x .unduh{white-space:nowrap;margin:0}#isi .tb-minggu{scroll-margin-top:96px}#isi .kw-bingkai{display:block;width:100%;max-width:860px;min-height:420px;margin:0 auto;border:1px solid var(--line);border-radius:8px;background:#fff}#isi .tb-minggu{margin:10px 0 0}.tb-minggu>summary{letter-spacing:.06em;text-transform:none}.tb-minggu h4{margin:14px 0 6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--act)}
 .tb-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .tb-umur{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:-4px}#isi table.rfp td.tb-lunas{color:var(--good);font-weight:700}#isi table.rfp td.tb-belum{color:var(--bad);font-weight:700}#isi table.rfp td.tb-tua{color:var(--bad)}
 .rfp-saring label{max-width:100%}.rfp-saring :is(input,select){max-width:100%}
 #isi .rfp-kotak{grid-template-columns:repeat(4,minmax(0,1fr))}#isi .rfp-kotak>div,#isi .rfp-kotak :is(span,b,small){text-align:center!important}@media(max-width:1100px){#isi .rfp-kotak{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:790px){#isi .rfp-kotak{grid-template-columns:1fr}}
@@ -1636,7 +1636,11 @@ function _mgToko(m){const asal=new Map(_MG.F.map(x=>[x.p,x.toko])),toko={};
   return Object.entries(toko).sort((p,q)=>p[0]<q[0]?-1:1);}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mg-buka]');if(!b)return;
   const d=document.querySelector(`details[data-toko="minggu-${b.dataset.mgBuka}"]`);if(!d)return;
-  d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});d.querySelector('summary')?.focus({preventScroll:true});});
+  d.open=true;_mgMuatKw(d);d.scrollIntoView({behavior:'smooth',block:'start'});d.querySelector('summary')?.focus({preventScroll:true});});
+/* kwitansi di dalam details dirender saat dibuka (iframe srcdoc, gaya kertas tidak bercampur gaya dashboard) */
+function _mgMuatKw(d){const f=d.querySelector('iframe.kw-bingkai');if(!f||f.srcdoc)return;const m=_MG.M.find(y=>'minggu-'+y.k===d.dataset.toko);if(!m)return;
+  f.onload=()=>{try{f.style.height=(f.contentDocument.documentElement.scrollHeight+6)+'px';}catch(e){}};f.srcdoc=_mgKwDok(m,false);}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.matches?.('details.tb-minggu'))_mgMuatKw(d);},true);
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mg-unduh]');if(!b)return;
   const c=b.closest('.rfp-blok').cloneNode(true);c.querySelectorAll('.mg-x').forEach(x=>x.remove());c.querySelectorAll('th[colspan="14"]').forEach(x=>x.colSpan=13);
   unduhRFP(c,b.dataset.mgUnduh);});
@@ -1648,75 +1652,80 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mg-xlsx]
     baris.map((r,i)=>`<tr><td>${jml(i+1)}</td><td>${esc(r[0])}</td><td>${_mgTg(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${jml(r[5])}</td></tr>`).join('')+`</tbody></table>`;
   unduhRFP(el,`Rekap Tagihan NDS ke Svarna ${m.k} sd ${m.tutup} (Rincian Faktur dan PRT)`);});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-mg-surat]');if(b)_mgSurat(b.dataset.mgSurat);});
-function _mgSurat(k){
-  const m=_MG.M.find(x=>x.k===k);if(!m)return;
-  const r=v=>'Rp'+jml(v),x=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const urut=(p,q)=>p.t<q.t?-1:p.t>q.t?1:p.p<q.p?-1:1,fa=new Map(_MG.F.map(y=>[y.p,y]));
-  const sementara=m.st!=='CLOSING',sblm=m.kum-m.harus,nomor=`RTM/NDS-SVD/${m.k.replace(/-/g,'')}`;
-  const judul=`Rekap Tagihan Mingguan NDS ke Svarna ${_mgTg(m.k).replace(/\//g,'-')} sd ${_mgTg(m.tutup).replace(/\//g,'-')} (Kirim ke Svarna)`;
-  const toko=_mgToko(m);
-  const tToko=`<table><thead><tr><th>No</th><th>Toko</th><th>Jumlah faktur</th><th>Total faktur pembelian</th><th>Jumlah PRT</th><th>Total retur pembelian</th><th>Tagihan</th></tr></thead><tbody>`+
-    toko.map(([n,t],i)=>`<tr><td class="c">${i+1}</td><td>${x(n)}</td><td class="c">${jml(t.n)}</td><td>${jml(t.v)}</td><td class="c">${jml(t.rn)}</td><td>${jml(t.rv)}</td><td>${jml(t.v-t.rv)}</td></tr>`).join('')+
-    `</tbody><tfoot><tr><td colspan="2">Jumlah</td><td class="c">${jml(m.f.length)}</td><td>${jml(m.tf)}</td><td class="c">${jml(m.r.length)}</td><td>${jml(m.tr)}</td><td>${jml(m.net)}</td></tr></tfoot></table>`;
-  const tPrt=m.r.length?`<h3>Retur Pembelian (PRT) yang memotong tagihan minggu ini</h3><table><thead><tr><th>No</th><th>Nomor PRT</th><th>Tanggal PRT</th><th>Nomor faktur asal</th><th>Tanggal faktur asal</th><th>Nilai retur</th></tr></thead><tbody>`+
-    m.r.slice().sort(urut).map((y,i)=>`<tr><td class="c">${i+1}</td><td>${x(y.p)}</td><td class="c">${_mgTg(y.t)}</td><td>${x(y.f||'—')}</td><td class="c">${fa.get(y.f)?_mgTg(fa.get(y.f).t):'—'}</td><td>${jml(y.h)}</td></tr>`).join('')+
-    `</tbody><tfoot><tr><td colspan="5">Jumlah</td><td>${jml(m.tr)}</td></tr></tfoot></table>`:'<p>Tidak ada Retur Pembelian (PRT) pada minggu ini.</p>';
-  const tFak=`<table class="kecil"><thead><tr><th>No</th><th>Tanggal faktur</th><th>Toko</th><th>Nomor faktur pembelian</th><th>Nilai faktur</th></tr></thead><tbody>`+
-    m.f.slice().sort(urut).map((y,i)=>`<tr><td class="c">${i+1}</td><td class="c">${_mgTg(y.t)}</td><td>${x(y.toko||'—')}</td><td>${x(y.p)}</td><td>${jml(y.tot)}</td></tr>`).join('')+
-    `</tbody><tfoot><tr><td colspan="4">Jumlah ${jml(m.f.length)} faktur</td><td>${jml(m.tf)}</td></tr></tfoot></table>`;
-  const pos=_MG.diambil?new Date(_MG.diambil).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':_mgPanjang(_MG.kini);
-  const html=`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${x(judul)}</title><style>
-@page{size:A4;margin:16mm 15mm 18mm}
-*{box-sizing:border-box}body{font:10.5pt/1.45 Arial,Helvetica,sans-serif;color:#000;margin:0;background:#fff}
-.lembar{max-width:180mm;margin:0 auto;padding:10mm 0}
+/* KWITANSI TAGIHAN MINGGUAN (developer 17 Des 2026 "template tagihannya dibuat seperti ini", contoh kwitansi billing
+   PT Bhakti Idola Tama ke Svarna): PT Svarna Dipa menagih PT Nirwana Daya Samudra per minggu closing. Perincian per toko:
+   faktur pembelian + nomor faktur pajak + sub total (DPP) + PPN dari DATA.rincian_beli, dipotong Retur Pembelian (PRT).
+   Dipakai di tombol Rincian (iframe di halaman) dan tombol cetak PDF (jendela baru) - satu template. */
+const _MG_SVD_ALAMAT='KOMPLEK RUKAN MALIBU CITY RESORT I NO.11 RT.000 RW.000 CENGKARENG TIMUR CENGKARENG KOTA ADM. JAKARTA BARAT DKI JAKARTA 11730';
+const _KW_CSS=`@page{size:A4;margin:12mm 12mm 14mm}
+*{box-sizing:border-box}html{background:#fff}body{margin:0;background:#fff;color:#000;font:9pt/1.35 "DejaVu Sans",Verdana,Arial,sans-serif}
+.kw{max-width:190mm;margin:0 auto;padding:7mm 5mm}
+.kop b{font-size:13pt;letter-spacing:.01em}.kop div{font-size:8pt;max-width:100mm;margin-top:2px}
+.kw-kotak{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #000;padding:6px 12px;margin:14px 0 18px}
+.kw-judul{font-size:24pt;font-weight:700;letter-spacing:.32em}
+table{border-collapse:collapse;width:100%}
+.polos{width:auto}.polos td{border:0;padding:1px 5px;font-size:8.5pt;white-space:nowrap}.polos b{font-size:11pt}
+.kw-isi td{padding:2px 6px;vertical-align:top;border:0;font-size:8.5pt}.kw-isi td.l{width:36mm}.kw-isi td.t{width:4mm}
+.kw-isi td.rp{width:12mm;white-space:nowrap}.kw-isi td.n{width:34mm;text-align:right;white-space:nowrap}
+.kw-isi tr.sub td{padding-top:1px;padding-bottom:1px}.kw-isi tr.grand td.g{border-top:1px solid #000}
+.kw-bawah{display:flex;gap:10px;margin:16px 0}
+.kw-catatan{flex:1;border:1px solid #000;padding:6px 8px;font-size:8pt}.kw-catatan ol{margin:4px 0 0;padding-left:16px}.kw-catatan li{margin:3px 0}
+.kw-catatan .polos td,.kw-catatan .polos b{font-size:8pt}
+.kw-meterai{width:44mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;text-align:center;color:#777;font-size:8pt;min-height:34mm}
+.kw-perincian{border:1px solid #000;text-align:center;font-weight:700;font-size:12pt;padding:3px;margin:16px 0 6px}
+.kw-div{display:flex;justify-content:space-between;font-size:8.5pt;margin:14px 0 1px}
+.kw-r th,.kw-r td{border:1px solid #000;padding:2px 5px;font-size:7.8pt}.kw-r th{font-weight:400}.kw-r th.jdl{font-weight:700}
+.kw-r td{text-align:center}.kw-r td.n{text-align:right;white-space:nowrap}.kw-r tr.jml td{text-align:right}.kw-r tr.akhir td{font-weight:700}
+.kw-r tr.jml td.kosong{border-right:0}
+.sementara{border:2px solid #000;text-align:center;font-weight:700;padding:4px;margin:0 0 10px;letter-spacing:.05em;font-size:8.5pt}
 .alat{position:sticky;top:0;background:#f2f2f2;border-bottom:1px solid #999;padding:10px;text-align:center;font:13px Arial}
 .alat button{font:600 14px Arial;padding:9px 18px;border:1px solid #000;background:#fff;cursor:pointer}
-.kop{border-bottom:2.5px solid #000;padding-bottom:6px;margin-bottom:14px}.kop b{font-size:16pt;letter-spacing:.04em}.kop div{font-size:9.5pt}
-h1{font-size:13pt;text-align:center;margin:6px 0 2px;letter-spacing:.06em}.nomor{text-align:center;margin-bottom:14px}
-h2{font-size:12pt;margin:0 0 8px}h3{font-size:10.5pt;margin:16px 0 6px}
-.dua{display:flex;justify-content:space-between;gap:20px;margin-bottom:12px}
-table{width:100%;border-collapse:collapse;margin:4px 0 8px}th,td{border:1px solid #000;padding:3px 6px;text-align:right;vertical-align:top}
-th{background:#e6e6e6;text-align:center;font-weight:700}td:nth-child(2),td:nth-child(3){text-align:left}td.c{text-align:center}tfoot td{font-weight:700}tfoot td:first-child{text-align:left}
-table.kecil{font-size:9pt}table.kecil td:nth-child(2){text-align:center}table.kecil td:nth-child(4){text-align:left}
-table.ringkas td{text-align:left}table.ringkas td:last-child{text-align:right;white-space:nowrap;width:42mm}table.ringkas tr.total td{font-weight:700;font-size:11.5pt;background:#e6e6e6}
-.terbilang{border:1px solid #000;padding:6px 8px;font-style:italic;margin-bottom:10px}
-.sementara{border:2px solid #000;padding:6px 8px;font-weight:700;text-align:center;margin-bottom:12px;letter-spacing:.08em}
-.ttd{display:flex;justify-content:space-between;gap:20px;margin-top:22px;page-break-inside:avoid}.ttd div{width:46%;text-align:center}.ttd .garis{margin:64px auto 0;width:75%;border-top:1px solid #000;padding-top:3px}
-.lampiran{page-break-before:always}.kaki{font-size:8.5pt;color:#333;margin-top:14px;border-top:1px solid #999;padding-top:4px}
-@media print{.alat{display:none}.lembar{padding:0;max-width:none}thead{display:table-header-group}tfoot{display:table-row-group}tr{page-break-inside:avoid}}
-</style></head><body>
-<div class="alat"><button type="button" id="cetak">Cetak / Simpan sebagai PDF</button> &nbsp; pilih tujuan <b>Simpan sebagai PDF</b>, lalu kirim berkasnya ke Svarna</div>
-<div class="lembar">
-<div class="kop"><b>${x(_MG_NDS.nama)}</b><div>NPWP ${x(_MG_NDS.npwp)}</div></div>
-${sementara?'<div class="sementara">SEMENTARA — MINGGU INI BELUM CLOSING (closing Minggu '+_mgTg(m.tutup)+')</div>':''}
-<h1>REKAP TAGIHAN PEMBELIAN MINGGUAN</h1><div class="nomor">Nomor: ${x(nomor)}</div>
-<div class="dua"><div>Kepada Yth.<br><b>${x(_MG_SVD.nama)}</b><br>NPWP ${x(_MG_SVD.npwp)}<br>u.p. Bagian Keuangan</div>
-<div style="text-align:right">Tanggal: ${_mgPanjang(_MG.kini)}<br>Periode: ${_mgPanjang(m.k)} s.d. ${_mgPanjang(m.tutup)}<br>(Senin s.d. Minggu, closing hari Minggu)</div></div>
-<p>Dengan hormat,</p>
-<p>Bersama ini kami sampaikan rekap tagihan atas pembelian ${x(_MG_NDS.nama)} dari ${x(_MG_SVD.nama)} untuk periode <b>${_mgPanjang(m.k)} s.d. ${_mgPanjang(m.tutup)}</b>, dengan perincian sebagai berikut:</p>
-<table class="ringkas"><tbody>
-<tr><td>Faktur pembelian (${jml(m.f.length)} faktur)</td><td>${r(m.tf)}</td></tr>
-<tr><td>Dikurangi: Retur Pembelian / PRT (${jml(m.r.length)} dokumen)</td><td>(${r(m.tr)})</td></tr>
-<tr><td>Tagihan minggu ini</td><td>${r(m.net)}</td></tr>
-<tr><td>Dikurangi: pembayaran yang sudah dilakukan</td><td>(${r(m.tb)})</td></tr>
-<tr class="total"><td>JUMLAH YANG AKAN DIBAYAR UNTUK PERIODE INI</td><td>${r(m.harus)}</td></tr>
-</tbody></table>
-<div class="terbilang">Terbilang: ${_terbilang(m.harus).replace(/^./,c=>c.toUpperCase())} rupiah</div>
-<table class="ringkas"><tbody>
-<tr><td>Tagihan periode sebelumnya yang belum dibayar</td><td>${r(sblm)}</td></tr>
-<tr><td><b>Total tagihan belum dibayar s.d. ${_mgPanjang(m.tutup)}</b></td><td><b>${r(m.kum)}</b></td></tr>
-</tbody></table>
-<h3>Rekap per toko</h3>${tToko}
-${tPrt}
-<p>Daftar lengkap faktur pembelian periode ini terlampir. Apabila terdapat perbedaan data dengan catatan ${x(_MG_SVD.nama)}, mohon dikonfirmasi kepada kami sebelum pembayaran dilakukan.</p>
-<p>Demikian kami sampaikan. Atas perhatian dan kerja samanya kami ucapkan terima kasih.</p>
-<div class="ttd"><div>Hormat kami,<br><b>${x(_MG_NDS.nama)}</b><div class="garis">Nama &amp; jabatan</div></div>
-<div>Diterima dan disetujui,<br><b>${x(_MG_SVD.nama)}</b><div class="garis">Nama, jabatan &amp; tanggal</div></div></div>
-<div class="kaki">Sumber: Faktur Pembelian dan Retur Pembelian di Accurate ${x(_MG_NDS.nama)}, data per ${x(pos)}. Nomor dokumen ${x(nomor)}.</div>
-<div class="lampiran"><h2>LAMPIRAN — Daftar Faktur Pembelian ${_mgPanjang(m.k)} s.d. ${_mgPanjang(m.tutup)}</h2><div>Nomor: ${x(nomor)}</div>${tFak}</div>
-</div></body></html>`;
-  const w=window.open('','_blank');
-  if(!w){const u=URL.createObjectURL(new Blob([html],{type:'text/html'})),l=document.createElement('a');l.href=u;l.download=judul+'.html';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return;}
+@media(max-width:640px){.kw{padding:3mm 2mm}.kw-judul{font-size:15pt;letter-spacing:.18em}.kw-kotak{flex-wrap:wrap}.kw-bawah{flex-direction:column}.kw-meterai{width:auto;min-height:16mm}.kw-isi td.l{width:26mm}.kw-geser{overflow-x:auto}}
+@media print{.alat{display:none}.kw{padding:0;max-width:none}thead{display:table-header-group}tr{page-break-inside:avoid}}`;
+function _mgKwitansi(m){
+  const x=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'), a=v=>jml(Math.round(v||0));
+  const BL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], tg=v=>v?v.slice(8,10)+'-'+BL[+v.slice(5,7)-1]+'-'+v.slice(0,4):'—', tgp=v=>+v.slice(8,10)+' '+BL[+v.slice(5,7)-1]+' '+v.slice(0,4);
+  const RB=new Map(Object.values(DATA.rincian_beli?.masa||{}).flatMap(z=>z.rincian||[]).map(y=>[y.p,y]));
+  const asal=new Map(_MG.F.map(y=>[y.p,y.toko])), urut=(p,q)=>p.t<q.t?-1:p.t>q.t?1:p.p<q.p?-1:1;
+  const T={};m.f.forEach(f=>(T[f.toko||'—']||(T[f.toko||'—']={f:[],r:[]})).f.push(f));
+  m.r.forEach(r=>{const k=asal.get(r.f)||'—';(T[k]||(T[k]={f:[],r:[]})).r.push(r);});
+  const toko=Object.keys(T).sort().map(k=>{const t=T[k];t.k=k;t.tf=t.f.reduce((s,y)=>s+(y.tot||0),0);t.tr=t.r.reduce((s,y)=>s+(y.h||0),0);t.net=t.tf-t.tr;return t;});
+  const ke=_MG.M.findIndex(y=>y.k===m.k)+1, nomor=String(ke).padStart(4,'0')+'/SVD-NDS/TR/'+m.tutup.slice(5,7)+m.tutup.slice(2,4);
+  const sementara=m.st!=='CLOSING', pos=_MG.diambil?new Date(_MG.diambil).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':tgp(_MG.kini);
+  const baris=t=>`<tr class="sub"><td></td><td></td><td>TOTAL TAGIHAN TOKO ${x(t.k)}</td><td class="rp">: Rp.</td><td class="n">${a(t.net)}</td></tr>`;
+  const isi=`<table class="kw-isi"><tbody>
+<tr><td class="l">SUDAH TERIMA DARI</td><td class="t">:</td><td colspan="3"><b>${x(_MG_NDS.nama)}</b><br><b>NPWP ${x(_MG_NDS.npwp)}</b></td></tr>
+<tr><td class="l">UANG SEJUMLAH</td><td class="t">:</td><td colspan="3"><b>Rp. ${a(m.harus)}</b></td></tr>
+<tr><td class="l">TERBILANG</td><td class="t">:</td><td colspan="3"><b>${x(_terbilang(m.harus).toUpperCase())} RUPIAH</b></td></tr>
+<tr><td class="l">UNTUK PEMBAYARAN</td><td class="t">:</td><td colspan="3"><b>TAGIHAN MINGGU ${x(tgp(m.k).toUpperCase())} S.D. ${x(tgp(m.tutup).toUpperCase())} (CLOSING HARI MINGGU)</b></td></tr>
+${toko.map(t=>`<tr class="sub"><td></td><td></td><td><b>TOTAL TAGIHAN TOKO ${x(t.k)}</b></td><td class="rp"><b>: Rp.</b></td><td class="n"><b>${a(t.net)}</b></td></tr>`).join('')}
+${m.tb?`<tr class="sub"><td></td><td></td><td><b>DIKURANGI PEMBAYARAN YANG SUDAH DILAKUKAN</b></td><td class="rp"><b>: Rp.</b></td><td class="n"><b>(${a(m.tb)})</b></td></tr>`:''}
+<tr class="sub grand"><td></td><td></td><td class="g"><b>GRAND TOTAL KWITANSI</b></td><td class="rp g"><b>: Rp.</b></td><td class="n g"><b>${a(m.harus)}</b></td></tr>
+</tbody></table>`;
+  const catatan=`<div class="kw-bawah"><div class="kw-catatan"><b>CATATAN</b><ol>
+<li>PEMBAYARAN DILAKUKAN DENGAN TRANSFER KE REKENING ${x(_MG_SVD.nama)}.<table class="polos"><tr><td>NO REKENING</td><td>:</td><td><b>BELUM DIISI (MENUNGGU DEVELOPER)</b></td></tr><tr><td>NAMA</td><td>:</td><td><b>${x(_MG_SVD.nama)}</b></td></tr></table></li>
+<li>TAGIHAN = FAKTUR PEMBELIAN BERTANGGAL MINGGU INI DIKURANGI RETUR PEMBELIAN (PRT) YANG DIBUAT MINGGU INI.</li>
+<li>KWITANSI INI SAH DAN BERLAKU APABILA DANA PEMBAYARAN TELAH DITERIMA OLEH ${x(_MG_SVD.nama)}.</li>
+<li>KWITANSI INI DIHASILKAN SECARA OTOMATIS OLEH SISTEM DARI DATA ACCURATE NDS PER ${x(pos.toUpperCase())} DAN SAH TANPA TANDA TANGAN.</li>
+</ol></div><div class="kw-meterai">TEMPAT<br>E-METERAI</div></div>`;
+  const rinci=toko.map(t=>{
+    const rf=t.f.slice().sort(urut).map((f,i)=>{const d=RB.get(f.p);return `<tr><td>${i+1}</td><td>${tg(f.t)}</td><td>${x(f.p)}</td><td>${x(d?.ct?.f||'—')}</td><td class="n">${d?a(d.j):a(f.tot)}</td><td class="n">${d?a(d.n):'—'}</td><td class="n">${a(f.tot)}</td></tr>`;}).join('');
+    const rr=t.r.slice().sort(urut).map((r,i)=>`<tr><td>${i+1}</td><td>${tg(r.t)}</td><td>${x(r.p)}</td><td>${x(r.f||'—')}</td><td class="n">(${a(r.j)})</td><td class="n">(${a(r.n)})</td><td class="n">(${a(r.h)})</td></tr>`).join('');
+    return `<div class="kw-div"><span>TOKO : ${x(t.k)}</span><span>PEMASOK : ${x(_MG_SVD.nama)}</span></div><div class="kw-geser"><table class="kw-r">
+<thead><tr><th colspan="7" class="jdl">FAKTUR</th></tr><tr><th>NO</th><th>TANGGAL</th><th>FAKTUR PEMBELIAN</th><th>FAKTUR PAJAK</th><th>SUB TOTAL</th><th>PPN</th><th>TOTAL (Rp.)</th></tr></thead>
+<tbody>${rf||'<tr><td colspan="7">TIDAK ADA FAKTUR PEMBELIAN</td></tr>'}<tr class="jml"><td colspan="6">GRAND TOTAL FAKTUR</td><td class="n">${a(t.tf)}</td></tr></tbody>
+${t.r.length?`<tbody><tr><th colspan="7" class="jdl">RETUR PEMBELIAN (PRT)</th></tr><tr><th>NO</th><th>TANGGAL</th><th>NOMOR RETUR</th><th>FAKTUR ASAL</th><th>SUB TOTAL</th><th>PPN</th><th>TOTAL (Rp.)</th></tr>${rr}<tr class="jml"><td colspan="6">GRAND TOTAL RETUR</td><td class="n">(${a(t.tr)})</td></tr></tbody>`:''}
+<tbody><tr class="jml akhir"><td colspan="6">TOTAL TAGIHAN TOKO ${x(t.k)}</td><td class="n">${a(t.net)}</td></tr></tbody></table></div>`;}).join('');
+  return `<div class="kw"><div class="kop"><b>${x(_MG_SVD.nama.replace(/^PT /,'PT. '))}</b><div>${x(_MG_SVD_ALAMAT)}</div><div>NPWP ${x(_MG_SVD.npwp)}</div></div>
+<div class="kw-kotak"><div class="kw-judul">KWITANSI</div><table class="polos"><tr><td>NO KWITANSI</td><td>:</td><td><b>${x(nomor)}</b></td></tr><tr><td>TGL CETAK</td><td>:</td><td>${x(tgp(_MG.kini))}</td></tr></table></div>
+${sementara?`<div class="sementara">SEMENTARA — MINGGU INI BELUM CLOSING (CLOSING MINGGU ${x(tgp(m.tutup).toUpperCase())})</div>`:''}
+${isi}${catatan}<div class="kw-perincian">PERINCIAN</div>${rinci}</div>`;
+}
+const _mgKwDok=(m,alat)=>`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Kwitansi Tagihan Svarna ke NDS ${_mgTg(m.k).replace(/\//g,'-')} sd ${_mgTg(m.tutup).replace(/\//g,'-')}</title><style>${_KW_CSS}</style></head><body>${alat?'<div class="alat"><button type="button" id="cetak">Cetak / Simpan sebagai PDF</button> &nbsp; pilih tujuan <b>Simpan sebagai PDF</b></div>':''}${_mgKwitansi(m)}</body></html>`;
+function _mgSurat(k){
+  const m=_MG.M.find(x=>x.k===k);if(!m)return;
+  const html=_mgKwDok(m,true), w=window.open('','_blank');
+  if(!w){const u=URL.createObjectURL(new Blob([html],{type:'text/html'})),l=document.createElement('a');l.href=u;l.download=`Kwitansi Tagihan Svarna ke NDS ${m.k} sd ${m.tutup}.html`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return;}
   w.document.open();w.document.write(html);w.document.close();
   w.document.getElementById('cetak')?.addEventListener('click',()=>w.print());
 }
@@ -2959,16 +2968,11 @@ const HALAMAN = {
       bungkusTabel('Rekap tagihan per minggu · closing setiap hari Minggu',`<table class="rfp"><thead><tr><th colspan="14" class="rfp-judul">REKAP TAGIHAN MINGGUAN NDS KE SVARNA</th></tr><tr>${th('No')}${th('Minggu')}${th('Tanggal mulai (Senin)')}${th('Tanggal closing (Minggu)')}${th('Jumlah faktur')}${th('Total faktur pembelian')}${th('Jumlah PRT')}${th('Total retur pembelian')}${th('Total tagihan minggu ini')}${th('Total dibayar')}${th('Total harus dibayar')}${th('Sisa kumulatif')}${th('Status')}${th('Rincian',' class="mg-x"')}</tr></thead><tbody>${rows}</tbody>`+
       `<tfoot><tr><th scope="row" colspan="4">Jumlah</th><td>${jml(T.f)}</td><td data-tot="0">${a(T.tf)}</td><td>${jml(T.r)}</td><td data-tot="1">${a(T.tr)}</td><td data-tot="2">${a(T.net)}</td><td data-tot="3">${a(T.tb)}</td><td data-tot="4">${a(T.h)}</td><td></td><td></td><td class="mg-x"></td></tr></tfoot></table>`,
       'Total harus dibayar = faktur pembelian minggu itu − Retur Pembelian (PRT) yang dibuat minggu itu − pembayaran. Sisa kumulatif = total yang belum dibayar sampai closing minggu itu.')+`</div>`;
-    /* rincian per minggu: per toko + daftar PRT (daftar faktur lengkap ada di tab Tagihan Pembelian, bisa diunduh Excel) */
+    /* rincian per minggu (developer 17 Des 2026): template kwitansi tagihan, lihat _mgKwitansi */
     const rinci=[...M].reverse().filter(m=>m.f.length||m.r.length).map(m=>{
-      const toko={};m.f.forEach(x=>{const t=toko[x.toko||'—']||(toko[x.toko||'—']={n:0,v:0,rn:0,rv:0});t.n++;t.v+=x.tot||0;});
-      const asal=new Map(F.map(x=>[x.p,x.toko]));
-      m.r.forEach(x=>{const k=asal.get(x.f)||'—',t=toko[k]||(toko[k]={n:0,v:0,rn:0,rv:0});t.rn++;t.rv+=x.h||0;});
-      const tt=`<div class="scroll" tabindex="0"><table>${kepala(['Toko','Faktur','Total faktur','PRT','Total retur','Harus dibayar'])}<tbody>${Object.entries(toko).sort((p,q)=>p[0]<q[0]?-1:1).map(([k,t])=>`<tr><th scope="row">${esc(k)}</th><td>${jml(t.n)}</td><td>${a(t.v)}</td><td>${jml(t.rn)}</td><td>${a(t.rv)}</td><td>${a(t.v-t.rv)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Jumlah</th><td>${jml(m.f.length)}</td><td>${a(m.tf)}</td><td>${jml(m.r.length)}</td><td>${a(m.tr)}</td><td>${a(m.net)}</td></tr></tfoot></table></div>`;
-      const tp=m.r.length?`<h4>Retur Pembelian yang memotong tagihan minggu ini</h4><div class="scroll" tabindex="0"><table>${kepala(['Nomor PRT','Tanggal PRT','Faktur asal','Tanggal faktur asal','Nilai retur'])}<tbody>${m.r.slice().sort((p,q)=>p.t<q.t?-1:1).map(x=>{const fa=F.find(y=>y.p===x.f);return `<tr><th scope="row">${esc(x.p)}</th><td class="utuh">${tg(x.t)}</td><td>${esc(x.f||'—')}</td><td class="utuh">${fa?tg(fa.t):'—'}</td><td>${a(x.h)}</td></tr>`;}).join('')}</tbody></table></div>`:'';
-      return `<details class="kep-rinci tb-minggu" data-toko="minggu-${m.k}"><summary>${icon('calendar')}${pendek(m.k)} – ${pendek(m.tutup)} · ${esc(m.st)} · harus dibayar ${rp(m.harus)}</summary><div class="kep-rinci-isi"><div class="mg-alat"><button type="button" class="unduh" data-mg-surat="${m.k}">${icon('receipt')}Surat tagihan resmi untuk Svarna (PDF)</button><button type="button" class="unduh" data-mg-xlsx="${m.k}">${icon('download')}Excel rincian faktur &amp; PRT</button>${m.st==='CLOSING'?'':'<span class="kecil">minggu belum closing: surat bertanda SEMENTARA</span>'}</div>${tt}${tp}</div></details>`;}).join('');
+      return `<details class="kep-rinci tb-minggu" data-toko="minggu-${m.k}"><summary>${icon('calendar')}${pendek(m.k)} – ${pendek(m.tutup)} · ${esc(m.st)} · harus dibayar ${rp(m.harus)}</summary><div class="kep-rinci-isi"><div class="mg-alat"><button type="button" class="unduh" data-mg-surat="${m.k}">${icon('receipt')}Cetak kwitansi tagihan (PDF)</button><button type="button" class="unduh" data-mg-xlsx="${m.k}">${icon('download')}Excel rincian faktur &amp; PRT</button>${m.st==='CLOSING'?'':'<span class="kecil">minggu belum closing: kwitansi bertanda SEMENTARA</span>'}</div><iframe class="kw-bingkai" title="Kwitansi tagihan minggu ${pendek(m.k)} – ${pendek(m.tutup)}"></iframe></div></details>`;}).join('');
     const ket=`<p class="kecil">Rekap tagihan Svarna ke NDS per minggu untuk pembayaran. Minggu = Senin s.d. Minggu; <b>closing setiap hari Minggu</b>: semua Faktur Pembelian NDS dan Retur Pembelian (PRT) bertanggal minggu itu dijumlah, lalu dibayar ke Svarna. PRT atas faktur minggu sebelumnya memotong tagihan minggu PRT dibuat. Rekap ini mencakup semua bulan (tidak ikut pilihan bulan). Posisi ${esc(tg(kini))}.</p>`;
-    return ket+tabel+`<section class="tabelwadah"><h3>Rincian per minggu</h3><p class="kecil">Tombol <b>Rincian</b> di kolom paling kanan membuka minggu itu di sini. Di dalamnya ada <b>surat tagihan resmi</b> untuk dikirim ke Svarna (simpan sebagai PDF) dan Excel rincian faktur &amp; PRT.</p>${rinci}</section>`;
+    return ket+tabel+`<section class="tabelwadah"><h3>Rincian per minggu</h3><p class="kecil">Tombol <b>Rincian</b> di kolom paling kanan membuka minggu itu di sini. Isinya <b>kwitansi tagihan</b> Svarna ke NDS dengan perincian per toko (faktur pembelian, faktur pajak, sub total, PPN, retur), bisa dicetak sebagai PDF, dan Excel rincian faktur &amp; PRT.</p>${rinci}</section>`;
   },
   _tagihanBeli() {
     const D=DATA.tagihan_beli, R=D?.masa?.[periodePilihan];
