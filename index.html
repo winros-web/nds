@@ -5144,5 +5144,111 @@ if(info){new MutationObserver(()=>{if(!info.querySelector(".hd-lalu"))lalu();}).
 }
 
 </style>
+<style id="nds-grafit-mint">
+/* NDS · Palet halaman masuk untuk ruang kerja. Pilihan tema tetap dikelola aplikasi. */
+#isi {
+  --mint:#3fe0cf;
+  --mint-muda:#c5f8e5;
+  --mint-redup:#7fd9cc;
+  --grafit:#101617;
+  --tinta-mint:#082722;
+  --an-accent:#075e53;
+  --nds-type:#12473e;
+  --nds-face:#f0f8f5;
+  --nds-ring:#066658;
+}
+:root[data-tema=dark] #isi {
+  --an-bg:#0e1213; --an-panel:#191f20; --an-tint:#223232;
+  --an-line:#3b4b4b; --an-ink:#f3fbf9; --an-quiet:#b6cac8;
+  --an-accent:var(--mint-redup); --an-hot:#ffafa7;
+  --bg:var(--an-bg); --pale:#213d38; --good:#98eac0;
+  --nds-face:#1b3835; --nds-type:#def9f3; --nds-border:#5b817b;
+  --nds-kaki:#070e0e; --nds-atas:rgb(198 244 232 / .18);
+  --nds-ring:var(--mint); --pilih-bg:#183e34; --pilih-tinta:#daf8e9;
+  --otomatis-bg:#292f31; --otomatis-tinta:#e3ebed;
+  scrollbar-color:#6b928b var(--an-panel);
+}
+
+/* Bilah dan kepala mempunyai warna tetap di kedua tema. */
+#isi :is(.rail,.work > .top,.work .an-kepala) {
+  --nds-face:#123532; --nds-type:#ebfff9; --nds-ring:var(--mint);
+  --nds-border:#567c77; --nds-gloss:rgb(208 255 244 / .10);
+  --nds-atas:rgb(216 255 245 / .16); --nds-kaki:#070f0f; --nds-jatuh:rgb(0 0 0 / .36);
+  --nds-shade:rgb(0 0 0 / .16);
+  color:#f3fbf9;
+}
+#isi .rail {
+  background:linear-gradient(160deg,#202829,var(--grafit) 38%,#090e0f);
+  scrollbar-color:#527671 var(--grafit);
+}
+#isi .rail > .brand {border-color:#3f5c59}
+#isi .brand-name small, #isi .data-waktu > .ico {color:var(--mint-redup)}
+#isi .brand-mark {
+  background:#0c2a29;
+  box-shadow:0 4px 15px -5px rgb(63 224 207 / .35);
+}
+#isi .work > .top {
+  background:var(--grafit);
+  border-image:none; border-color:#354e4c;
+  --warn:#ffdb94; --bad:#ffb5af;
+}
+#isi .top #infoData {color:#c5d9d6}
+#isi .top #infoData .hd-lalu {color:var(--mint-redup);opacity:1}
+#isi .work > .top #kesPita {color:var(--warn);background-color:#392f1e;--nds-border:#8c774c}
+#isi .work > .top #kesPita.buruk {color:var(--bad);background-color:#452424;--nds-border:#a66561}
+#isi .work .an-kepala {
+  background:linear-gradient(115deg,#212728,var(--grafit) 65%,#102926);
+  border-color:#42635f;
+  --pilih-bg:#19443b; --pilih-tinta:#e1fff3;
+}
+#isi .an-kepala #judulHalaman {color:#f3fbf9}
+#isi .an-kepala #cakupanNds, #isi .an-kepala #barBulan label {color:#b7d9d2}
+#isi .work .top button, #isi .rail #menuToggle,
+#isi .an-kepala :is(#barBulan button,#riwayatBulan,#ndsBack) {
+  background-color:var(--nds-face); color:var(--nds-type);
+}
+#isi .an-kepala #ndsBack, #isi .rail #menuToggle {
+  background-color:#092b29; --nds-border:var(--mint-redup);
+  color:var(--mint-muda); --nds-jatuh:rgb(63 224 207 / .32);
+}
+#isi .an-kepala #periode {color-scheme:dark;--nds-border:#72aa9c}
+#isi .an-kepala #barBulan button {color:var(--mint)}
+#isi .rail #menu .an-nav > summary {
+  background-color:#20292a; color:#e2f1ef;
+  border-color:#495b5b!important;
+}
+#isi .rail #menu .an-nav > summary .ico {color:var(--mint-redup)}
+#isi .rail #menu .an-nav:has(a[aria-current]) > summary {
+  color:#fff; background-color:#12413a;
+  border-color:#69b8ac!important;
+}
+#isi .rail #menu .an-nav > div {border-color:#49716b}
+#isi .rail #menu .an-nav a:not([aria-current]) {
+  color:#ecf8f7; background-color:#182f2e; --nds-border:#41655f;
+}
+#isi .rail #menu .an-nav a:not([aria-current]) .ico {color:var(--mint-redup)}
+#isi .rail #menu .an-nav a[aria-current],
+#isi #konten :is(.dua-kartu a[aria-current],.an-filter a[aria-current],.kep-tab[aria-selected=true]) {
+  color:var(--tinta-mint); background-color:var(--mint-muda);
+  --nds-border:#4eab9e; --nds-gloss:rgb(255 255 255 / .36);
+  --nds-shade:rgb(7 66 60 / .10);
+}
+#isi #konten .kep-tab[aria-selected=true] b {background:#104e44;color:#ecfffa}
+:root[data-tema=dark] #isi #konten :is(.dua-kartu a[aria-current],.an-filter a[aria-current],.kep-tab[aria-selected=true]) {
+  background-color:var(--mint);
+}
+#isi #konten .kep-masa {color:var(--an-accent)}
+#isi #konten table :is(.nol,.nol-rs) {color:var(--an-quiet)!important}
+#isi #konten .toko-mini i {background:linear-gradient(135deg,#10645d,#0d3532);color:#ebfff9}
+#isi #konten .pil-kep .pil-tanda {opacity:1;color:var(--an-accent)}
+#isi #konten .kep-tab:not([aria-selected=true]) b {background:var(--an-tint);color:var(--an-ink)}
+@media (hover:hover) {
+  #isi .rail #menu .an-nav a:not([aria-current]):hover,
+  #isi .rail #menu .an-nav > summary:hover, #isi .rail #menuToggle:hover,
+  #isi .work .top button:hover, #isi .an-kepala :is(#barBulan button:enabled,#riwayatBulan,#ndsBack):hover {
+    background-color:#214d46; color:#fff; --nds-border:var(--mint-redup);
+  }
+}
+</style>
 </body>
 </html>
