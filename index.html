@@ -3669,9 +3669,11 @@ const HALAMAN = {
       {k:'harga',nama:'Penyerahan digunggung · harga jual',d:L.dpp_keluaran,a:null,c:I.digunggung.harga,tol:tb},
       {k:'dpp',nama:'Penyerahan digunggung · DPP nilai lain (11/12)',d:L.dpp_keluaran==null?null:Math.round(L.dpp_keluaran*11/12),a:null,c:I.digunggung.dpp,tol:tb},
       {k:'keluaran',nama:'PPN keluaran',d:L.ppn_keluaran,a:H?H.r.keluaran.ppnA:null,c:I.keluaran.ppn,tol:10},
-      {k:'masukan',nama:'PPN masukan dapat dikreditkan',d:L.ppn_masukan,a:H?H.r.masukan.ppnA:null,c:I.dapat_dikreditkan,tol:10},
+      /* developer 22 Des 2026: PPN masukan dikurangi nota retur (Retur Pajak Masukan) masa itu, seperti SPT Coretax */
+      {k:'nr',nama:'Nota retur · mengurangi PPN masukan',d:L.ppn_nota_retur??null,a:NR?NR.tA.ppn:null,c:NR?nr:null,tol:10},
+      {k:'masukan',nama:'PPN masukan dapat dikreditkan (sesudah nota retur)',d:L.ppn_masukan,a:H?H.r.masukan.ppnA-(NR?NR.tA.ppn:0):null,c:I.dapat_dikreditkan,tol:10},
       {k:'kompensasi',nama:'Kompensasi lebih bayar masa sebelumnya',d:0,a:null,c:I.kompensasi||0,tol:0},
-      {k:'kb',nama:'PPN kurang (lebih) bayar',d:L.kurang_bayar,a:H?H.r.keluaran.ppnA-H.r.masukan.ppnA:null,c:I.kurang_bayar,tol:10},
+      {k:'kb',nama:'PPN kurang (lebih) bayar',d:L.kurang_bayar,a:H?H.r.keluaran.ppnA-H.r.masukan.ppnA+(NR?NR.tA.ppn:0):null,c:I.kurang_bayar,tol:10},
       {k:'setor',nama:'Perlu disetor (kartu Setor dan lapor)',d:st?.perlu_bayar??null,a:null,c:I.kurang_bayar>0?I.kurang_bayar:0,tol:10}
     ]:[];
     for(const b of B){b.sel=b.d==null||b.c==null?null:b.d-b.c;b.sama=b.sel!=null&&Math.abs(b.sel)<=b.tol;
