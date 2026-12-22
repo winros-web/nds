@@ -2620,9 +2620,11 @@ const HALAMAN = {
   _tabRincian(label, ikon, isi, jalur, lain=null) {
     const dasar='#'+MENU+'='+periodePilihan, bag=bagianRute;
     const tab=(k,ik,l)=>`<a href="${dasar}${k?'~'+k:''}"${bag===k?' aria-current="page"':''}>${icon(ik)}${l}</a>`;
-    /* lain = tab ketiga {k, ikon, label, isi} (developer 15 Des 2026: RINCIAN JUAL BELI di Ekualisasi Jual/Beli) */
-    const nav=`<nav class="dua-kartu${lain?' tiga-kartu':''}" aria-label="Isi modul">${tab('',ikon,label)}${lain?tab(lain.k,lain.ikon,lain.label):''}${tab('jalur','list-checks','Jalur Penyelesaian')}</nav>`;
-    return nav+(bag==='jalur'?jalur():lain&&bag===lain.k?lain.isi():isi());
+    /* lain = tab tambahan {k, ikon, label, isi} atau daftarnya (developer 15 Des 2026: RINCIAN JUAL BELI di Ekualisasi Jual/Beli;
+       22 Des 2026: Ekualisasi Nota Retur di Ekualisasi PPN = tab keempat) */
+    const L=lain?[].concat(lain):[], pilih=L.find(x=>bag===x.k);
+    const nav=`<nav class="dua-kartu${L.length?' tiga-kartu':''}${L.length>1?' empat-kartu':''}" aria-label="Isi modul">${tab('',ikon,label)}${L.map(x=>tab(x.k,x.ikon,x.label)).join('')}${tab('jalur','list-checks','Jalur Penyelesaian')}</nav>`;
+    return nav+(bag==='jalur'?jalur():pilih?pilih.isi():isi());
   },
   _jalurTabel(P, lanjutan, pengantar, kep=()=>null) {
     if(!P||!P.length)return kosong('Jalur penyelesaian belum tersedia.');
@@ -2920,7 +2922,7 @@ const HALAMAN = {
      Data: dataPpnBulanan() + DATA.lapor_pajak + DATA.audit; baris jenis diklik -> rincian per dokumen (/api/rincian). */
   /* developer 15 Des 2026: tabel per jenis PPN dipindah ke kartu sendiri RINGKASAN GABUNGAN EKUALISASI PPN; di kartu Ekualisasi PPN
      tabel hanya muncul (satu baris) bila salah satu kotak jenis PPN diklik */
-  ekual_ppn() { return this._tabRincian('Ekualisasi PPN','scale',()=>this._ekualPPN(),()=>this._jalurPPN(),{k:'gabungan',ikon:'sheet',label:'Ringkasan Gabungan Ekualisasi PPN',isi:()=>this._ekualPPN(true)}); },
+  ekual_ppn() { return this._tabRincian('Ekualisasi PPN','scale',()=>this._ekualPPN(),()=>this._jalurPPN(),[{k:'gabungan',ikon:'sheet',label:'Ringkasan Gabungan Ekualisasi PPN',isi:()=>this._ekualPPN(true)},{k:'nota_retur',ikon:'receipt',label:'Ekualisasi Nota Retur',isi:()=>this._ekualNotaRetur()}]); },
   _ppnHitung() {
     const {bulan,hit,ct}=dataPpnBulanan(), M=periodePilihan; if(!bulan.includes(M))return null;
     const r=hit(M), KODE={E1:'persediaan',E2:'layanan',E3:'iklan',E4:'keluaran'}, botE=(DATA.audit?.bot||[]).filter(x=>x.sumber==='ekualisasi');
@@ -2966,13 +2968,72 @@ const HALAMAN = {
       ['PPN masukan persediaan (faktur pajak Svarna) = Accurate',sama('persediaan'),ket('persediaan','faktur pajak Svarna belum ada di Coretax NDS')],
       ['PPN masukan biaya layanan Shopee = Accurate',sama('layanan'),ket('layanan','faktur pajak Shopee belum terbit (terbit akhir bulan)')],
       ['PPN masukan biaya iklan Shopee = Accurate',sama('iklan'),ket('iklan','faktur pajak iklan Shopee belum terbit (terbit akhir bulan)')],
+      (()=>{const N=this._nrHitung();return ['Nota retur Coretax NDS = Retur Pembelian NDS (PPN)',!!N&&!N.R.some(x=>x.st!=='SAMA'),!N?'data nota retur belum terbaca':N.R.length?`${jml(N.R.filter(x=>x.st==='SAMA').length)} dari ${jml(N.R.length)} sama, selisih PPN ${rp(N.tA.ppn-N.tC.ppn)} (lihat tab Ekualisasi Nota Retur)`:'tidak ada retur pembelian'];})(),
       ['PPN keluaran Accurate = lampiran digunggung SPT Masa PPN',sama('keluaran'),ket('keluaran','lampiran digunggung belum disiapkan BOT LAPOR PAJAK')],
       ['Semua selisih terjelaskan BOT AUDIT EKUALISASI',H.audit&&Math.abs(H.sisa)<100,H.audit?(Math.abs(H.sisa)<100?'terjelaskan':'sisa belum terjelaskan '+rp(H.sisa)):'belum diaudit'],
       ['Setor PPN kurang bayar paling lambat '+(st?.tenggat_setor?tglR(st.tenggat_setor):'akhir '+namaMasa(H.lj)),!!st&&(/SUDAH/.test(st.status_bayar||'')||!(st.perlu_bayar>0)),st?`${st.status_bayar||'-'}${st.perlu_bayar>0?', perlu bayar '+rp(st.perlu_bayar):''}`:'status belum terbaca'],
       ['Lapor SPT Masa PPN paling lambat '+(st?.tenggat_lapor?tglR(st.tenggat_lapor):'akhir '+namaMasa(H.lj)),!!st&&/SUDAH/.test(st.status_lapor||''),st?(st.status_lapor||'-')+(st.sisa_hari_lapor!=null?', sisa '+st.sisa_hari_lapor+' hari':''):'status belum terbaca']
     ].map(([teks,selesai,ket])=>({teks,selesai,ket}));
     return this._jalurTabel(L,null,'Ekualisasi PPN NDS masa '+esc(namaMasa(periodePilihan))+': Accurate NDS terhadap Coretax NDS, per jenis PPN.',
-      x=>x.selesai?null:/^PPN masukan biaya/.test(x.teks)&&!r[/iklan/.test(x.teks)?'iklan':'layanan'].ada?'!Menunggu faktur pajak Shopee':/^PPN/.test(x.teks)?'!Lihat penyebab di tab Ekualisasi PPN':/^Semua selisih/.test(x.teks)?'!Selisih KEPUTUSAN diajukan ke PERLU KEPUTUSAN':'!Dikerjakan admin pajak di Coretax NDS');
+      x=>x.selesai?null:/^PPN masukan biaya/.test(x.teks)&&!r[/iklan/.test(x.teks)?'iklan':'layanan'].ada?'!Menunggu faktur pajak Shopee':/^Nota retur/.test(x.teks)?'!Admin NDS membuat nota retur di Coretax NDS (lihat tab Ekualisasi Nota Retur)':/^PPN/.test(x.teks)?'!Lihat penyebab di tab Ekualisasi PPN':/^Semua selisih/.test(x.teks)?'!Selisih KEPUTUSAN diajukan ke PERLU KEPUTUSAN':'!Dikerjakan admin pajak di Coretax NDS');
+  },
+  /* EKUALISASI > Ekualisasi PPN > tab Ekualisasi Nota Retur (developer 22 Des 2026): Retur Pembelian NDS (PRT, Accurate NDS,
+     DATA.control_svarna.masa[].retur.rinci[].nds) vs nota retur / Retur Pajak Masukan di Coretax NDS (DATA.nota_retur_coretax),
+     per masa, dipasangkan per nomor pesanan (urut tanggal bila retur ke-2). Nota retur yang faktur pajak asalnya dibatalkan
+     (CANCELED/DIGANTI) tidak dihitung. Sama = masa sama dan DPP/PPN beda paling banyak Rp1 (pembulatan). */
+  _nrHitung() {
+    const C=DATA.control_svarna; if(!C)return null;
+    const M=periodePilihan, ms=t=>String(t||'').slice(0,7), batal=n=>/CANCEL|BATAL|REPLACE|DIGANTI/i.test(n.status||'');
+    const semua=DATA.nota_retur_coretax||[], mati=semua.filter(n=>batal(n)&&ms(n.tgl)===M);
+    const toko={}, tind={}, A={}, K={};
+    (C.rumah_retur?.baris||[]).forEach(b=>{toko[b.pesanan]=b.toko;});
+    (C.masa||[]).forEach(m=>{(m.coretax_tindakan?.rinci_nr||[]).forEach(x=>{tind[x.retur||x.pesanan]=x.tindakan;});
+      (m.retur?.rinci||[]).forEach(x=>{if(x.nds&&/^PRT\./.test(x.nds.nomor||'')){toko[x.pesanan]=toko[x.pesanan]||x.toko;(A[x.pesanan]=A[x.pesanan]||[]).push(x.nds);}});});
+    semua.filter(n=>!batal(n)&&n.pesanan).forEach(n=>(K[n.pesanan]=K[n.pesanan]||[]).push(n));
+    const urut=(a,b)=>String(a.tgl).localeCompare(String(b.tgl))||String(a.nomor).localeCompare(String(b.nomor));
+    const R=[];
+    for(const p of new Set([...Object.keys(A),...Object.keys(K)])){
+      const a=(A[p]||[]).sort(urut), c=(K[p]||[]).sort(urut);
+      for(let i=0;i<Math.max(a.length,c.length);i++){
+        const x={p,toko:toko[p]||'',a:a[i]||null,c:c[i]||null};
+        x.aM=!!x.a&&ms(x.a.tgl)===M; x.cM=!!x.c&&ms(x.c.tgl)===M;
+        if(!x.aM&&!x.cM)continue;
+        x.masa=x.a&&x.c?ms(x.a.tgl)===ms(x.c.tgl):null;
+        x.nilai=x.a&&x.c?Math.abs((x.a.ppn||0)-(x.c.ppn||0))<=1&&Math.abs((x.a.dpp||0)-(x.c.dpp||0))<=1:null;
+        x.sel=(x.aM?x.a.ppn||0:0)-(x.cM?x.c.ppn||0:0);
+        const t=x.a?tind[x.a.nomor]||'':'';
+        x.st=!x.a?'TANPA RETUR PEMBELIAN NDS':!x.c?(/TUNGGU FAKTUR/.test(t)?'TUNGGU FAKTUR PAJAK ASAL':'BELUM ADA DI CORETAX'):!x.masa?'BEDA MASA':!x.nilai?'BEDA NILAI':'SAMA';
+        R.push(x);
+      }
+    }
+    R.sort((x,y)=>String((x.a||x.c).tgl).localeCompare(String((y.a||y.c).tgl))||x.p.localeCompare(y.p));
+    const tot=s=>{const D=R.filter(x=>x[s+'M']);return {n:D.length,dpp:D.reduce((t,x)=>t+(Number(x[s].dpp)||0),0),ppn:D.reduce((t,x)=>t+(Number(x[s].ppn)||0),0)};};
+    return {R,mati,tA:tot('a'),tC:tot('c')};
+  },
+  _ekualNotaRetur() {
+    const JD='Ekualisasi Nota Retur', M=periodePilihan, N=this._nrHitung();
+    if(!N)return kosong(JD+' belum tersedia: hasil BOT LAPOR PAJAK NDS (control Svarna) belum terbaca.');
+    const {R,tA,tC,mati}=N, a=v=>jml(Math.round(v||0)), SP='<td class="ejb-s" aria-hidden="true"></td>', k='<td class="ejb-k">-</td>';
+    const hit=s=>R.filter(x=>x.st===s).length, belum=hit('BELUM ADA DI CORETAX'), tfp=hit('TUNGGU FAKTUR PAJAK ASAL'), beda=R.filter(x=>/^BEDA|^TANPA/.test(x.st)).length;
+    const yt=v=>v===null?'<td class="ejb-e ejb-k">-</td>':v?'<td class="ejb-e ejb-y">YA</td>':'<td class="ejb-e ejb-t">TIDAK</td>';
+    const pil=s=>`<span class="pil ${s==='SAMA'?'':/TUNGGU/.test(s)?'netral':/BELUM/.test(s)?'peringatan':'buruk'}"><i></i>${esc(s)}</span>`;
+    const tgl=(t,lain)=>esc(tglR(t))+(lain?'<br><small class="ejb-t">masa '+esc(namaMasa(String(t).slice(0,7)))+'</small>':'');
+    const rows=R.map((x,i)=>`<tr><td>${jml(i+1)}</td><td>${esc(x.toko||'-')}</td><td class="utuh">${esc(x.p)}</td>`+
+      (x.a?`<td class="utuh">${esc(x.a.nomor)}</td><td class="utuh">${tgl(x.a.tgl,!x.aM)}</td><td>${a(x.a.dpp)}</td><td>${a(x.a.ppn)}</td>`:k.repeat(4))+SP+
+      yt(x.masa)+yt(x.nilai)+`<td class="ejb-e${Math.abs(x.sel)>1?' ejb-t':''}">${a(x.sel)}</td>`+SP+
+      (x.c?`<td class="utuh">${esc(x.c.nomor)}</td><td class="utuh">${tgl(x.c.tgl,!x.cM)}</td><td>${a(x.c.dpp)}</td><td>${a(x.c.ppn)}</td>`:k.repeat(4))+SP+
+      `<td>${pil(x.st)}</td></tr>`).join('')||`<tr><td colspan="18">Tidak ada Retur Pembelian NDS maupun nota retur Coretax NDS di masa ${esc(namaMasa(M))}.</td></tr>`;
+    const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, m=' class="ejb-m"', sp='<th class="ejb-s" rowspan="2" aria-hidden="true"></th>';
+    const head=`<thead><tr><th colspan="3" class="rfp-judul">PESANAN</th><th colspan="4" class="rfp-judul">RETUR PEMBELIAN ACCURATE NDS</th>${sp}<th colspan="3" class="rfp-judul ejb-m">EKUALISASI (ACCURATE) VS (CORETAX)</th>${sp}<th colspan="4" class="rfp-judul">NOTA RETUR CORETAX NDS</th>${sp}<th rowspan="2" class="rfp-judul">STATUS</th></tr>`+
+      `<tr>${th('No')}${th('Toko')}${th('Nomor pesanan')}${th('Nomor retur')}${th('Tanggal')}${th('DPP 11/12')}${th('PPN')}${th('Masa sama',m)}${th('Nilai sama',m)}${th('Selisih PPN',m)}${th('Nomor nota retur')}${th('Tanggal')}${th('DPP')}${th('PPN')}</tr></thead>`;
+    const foot=`<tfoot><tr><th scope="row" colspan="5">Jumlah masa ${esc(namaMasa(M))}</th><td>${a(tA.dpp)}</td><td>${a(tA.ppn)}</td>${SP}<td class="ejb-e"></td><td class="ejb-e"></td><td class="ejb-e">${a(tA.ppn-tC.ppn)}</td>${SP}<td></td><td></td><td>${a(tC.dpp)}</td><td>${a(tC.ppn)}</td>${SP}<td></td></tr></tfoot>`;
+    const kotak=`<div class="pj-angka rfp-kotak">`+
+      `<div><span>PPN retur pembelian Accurate NDS</span><b>${rp(tA.ppn)}</b><small>${jml(tA.n)} retur pembelian · DPP ${rp(tA.dpp)}</small></div>`+
+      `<div><span>PPN nota retur Coretax NDS</span><b>${rp(tC.ppn)}</b><small>${jml(tC.n)} nota retur berlaku · DPP ${rp(tC.dpp)}${mati.length?' · '+jml(mati.length)+' tidak berlaku':''}</small></div>`+
+      `<div class="${R.some(x=>x.st!=='SAMA')?'pj-setor':''}"><span>Selisih PPN (Accurate - Coretax)</span><b>${rp(tA.ppn-tC.ppn)}</b><small>${jml(hit('SAMA'))} sama${R.length&&!R.some(x=>x.st!=='SAMA')&&tA.ppn!==tC.ppn?' (beda pembulatan)':''} · ${jml(beda)} beda masa/nilai</small></div>`+
+      `<div class="${belum?'pj-setor':''}"><span>Belum ada di Coretax NDS</span><b>${jml(belum+tfp)}</b><small>${jml(belum)} perlu dibuat · ${jml(tfp)} tunggu faktur pajak asal</small></div></div>`;
+    const ket=`<details class="ppn-panduan"><summary>Panduan Ekualisasi Nota Retur</summary><p class="kecil">Masa ${esc(namaMasa(M))}: setiap Retur Pembelian NDS ke Svarna (PRT, Accurate NDS) disandingkan dengan nota retur (Retur Pajak Masukan) di Coretax NDS, per nomor pesanan. Nota retur mengurangi PPN masukan persediaan di SPT Masa PPN, jadi nilainya wajib sama dengan Retur Pembelian NDS (DPP 11/12 dan PPN 12%) dan masanya sama dengan tanggal retur. Sama = masa sama dan beda DPP/PPN paling banyak Rp1 (pembulatan). Selisih PPN = Accurate - Coretax untuk dokumen di masa ini. Nota retur yang faktur pajak asalnya sudah dibatalkan (diganti) tidak dihitung${mati.length?' ('+jml(mati.length)+' di masa ini: '+esc(mati.map(n=>n.nomor+' / '+(n.pesanan||'-')).join(', '))+')':''}. Pembuatan nota retur dikerjakan di kartu PAJAK &gt; Nota Retur.</p></details>`;
+    return ket+kotak+bungkusTabel(JD+' · '+namaMasa(M)+' · '+jml(R.length)+' pesanan',`<table class="rfp ejb nr-ek">${head}<tbody>${rows}</tbody>${foot}</table>`);
   },
   _ekualPPN(gab=false) {
     const JD='Ekualisasi PPN', H=this._ppnHitung();
@@ -5249,6 +5310,13 @@ if(info){new MutationObserver(()=>{if(!info.querySelector(".hd-lalu"))lalu();}).
     background-color:#214d46; color:#fff; --nds-border:var(--mint-redup);
   }
 }
+</style>
+<style id="nds-empat-tab">
+/* 4 tab modul (developer 22 Des 2026: Ekualisasi PPN + Ekualisasi Nota Retur) */
+#isi #konten nav.dua-kartu.tiga-kartu.empat-kartu{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:790px){#isi #konten nav.dua-kartu.tiga-kartu.empat-kartu{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width: 690px){#isi #konten nav.dua-kartu.tiga-kartu.empat-kartu:has(a[href^="#ekual_ppn="]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+#isi #konten table.nr-ek td.utuh{white-space:nowrap}
 </style>
 </body>
 </html>
