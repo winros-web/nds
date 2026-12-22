@@ -1310,7 +1310,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_bpe:'receipt',pajak_nota_retur:'receipt',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', tagihan_beli:'wallet', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', ekual_pph21:'scale', ekual_pph42:'scale', pickup_tanpa_scan:'truck'};
+const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_bpe:'receipt',pajak_nota_retur:'receipt',pajak_spt_bayar:'landmark',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', tagihan_beli:'wallet', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', ekual_pph21:'scale', ekual_pph42:'scale', pickup_tanpa_scan:'truck'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1535,19 +1535,19 @@ const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di at
   ['DATA SVARNA',['ekual_jb','rincian_jb']],  /* developer 17 Des 2026: modul Data Svarna, kartu dipindah dari PEMBELIAN */
   ['BIAYA MARKETPLACE',['biaya_mp']],
   ['EKUALISASI',['ringkasan','ekual_ppn','ekual_pph22','ekual_pph23','ekual_pph21','ekual_pph42']],  /* developer 16 Des 2026: Ringkasan Ekualisasi pindah dari MODUL LAMA */
-  ['PAJAK',['pajak_status','pajak_spt','pajak_bpe','pajak_nota_retur']],  /* developer 17 Des 2026: + kartu Nota Retur */  /* developer 16 Des 2026: modul PAJAK = Setor dan lapor + Daftar SPT */
+  ['PAJAK',['pajak_status','pajak_spt','pajak_spt_bayar','pajak_bpe','pajak_nota_retur']],  /* developer 17 Des 2026: + kartu Nota Retur */  /* developer 16 Des 2026: modul PAJAK = Setor dan lapor + Daftar SPT */
   ['MODUL LAMA',['alur_svnds','mapping','audit','eksekutor','jalur']]
 ];
 const JUDUL_NDS={
   ringkasan:'Ringkasan Ekualisasi',jalur:'Jalur penyelesaian',
   mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
 
-  pajak_status:'Setor dan lapor',pajak_spt:'Daftar SPT',pajak_bpe:'Rekap BPE dan NTPN',pajak_nota_retur:'Nota Retur',
+  pajak_status:'Setor dan lapor',pajak_spt:'Daftar SPT',pajak_bpe:'Rekap BPE dan NTPN',pajak_nota_retur:'Nota Retur',pajak_spt_bayar:'SPT Menunggu Pembayaran',
   alur_svnds:'Alur Svarna–NDS',rincian_jual:'Rincian Faktur Penjualan',rincian_beli:'Rincian Faktur Pembelian',ringkas_jual:'Ringkasan Penjualan',ringkas_beli:'Ringkasan Pembelian',rretur_jual:'Rincian Retur Penjualan',pickup_tanpa_scan:'Pickup WMS tanpa scan',rretur_beli:'Rincian Retur Pembelian',tagihan_beli:'Tagihan Pembelian',ekual_jb:'Ekualisasi Jual/Beli (SVD-NDS)',rincian_jb:'Rincian Penjualan Svarna',biaya_mp:'Rincian Biaya per Pesanan',ekual_ppn:'Ekualisasi PPN',ekual_pph22:'Ekualisasi PPh 22',ekual_pph23:'PPh 23 Unifikasi',ekual_pph21:'Ekualisasi PPh 21',ekual_pph42:'Ekualisasi PPh 4(2)',monitor_retur:'Kontrol Gudang Retur',
   keputusan:'Keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',bot:'Status bot'
 };
 /* tab Jalur Penyelesaian untuk modul yang belum punya sendiri (developer 16 Des 2026): menu -> [ikon tab utama, fungsi jalur] */
-const JALUR_MODUL={pickup_wms:['truck','_jalurPickupWms'],control:['truck','_jalurControl'],bot:['cpu','_jalurBot'],keputusan:['list-checks','_jalurKeputusan'],ringkasan:['scale','_jalurRingkasan'],pajak_status:['landmark','_jalurPajakStatus'],pajak_spt:['sheet','_jalurPajakBukti'],pajak_bpe:['sheet','_jalurPajakBukti'],pajak_nota_retur:['receipt','_jalurNotaRetur'],alur_svnds:['activity','_jalurAlur'],mapping:['scale','_jalurMapping'],audit:['list-checks','_jalurAudit'],eksekutor:['activity','_jalurEksekutor']};
+const JALUR_MODUL={pickup_wms:['truck','_jalurPickupWms'],control:['truck','_jalurControl'],bot:['cpu','_jalurBot'],keputusan:['list-checks','_jalurKeputusan'],ringkasan:['scale','_jalurRingkasan'],pajak_status:['landmark','_jalurPajakStatus'],pajak_spt:['sheet','_jalurPajakBukti'],pajak_bpe:['sheet','_jalurPajakBukti'],pajak_nota_retur:['receipt','_jalurNotaRetur'],pajak_spt_bayar:['landmark','_jalurSptBayar'],alur_svnds:['activity','_jalurAlur'],mapping:['scale','_jalurMapping'],audit:['list-checks','_jalurAudit'],eksekutor:['activity','_jalurEksekutor']};
 const LAPORAN_TERKINI=new Set(['audit','eksekutor','bot','pajak_spt','pickup_wms']);
 const REKON=new Set(['pajak_ekualisasi']);
 const metrikBulanan={jual:['Penjualan','jual','total'],terima:['Penerimaan','terima','total'],faktur:['Faktur penjualan','jual','n']};
@@ -3653,6 +3653,72 @@ const HALAMAN = {
     const batal=n=>/CANCEL|BATAL|REPLACE|DIGANTI/i.test(n.status||'');
     const tunggu=(C.rumah_retur?.baris||[]).filter(b=>b.rumah==='retur_jual');
     return {R,batal,tunggu,C,berkas:C.rumah_retur?.berkas_nota_retur,ada:(DATA.nota_retur_coretax||[])};
+  },
+  /* PAJAK > SPT Menunggu Pembayaran (developer 22 Des 2026: "modul SPT ini compare sama isi di dalam coretax menunggu
+     pembayaran"; patokan = SPT Menunggu Pembayaran Coretax). Coretax: DATA.spt_menunggu (Bot Coretax NDS membuka SPT lewat
+     tombol Lihat, hanya melihat; riwayat disimpan supaya SPT yang sudah dibayar tetap terbaca). Dashboard: kertas kerja
+     BOT LAPOR PAJAK (DATA.lapor_pajak) dan Accurate NDS (Ekualisasi PPN). Selisih PPN masukan dicek ke nota retur masa itu. */
+  _sptBayar() {
+    const S=DATA.spt_menunggu, M=periodePilihan; if(!S)return null;
+    const ppn=(S.spt||[]).filter(x=>String(x.kode||'').startsWith('VAT')&&x.masa===M).sort((a,b)=>String(b.diubah).localeCompare(String(a.diubah)))[0]||null;
+    const L=(DATA.lapor_pajak?.masa||[]).find(m=>m.masa===M)||null, st=L?.status?.find(x=>x.jenis==='PPN')||null;
+    const H=this._ppnHitung(), NR=this._nrHitung();
+    const I=ppn?.isi||null, nr=NR?NR.tC.ppn:0;
+    const tb=Math.max(10,L?.jumlah_faktur||0); /* pembulatan: Rp1 per faktur/baris lampiran */
+    const B=I&&L?[
+      {k:'harga',nama:'Penyerahan digunggung · harga jual',d:L.dpp_keluaran,a:null,c:I.digunggung.harga,tol:tb},
+      {k:'dpp',nama:'Penyerahan digunggung · DPP nilai lain (11/12)',d:L.dpp_keluaran==null?null:Math.round(L.dpp_keluaran*11/12),a:null,c:I.digunggung.dpp,tol:tb},
+      {k:'keluaran',nama:'PPN keluaran',d:L.ppn_keluaran,a:H?H.r.keluaran.ppnA:null,c:I.keluaran.ppn,tol:10},
+      {k:'masukan',nama:'PPN masukan dapat dikreditkan',d:L.ppn_masukan,a:H?H.r.masukan.ppnA:null,c:I.dapat_dikreditkan,tol:10},
+      {k:'kompensasi',nama:'Kompensasi lebih bayar masa sebelumnya',d:0,a:null,c:I.kompensasi||0,tol:0},
+      {k:'kb',nama:'PPN kurang (lebih) bayar',d:L.kurang_bayar,a:H?H.r.keluaran.ppnA-H.r.masukan.ppnA:null,c:I.kurang_bayar,tol:10},
+      {k:'setor',nama:'Perlu disetor (kartu Setor dan lapor)',d:st?.perlu_bayar??null,a:null,c:I.kurang_bayar>0?I.kurang_bayar:0,tol:10}
+    ]:[];
+    for(const b of B){b.sel=b.d==null||b.c==null?null:b.d-b.c;b.sama=b.sel!=null&&Math.abs(b.sel)<=b.tol;
+      b.jelas=!b.sama&&b.sel!=null&&nr&&['masukan','kb','setor'].includes(b.k)&&Math.abs(Math.abs(b.sel)-nr)<=b.tol+10?nr:null;}
+    return {S,ppn,L,st,I,B,nr,NR};
+  },
+  pajak_spt_bayar() {
+    const X=this._sptBayar(), M=periodePilihan, a=v=>v==null?'—':jml(Math.round(v)), kr=' style="text-align:left;white-space:normal"';
+    if(!X)return kosong('Data SPT Menunggu Pembayaran dari Coretax NDS belum tersedia. Bot Coretax NDS menariknya tiap jam saat sudah login.');
+    const {S,ppn,L,st,I,B,nr}=X, wkt=v=>v?new Date(v).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':'-';
+    const ket=`<p class="kecil">Isi SPT Masa PPN NDS di Coretax menu <b>SPT Menunggu Pembayaran</b> (SPT sudah selesai diisi, status kurang bayar, belum dibayar) dibandingkan dengan hitungan dashboard: kertas kerja BOT LAPOR PAJAK dan Accurate NDS (Ekualisasi PPN). Patokan pembayaran = angka Coretax. Ditarik Bot Coretax NDS ${esc(wkt(S.diambil))} lewat tombol Lihat (hanya melihat). SPT yang sudah dibayar tetap ditampilkan dari tarikan terakhir.</p>`;
+    const daftar=(S.spt||[]), J=this._SPT, jenis=k=>({VAT_VAT:'SPT Masa PPN'})[k]||J[k]?.[0]||k;
+    const tDaftar=bungkusTabel('SPT Menunggu Pembayaran di Coretax NDS · '+jml(daftar.filter(x=>x.menunggu).length),`<table class="rfp ejb">${kepala(['No','Jenis SPT','Masa pajak','Model','Jatuh tempo','Status','Diubah di Coretax','Nomor SPT'])}<tbody>${
+      daftar.map((x,i)=>`<tr><td>${jml(i+1)}</td><td${kr}><b>${esc(jenis(x.kode))}</b></td><td>${esc(namaMasa(x.masa))}</td><td>${esc(x.model==='NORMAL'?'Normal':x.model||'-')}</td><td class="utuh">${esc(tglR(x.jatuh_tempo))}</td><td>${x.menunggu?'<span class="pil peringatan"><i></i>MENUNGGU PEMBAYARAN</span>':'<span class="pil"><i></i>SUDAH TIDAK DI DAFTAR</span><br><small>sudah dibayar / dilaporkan</small>'}</td><td class="utuh">${esc(wkt(x.diubah))}</td><td class="utuh">${esc(x.no)}</td></tr>`).join('')||'<tr><td colspan="8">Tidak ada SPT yang menunggu pembayaran.</td></tr>'}</tbody></table>`);
+    if(!ppn)return ket+kosong('Tidak ada SPT Masa PPN '+namaMasa(M)+' di daftar SPT Menunggu Pembayaran Coretax NDS (belum selesai diisi, nihil/lebih bayar, atau sudah dibayar sebelum ditarik).')+tDaftar;
+    if(!L)return ket+kosong('Kertas kerja BOT LAPOR PAJAK untuk '+namaMasa(M)+' belum tersedia.')+tDaftar;
+    const SP='<td class="ejb-s" aria-hidden="true"></td>';
+    const yt=b=>b.sel==null?'<td class="ejb-e ejb-k">-</td>':b.sama?'<td class="ejb-e ejb-y">YA</td>':b.jelas?'<td class="ejb-e ejb-y">YA*</td>':'<td class="ejb-e ejb-t">TIDAK</td>';
+    const jelasT=b=>b.sel==null?'':b.sama?(b.sel?'beda pembulatan':''):b.jelas?`= nota retur Coretax ${rp(nr)} (belum dikurangkan di kertas kerja BOT LAPOR PAJAK)`:'perlu diperiksa';
+    const rows=B.map(b=>`<tr${b.k==='kb'?' class="baris-jumlah"':''}><th scope="row" style="text-align:left">${esc(b.nama)}</th>${SP}<td>${a(b.d)}</td><td>${a(b.a)}</td>${SP}${yt(b)}<td class="ejb-e${b.sel!=null&&!b.sama&&!b.jelas?' ejb-t':''}">${a(b.sel)}</td>${SP}<td><b>${a(b.c)}</b></td>${SP}<td${kr}>${esc(jelasT(b))}</td></tr>`).join('');
+    const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, m=' class="ejb-m"', sp='<th class="ejb-s" rowspan="2" aria-hidden="true"></th>';
+    const head=`<thead><tr><th rowspan="2" class="rfp-judul" style="text-align:left">BARIS SPT MASA PPN</th>${sp}<th colspan="2" class="rfp-judul">HITUNGAN DASHBOARD</th>${sp}<th colspan="2" class="rfp-judul ejb-m">DASHBOARD VS CORETAX</th>${sp}<th class="rfp-judul">CORETAX</th>${sp}<th rowspan="2" class="rfp-judul">PENJELASAN</th></tr>`+
+      `<tr>${th('BOT LAPOR PAJAK')}${th('Accurate NDS')}${th('Sama',m)}${th('Selisih',m)}${th('SPT menunggu pembayaran')}</tr></thead>`;
+    const kb=B.find(b=>b.k==='kb'), beda=B.filter(b=>b.sel!=null&&!b.sama);
+    const kotak=`<div class="pj-angka rfp-kotak">`+
+      `<div class="${ppn.menunggu?'pj-setor':''}"><span>Status SPT di Coretax</span><b>${ppn.menunggu?'Menunggu pembayaran':'Sudah dibayar / dilaporkan'}</b><small>jatuh tempo ${esc(tglR(ppn.jatuh_tempo))}</small></div>`+
+      `<div><span>Kurang bayar menurut Coretax</span><b>${rp(I.kurang_bayar)}</b><small>patokan setor PPN ${esc(namaMasa(M))}</small></div>`+
+      `<div class="${kb&&!kb.sama?'pj-setor':''}"><span>Kurang bayar menurut dashboard</span><b>${rp(L.kurang_bayar)}</b><small>kertas kerja BOT LAPOR PAJAK${st?' · status '+esc(st.status_bayar||'-'):''}</small></div>`+
+      `<div class="${beda.some(b=>!b.jelas)?'pj-setor':''}"><span>Baris berbeda</span><b>${jml(beda.length)} dari ${jml(B.length)}</b><small>${beda.length?jml(beda.filter(b=>b.jelas).length)+' terjelaskan nota retur':'semua sama dengan Coretax'}</small></div></div>`;
+    const catatan=beda.some(b=>b.jelas)?`<p class="kecil"><b>YA*</b> = beda dengan dashboard tetapi terjelaskan: nota retur yang sudah dibuat di Coretax NDS masa ${esc(namaMasa(M))} (${rp(nr)}, lihat EKUALISASI &gt; Ekualisasi PPN &gt; Ekualisasi Nota Retur) mengurangi PPN masukan di SPT. Setor sesuai angka Coretax.</p>`:'';
+    return ket+kotak+bungkusTabel('SPT Masa PPN '+namaMasa(M)+' · dashboard vs Coretax',`<table class="rfp ejb spt-bayar">${head}<tbody>${rows}</tbody></table>`)+catatan+tDaftar;
+  },
+  _jalurSptBayar() {
+    const X=this._sptBayar(), M=periodePilihan;
+    if(!X)return kosong('Jalur SPT Menunggu Pembayaran belum tersedia.');
+    const {ppn,L,st,I,B}=X, b=k=>B.find(x=>x.k===k), ok=k=>{const x=b(k);return !!x&&(x.sama||!!x.jelas);};
+    const tx=k=>{const x=b(k);return !x?'belum bisa dibandingkan':x.sama?'sama':x.jelas?'beda '+rp(x.sel)+', terjelaskan nota retur':'beda '+rp(x.sel);};
+    const Lg=[
+      ['SPT Masa PPN '+namaMasa(M)+' selesai diisi di Coretax (status Menunggu Pembayaran)',!!ppn,ppn?(ppn.menunggu?'menunggu pembayaran, jatuh tempo '+tglR(ppn.jatuh_tempo):'sudah tidak di daftar (dibayar/dilaporkan)'):'belum ada di daftar SPT Menunggu Pembayaran','!Admin pajak NDS mengisi konsep SPT di Coretax'],
+      ['Kertas kerja BOT LAPOR PAJAK tersedia',!!L,L?'ada':'belum ada',null],
+      ['PPN keluaran sama dengan SPT Coretax',ok('keluaran'),tx('keluaran'),'!Periksa lampiran digunggung (kartu Setor dan lapor)'],
+      ['PPN masukan sama dengan SPT Coretax',ok('masukan'),tx('masukan'),'!Periksa faktur pajak masukan dan nota retur di Coretax NDS'],
+      ['Kurang bayar sama dengan SPT Coretax',ok('kb'),tx('kb'),'!Ikuti angka Coretax'],
+      ['PPN disetor sesuai SPT Coretax',!!st&&/SUDAH/.test(st.status_bayar||''),st?(st.status_bayar||'-')+(I?', patokan '+rp(I.kurang_bayar):''):'status belum terbaca','!Admin NDS membuat kode billing dan menyetor'],
+      ['SPT dilaporkan',!!st&&/SUDAH/.test(st.status_lapor||''),st?(st.status_lapor||'-'):'status belum terbaca','!Admin NDS melaporkan SPT sesudah setor']
+    ];
+    return this._jalurUmum(Lg,'SPT Masa PPN NDS '+esc(namaMasa(M))+': isi SPT Menunggu Pembayaran di Coretax dibandingkan dengan hitungan dashboard, lalu setor dan lapor.');
   },
   pajak_nota_retur(){
     const N=this._notaRetur(); if(!N)return kosong('Data nota retur belum tersedia: hasil BOT LAPOR PAJAK NDS (control Svarna) belum terbaca.');
