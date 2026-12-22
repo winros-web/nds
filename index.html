@@ -2988,7 +2988,7 @@ const HALAMAN = {
     const toko={}, tind={}, A={}, K={};
     (C.rumah_retur?.baris||[]).forEach(b=>{toko[b.pesanan]=b.toko;});
     (C.masa||[]).forEach(m=>{(m.coretax_tindakan?.rinci_nr||[]).forEach(x=>{tind[x.retur||x.pesanan]=x.tindakan;});
-      (m.retur?.rinci||[]).forEach(x=>{if(x.nds&&/^PRT\./.test(x.nds.nomor||'')){toko[x.pesanan]=toko[x.pesanan]||x.toko;(A[x.pesanan]=A[x.pesanan]||[]).push(x.nds);}});});
+      (m.retur?.rinci||[]).forEach(x=>{if(x.nds&&x.nds.nomor){/* nomor PRT.<pesanan> atau nomor nota retur Coretax RET... (22 Des 2026) */toko[x.pesanan]=toko[x.pesanan]||x.toko;(A[x.pesanan]=A[x.pesanan]||[]).push(x.nds);}});});
     semua.filter(n=>!batal(n)&&n.pesanan).forEach(n=>(K[n.pesanan]=K[n.pesanan]||[]).push(n));
     const urut=(a,b)=>String(a.tgl).localeCompare(String(b.tgl))||String(a.nomor).localeCompare(String(b.nomor));
     const R=[];
