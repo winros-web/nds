@@ -1244,7 +1244,7 @@ const jml = n => Math.round(n || 0).toLocaleString("id-ID");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const NAMA_BULAN = {"01":"Jan","02":"Feb","03":"Mar","04":"Apr","05":"Mei","06":"Jun","07":"Jul","08":"Agu","09":"Sep","10":"Okt","11":"Nov","12":"Des"};
 const bln = b => b ? NAMA_BULAN[b.slice(5,7)] + " " + b.slice(0,4) : "-";
-let DATA = null, MENU = "alur_svnds";
+let DATA = null, MENU = "beranda";
 
 async function api(jalur, opsi = {}) {
   const t = localStorage.getItem(KUNCI);
@@ -1310,7 +1310,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_bpe:'receipt',pajak_nota_retur:'receipt',pajak_spt_bayar:'landmark',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', tagihan_beli:'wallet', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', ekual_pph21:'scale', ekual_pph42:'scale', pickup_tanpa_scan:'truck'};
+const ikonMenu = {beranda:'layout-dashboard', laba_rugi:'scale', uang_belum_cair:'wallet', kas_bank:'landmark', laba_produk:'shopping-bag', keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_bpe:'receipt',pajak_nota_retur:'receipt',pajak_spt_bayar:'landmark',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', tagihan_beli:'wallet', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', ekual_pph21:'scale', ekual_pph42:'scale', pickup_tanpa_scan:'truck'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1339,7 +1339,7 @@ function menuAktif(){
   const [id, ...sisa]=location.hash.slice(1).split('=');
   const [sub='',bag='']=sisa.join('=').split('~');
   try {SUBHAL=decodeURIComponent(sub);bagianRute=decodeURIComponent(bag);}catch{SUBHAL='';bagianRute='';}
-  return Object.hasOwn(JUDUL_NDS,id)?id:'alur_svnds';
+  return Object.hasOwn(JUDUL_NDS,id)?id:'beranda';
 }
 let periodePilihan='', ringkasTertutup=false;
 try {
@@ -1528,7 +1528,9 @@ function daftarPeriode() {
   return [...mas].filter(validMasa).sort();
 }
 const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di atas, semua modul sebelumnya di MODUL LAMA */
+  ['BERANDA',['beranda']],  /* developer 23 Des 2026: 5 kartu baru = Beranda + modul KEUANGAN */
   ['KEPUTUSAN',['keputusan']],  /* developer 16 Des 2026: Keputusan jadi modul sendiri, paling atas */
+  ['KEUANGAN',['laba_rugi','uang_belum_cair','kas_bank','laba_produk']],
   ['MONITOR',['monitor_retur','pickup_wms','pickup_tanpa_scan','control','bot']],
   ['PENJUALAN',['rincian_jual','ringkas_jual','rretur_jual']],
   ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','tagihan_beli']],
@@ -1539,6 +1541,7 @@ const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di at
   ['MODUL LAMA',['alur_svnds','mapping','audit','eksekutor','jalur']]
 ];
 const JUDUL_NDS={
+  beranda:'Perlu Tindakan Hari Ini',laba_rugi:'Laba Rugi per Toko',uang_belum_cair:'Uang Belum Cair Shopee',kas_bank:'Kas dan Bank',laba_produk:'Laba per Produk',
   ringkasan:'Ringkasan Ekualisasi',jalur:'Jalur penyelesaian',
   mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
 
@@ -1547,8 +1550,8 @@ const JUDUL_NDS={
   keputusan:'Keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',bot:'Status bot'
 };
 /* tab Jalur Penyelesaian untuk modul yang belum punya sendiri (developer 16 Des 2026): menu -> [ikon tab utama, fungsi jalur] */
-const JALUR_MODUL={pickup_wms:['truck','_jalurPickupWms'],control:['truck','_jalurControl'],bot:['cpu','_jalurBot'],keputusan:['list-checks','_jalurKeputusan'],ringkasan:['scale','_jalurRingkasan'],pajak_status:['landmark','_jalurPajakStatus'],pajak_spt:['sheet','_jalurPajakBukti'],pajak_bpe:['sheet','_jalurPajakBukti'],pajak_nota_retur:['receipt','_jalurNotaRetur'],pajak_spt_bayar:['landmark','_jalurSptBayar'],alur_svnds:['activity','_jalurAlur'],mapping:['scale','_jalurMapping'],audit:['list-checks','_jalurAudit'],eksekutor:['activity','_jalurEksekutor']};
-const LAPORAN_TERKINI=new Set(['audit','eksekutor','bot','pajak_spt','pickup_wms']);
+const JALUR_MODUL={beranda:['layout-dashboard','_jalurBeranda'],laba_rugi:['scale','_jalurLabaRugi'],uang_belum_cair:['wallet','_jalurUangCair'],kas_bank:['landmark','_jalurKasBank'],laba_produk:['shopping-bag','_jalurLabaProduk'],pickup_wms:['truck','_jalurPickupWms'],control:['truck','_jalurControl'],bot:['cpu','_jalurBot'],keputusan:['list-checks','_jalurKeputusan'],ringkasan:['scale','_jalurRingkasan'],pajak_status:['landmark','_jalurPajakStatus'],pajak_spt:['sheet','_jalurPajakBukti'],pajak_bpe:['sheet','_jalurPajakBukti'],pajak_nota_retur:['receipt','_jalurNotaRetur'],pajak_spt_bayar:['landmark','_jalurSptBayar'],alur_svnds:['activity','_jalurAlur'],mapping:['scale','_jalurMapping'],audit:['list-checks','_jalurAudit'],eksekutor:['activity','_jalurEksekutor']};
+const LAPORAN_TERKINI=new Set(['beranda','uang_belum_cair','kas_bank','audit','eksekutor','bot','pajak_spt','pickup_wms']);
 const REKON=new Set(['pajak_ekualisasi']);
 const metrikBulanan={jual:['Penjualan','jual','total'],terima:['Penerimaan','terima','total'],faktur:['Faktur penjualan','jual','n']};
 let metrikAktif='jual';
@@ -1574,7 +1577,7 @@ function totalMetrik(toko,ambil,m,b){
 function gambarNavigasi(){
   const nav=byId('menu');
   if(!nav.childElementCount){
-    nav.innerHTML=GRUP_NDS.map(([judul,items],i)=>`<details class="an-nav"${i<2?' open':''}><summary>${judul}${icon('chevron-down')}</summary><div>${items.map(k=>`<a data-menu="${k}" href="#${k}">${icon(ikonMenu[k]||'wallet')}<span>${JUDUL_NDS[k]}</span>${k==='keputusan'?'<b id="lencanaKeputusan" hidden></b>':''}</a>`).join('')}</div></details>`).join('');
+    nav.innerHTML=GRUP_NDS.map(([judul,items],i)=>`<details class="an-nav"${i<3?' open':''}><summary>${judul}${icon('chevron-down')}</summary><div>${items.map(k=>`<a data-menu="${k}" href="#${k}">${icon(ikonMenu[k]||'wallet')}<span>${JUDUL_NDS[k]}</span>${k==='keputusan'?'<b id="lencanaKeputusan" hidden></b>':''}</a>`).join('')}</div></details>`).join('');
     nav.addEventListener('click',e=>{if(e.target.closest('a'))byId('menuToggle').setAttribute('aria-expanded','false');});
   }
   for(const a of nav.querySelectorAll('a[data-menu]')){
@@ -3654,6 +3657,159 @@ const HALAMAN = {
     const tunggu=(C.rumah_retur?.baris||[]).filter(b=>b.rumah==='retur_jual');
     return {R,batal,tunggu,C,berkas:C.rumah_retur?.berkas_nota_retur,ada:(DATA.nota_retur_coretax||[])};
   },
+  /* ===== KEUANGAN + BERANDA (developer 23 Des 2026: "buatkan tambahan 5 kartu yg belum ada di menu") =====
+     Data: DATA.keuangan (uang_untung.py) = jurnal Accurate NDS per toko, piutang per faktur + status pesanan Shopee,
+     saldo buku vs saldo asli, dan jurnal per pesanan yang dibagi ke barang di fakturnya. Hanya membaca. */
+  _KT:['KAZERA','STAR','WINSTON','OK'],
+  _uWkt(v){return v?new Date(v).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB':'-';},
+  _uHari(){return new Date(DATA.dibuat||Date.now()).toLocaleDateString('sv-SE',{timeZone:'Asia/Jakarta'});},
+  _lrHitung(M=periodePilihan) {
+    const B=DATA.keuangan?.laba_rugi?.[M]; if(!B)return null;
+    const T=[...this._KT,'UMUM'], nol=()=>Object.fromEntries([...T,'TOTAL'].map(t=>[t,0]));
+    const G={}; for(const g of ['jual','hpp','mp','iklan','umum','lain_masuk','lain_keluar'])G[g]={...nol(),akun:[]};
+    for(const b of B){const g=G[b.g], a={...nol(),no:b.no,nama:b.nama};
+      for(const t of T){const v=b.t[t]||0;a[t]+=v;a.TOTAL+=v;g[t]+=v;g.TOTAL+=v;} g.akun.push(a);}
+    const kotor=nol(), bersih=nol();
+    for(const t of [...T,'TOTAL']){kotor[t]=G.jual[t]+G.hpp[t];bersih[t]=Object.values(G).reduce((s,g)=>s+g[t],0);}
+    const X=(DATA.keuangan.belum_cair||[]).filter(x=>x.t.slice(0,7)===M), hid=X.filter(x=>x.e>0&&!/DIBATALKAN|RETUR/.test(x.st));
+    const kira=nol(); for(const x of hid){const v=Math.max(0,x.s-x.e);if(x.k in kira)kira[x.k]+=v;kira.TOTAL+=v;}
+    /* laba menurut laporan Laba Rugi Accurate (BOT LAPORAN KEUANGAN) */
+    const A=(DATA.audit?.laporan_keuangan?.per_akun?.[M]?.akun||[]).filter(a=>a.laporan==='LABA RUGI');
+    const resmi=A.length?A.reduce((s,a)=>s+(/REVENUE|INCOME/.test(a.tipe)?1:-1)*(Number(a.lk)||0),0):null;
+    return {G,T,kotor,bersih,kira,nBelum:X.length,sBelum:X.reduce((s,x)=>s+x.s,0),resmi};
+  },
+  laba_rugi() {
+    const H=this._lrHitung(), M=periodePilihan; if(!H)return kosong('Laba rugi '+namaMasa(M)+' belum tersedia.');
+    const {G,T,kotor,bersih,kira,nBelum,sBelum,resmi}=H, K=[...T,'TOTAL'], kr=' style="text-align:left"';
+    const a=v=>Math.round(v)?jml(v):'—', pj=G.jual.TOTAL, ps=v=>{if(!pj)return '—';const n=Math.round(v*1000/pj)/10;return (n||0).toLocaleString('id-ID')+'%';};
+    const sel=(o,t)=>`<td${o[t]<0&&(o===bersih||o===kotor)?' class="uu-rugi"':''}>${a(o[t])}</td>`;
+    const br=(nm,o,kls='')=>`<tr${kls?` class="${kls}"`:''}><th scope="row"${kr}>${esc(nm)}</th>${K.map(t=>sel(o,t)).join('')}<td>${ps(o.TOTAL)}</td></tr>`;
+    const grup=(nm,g)=>G[g].akun.length?br(nm,G[g],'uu-grup')+(G[g].akun.length>1||g==='umum'?G[g].akun.map(x=>br(x.no+' '+x.nama,x,'uu-akun')).join(''):''):'';
+    const tabel=`<table class="rfp uu-lr">${kepala(['Uraian',...K.map(t=>t==='UMUM'?'Umum (tanpa toko)':t==='TOTAL'?'Jumlah':t),'% dari penjualan'])}<tbody>`+
+      grup('Penjualan sesudah retur (tanpa PPN)','jual')+grup('Harga pokok penjualan','hpp')+br('LABA KOTOR',kotor,'baris-jumlah')+
+      grup('Biaya Shopee','mp')+grup('Iklan (top-up saldo iklan)','iklan')+grup('Biaya umum','umum')+grup('Pendapatan lain','lain_masuk')+grup('Biaya lain','lain_keluar')+
+      br('LABA BERSIH',bersih,'baris-jumlah')+
+      (kira.TOTAL?br('Perkiraan biaya Shopee yang belum tercatat',Object.fromEntries(K.map(t=>[t,-kira[t]])),'uu-akun')+br('PERKIRAAN LABA BERSIH',Object.fromEntries(K.map(t=>[t,bersih[t]-kira[t]])),'baris-jumlah'):'')+`</tbody></table>`;
+    const urut=this._KT.slice().sort((x,y)=>bersih[y]-bersih[x]), sama=resmi!=null&&Math.abs(resmi-bersih.TOTAL)<=10;
+    const kotak=`<div class="pj-angka rfp-kotak"><div><span>Penjualan sesudah retur</span><b>${rp(pj)}</b><small>tanpa PPN</small></div>`+
+      `<div><span>Laba kotor</span><b>${rp(kotor.TOTAL)}</b><small>${ps(kotor.TOTAL)} dari penjualan</small></div>`+
+      `<div class="${bersih.TOTAL<0?'pj-setor':''}"><span>${bersih.TOTAL<0?'Rugi bersih':'Laba bersih'}</span><b>${rp(bersih.TOTAL)}</b><small>${ps(bersih.TOTAL)} dari penjualan${resmi==null?'':sama?' · sama dengan Accurate':' · beda '+rp(bersih.TOTAL-resmi)+' dengan laporan Accurate terakhir'}</small></div>`+
+      `<div class="${bersih[urut.at(-1)]<0?'pj-setor':''}"><span>Toko terbaik / terendah</span><b>${esc(urut[0])} / ${esc(urut.at(-1))}</b><small>${rp(bersih[urut[0]])} / ${rp(bersih[urut.at(-1)])}</small></div></div>`;
+    return `<p class="kecil">Laba Rugi Accurate NDS ${esc(namaMasa(M))}, dipecah per toko dari jurnal tiap transaksi. Biaya bertanda minus. Biaya tanpa nama toko (gaji, bank, BPJS) masuk kolom Umum. Iklan = top-up saldo iklan termasuk PPN, dicatat saat top-up, bukan saat saldonya terpakai. Data Accurate ${esc(this._uWkt(DATA.keuangan.accurate))}.</p>`+
+      (nBelum?`<p class="kecil"><b>Belum final:</b> ${jml(nBelum)} faktur bulan ini (${rp(sBelum)}) belum cair. Penjualannya sudah dihitung, tetapi biaya Shopee-nya baru dicatat saat cair, perkiraannya ${rp(kira.TOTAL)} menurut rincian pesanan Shopee (termasuk PPh 22 sekitar 0,5%).</p>`:'')+
+      kotak+bungkusTabel('Laba rugi per toko '+namaMasa(M),tabel);
+  },
+  _jalurLabaRugi() {
+    const H=this._lrHitung(), M=periodePilihan; if(!H)return kosong('Jalur Laba Rugi belum tersedia.');
+    const {G,bersih,nBelum,sBelum,resmi}=H, rugi=this._KT.filter(t=>bersih[t]<0), bd=resmi==null?null:bersih.TOTAL-resmi;
+    return this._jalurUmum([
+      ['Laba bersih kartu ini sama dengan Laba Rugi Accurate',bd!=null&&Math.abs(bd)<=10,bd==null?'laporan Accurate belum terbaca':Math.abs(bd)<=10?'sama':'beda '+rp(bd),'!Menunggu putaran Bot Laporan Keuangan berikutnya'],
+      ['Semua faktur bulan ini sudah cair, biaya Shopee tercatat penuh',!nBelum,nBelum?`${jml(nBelum)} faktur ${rp(sBelum)} belum cair`:'semua sudah cair','!Lihat kartu Uang Belum Cair Shopee'],
+      ['Bulan sudah ditutup',M<bulanKini(),M<bulanKini()?'selesai':'bulan berjalan, angka masih bertambah','!Menunggu akhir bulan'],
+      ['Tidak ada toko yang rugi',!rugi.length,rugi.length?rugi.map(t=>`${t} ${rp(bersih[t])} (iklan ${rp(-G.iklan[t])})`).join('; '):'semua toko untung','!Developer meninjau belanja iklan toko tersebut']
+    ],'Laba rugi NDS '+esc(namaMasa(M))+': cocok dengan Accurate, biaya lengkap, lalu toko yang rugi ditinjau.');
+  },
+  _ucKet:{'SUDAH MASUK SALDO, BELUM DICATAT':'Uang sudah masuk Saldo Shopee; bot mencatat Penerimaan','SELESAI, MENUNGGU CAIR':'Menunggu Shopee melepas dana','DALAM PENGIRIMAN':'Menunggu pembeli menerima barang','BELUM DIKIRIM':'Gudang menyerahkan ke jasa kirim','PROSES RETUR':'Menunggu putusan retur Shopee','DIBATALKAN':'Perlu Retur Penjualan, uang tidak akan cair','TIDAK ADA DI DATA SHOPEE':'Periksa nomor pesanan'},
+  uang_belum_cair() {
+    const X=DATA.keuangan?.belum_cair; if(!X)return kosong('Data Uang Belum Cair Shopee belum tersedia.');
+    if(!X.length)return kosong('Semua Faktur Penjualan NDS sudah cair.');
+    const n=(a,k)=>a.reduce((s,x)=>s+(x[k]||0),0), tua=X.filter(x=>x.u>14), a=v=>jml(v), kr=' style="text-align:left;white-space:normal"';
+    const jalan=X.filter(x=>!/DIBATALKAN|RETUR/.test(x.st)), risiko=X.filter(x=>/DIBATALKAN|RETUR/.test(x.st));
+    const kotak=`<div class="pj-angka rfp-kotak"><div><span>Belum cair</span><b>${rp(n(X,'s'))}</b><small>${a(X.length)} faktur, nilai piutang Accurate</small></div>`+
+      `<div><span>Perkiraan uang masuk</span><b>${rp(n(jalan,'e'))}</b><small>sesudah potongan Shopee, tanpa retur dan batal</small></div>`+
+      `<div class="${tua.length?'pj-setor':''}"><span>Lebih dari 14 hari</span><b>${a(tua.length)} faktur</b><small>${rp(n(tua,'s'))}</small></div>`+
+      `<div class="${risiko.length?'pj-setor':''}"><span>Retur atau batal</span><b>${a(risiko.length)} faktur</b><small>${rp(n(risiko,'s'))} mungkin tidak cair</small></div></div>`;
+    const tk=[...this._KT,'UMUM'].map(t=>[t,X.filter(x=>x.k===t)]).filter(([,v])=>v.length), U=[['0–7 hari',x=>x.u<=7],['8–14 hari',x=>x.u>7&&x.u<=14],['15–30 hari',x=>x.u>14&&x.u<=30],['Lebih dari 30 hari',x=>x.u>30]];
+    const bt=(nm,v)=>`<th scope="row">${esc(nm)}</th><td>${a(v.length)}</td>${U.map(([,f])=>`<td>${n(v.filter(f),'s')?a(n(v.filter(f),'s')):'—'}</td>`).join('')}<td><b>${a(n(v,'s'))}</b></td>`;
+    const tToko=bungkusTabel('Per toko dan umur faktur',`<table class="rfp">${kepala(['Toko','Faktur',...U.map(u=>u[0]),'Jumlah belum cair'])}<tbody>${tk.map(([t,v])=>`<tr>${bt(t,v)}</tr>`).join('')}</tbody><tfoot><tr>${bt('Jumlah',X)}</tr></tfoot></table>`);
+    const S=[...new Set(X.map(x=>x.st))].sort((p,q)=>X.filter(x=>x.st===q).length-X.filter(x=>x.st===p).length);
+    const tSt=bungkusTabel('Per keadaan pesanan',`<table class="rfp">${kepala(['Keadaan di Shopee','Faktur','Nilai faktur','Perkiraan cair','Yang ditunggu'])}<tbody>${S.map(s=>{const v=X.filter(x=>x.st===s);return `<tr><th scope="row">${esc(s)}</th><td>${a(v.length)}</td><td>${a(n(v,'s'))}</td><td>${a(n(v,'e'))}</td><td${kr}>${esc(this._ucKet[s]||'-')}</td></tr>`;}).join('')}</tbody></table>`);
+    const opsi=v=>v.map(x=>`<option>${esc(x)}</option>`).join('');
+    const daftar=`<div class="rfp-blok" data-batas="100"><div class="rfp-saring"><label>Nomor pesanan<input data-rfp="p" type="search" placeholder="Cari nomor"></label><label>Toko<select data-rfp="c"><option value="">Semua</option>${opsi(tk.map(t=>t[0]))}</select></label><label>Keadaan<select data-rfp="ds"><option value="">Semua</option>${opsi(S)}</select></label></div><p class="kecil rfp-jumlah">${a(X.length)} dari ${a(X.length)} faktur, umur tertua di atas</p>`+
+      bungkusTabel('Daftar faktur belum cair',`<table class="rfp">${kepala(['No','Nomor faktur / pesanan','Toko','Tanggal faktur','Umur','Nilai faktur','Perkiraan cair','Keadaan'])}<tbody>${X.map((x,i)=>`<tr data-p="${esc(x.p.toLowerCase())}" data-c="${esc(x.k)}" data-ds="${esc(x.st.toLowerCase())}" data-v="${x.s},${x.e}"><td>${a(i+1)}</td><th scope="row" class="utuh">${esc(x.p)}</th><td>${esc(x.k)}</td><td class="utuh">${esc(tglR(x.t))}</td><td>${x.u==null?'—':a(x.u)+' hari'}</td><td>${a(x.s)}</td><td>${x.e?a(x.e):'—'}</td><td><span class="pil ${/PENGIRIMAN|MENUNGGU CAIR/.test(x.st)&&!(x.u>14)?'':'peringatan'}"><i></i>${esc(x.st)}</span>${x.r?`<br><small>${esc(x.r)}</small>`:''}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row" colspan="5">Jumlah</th><td data-tot="0"></td><td data-tot="1"></td><td></td></tr></tfoot></table>`)+`</div>`;
+    return `<p class="kecil">Faktur Penjualan NDS yang belum lunas di Accurate (semua bulan), dicocokkan dengan keadaan pesanannya di Shopee. Perkiraan cair = rincian penghasilan pesanan dari Shopee. Data Accurate ${esc(this._uWkt(DATA.keuangan.accurate))}.</p>`+kotak+tToko+tSt+daftar;
+  },
+  _jalurUangCair() {
+    const X=DATA.keuangan?.belum_cair; if(!X)return kosong('Jalur Uang Belum Cair belum tersedia.');
+    const c=s=>X.filter(x=>x.st===s), k=v=>v.length?`${jml(v.length)} faktur ${rp(v.reduce((s,x)=>s+x.s,0))}`:'tidak ada', tua=X.filter(x=>x.u>14);
+    const L=[['SUDAH MASUK SALDO, BELUM DICATAT','Uang yang sudah masuk Saldo Shopee sudah dicatat sebagai Penerimaan','!Bot Toko NDS mencatat di putaran berikutnya'],['DIBATALKAN','Pesanan batal sudah dibuatkan Retur Penjualan','!Agen retur NDS memeriksa syarat retur'],['PROSES RETUR','Pesanan yang diretur sudah diputus Shopee','!Menunggu putusan Shopee'],['TIDAK ADA DI DATA SHOPEE','Semua faktur punya pesanan di Shopee','!BEN memeriksa nomor pesanan']].map(([s,t,b])=>[t,!c(s).length,k(c(s)),b]);
+    L.push(['Tidak ada faktur belum cair lebih dari 14 hari',!tua.length,k(tua),'!Dilacak per pesanan, lihat daftar faktur']);
+    return this._jalurUmum(L,'Dari faktur sampai uang masuk Saldo Shopee dan tercatat di Accurate NDS.');
+  },
+  _kasHitung(){return (DATA.keuangan?.kas||[]).map(x=>({...x,sel:x.asli==null?null:x.buku_per-x.asli}));},
+  kas_bank() {
+    const R=this._kasHitung(); if(!R.length)return kosong('Data Kas dan Bank belum tersedia.');
+    const a=v=>v==null?'—':jml(v), J=f=>R.filter(f).reduce((s,x)=>s+x.buku,0), sh=x=>/^1102/.test(x.no), kr=' style="text-align:left;white-space:normal"';
+    const per=x=>!x.per?'—':x.per.length>10?this._uWkt(x.per):tglR(x.per), beda=R.filter(x=>x.sel);
+    const kotak=`<div class="pj-angka rfp-kotak"><div><span>Jumlah kas dan bank</span><b>${rp(J(()=>true))}</b><small>menurut Accurate NDS</small></div>${R.filter(x=>!sh(x)).map(x=>`<div><span>${esc(x.nama)}</span><b>${rp(x.buku)}</b><small>${x.asli==null?'belum ada pembanding':(x.sel?'beda '+rp(x.sel)+' per ':'cocok sampai ')+esc(per(x))}</small></div>`).join('')}<div class="${R.some(x=>sh(x)&&x.sel)?'pj-setor':''}"><span>Saldo Shopee 4 toko</span><b>${rp(J(sh))}</b><small>saldo asli ${rp(R.filter(sh).reduce((s,x)=>s+(x.asli||0),0))}</small></div></div>`;
+    const st=x=>x.sel==null?'<span class="pil peringatan"><i></i>TANPA PEMBANDING</span>':x.sel?'<span class="pil peringatan"><i></i>BEDA</span>':'<span class="pil"><i></i>SAMA</span>';
+    const t1=bungkusTabel('Saldo buku dan saldo asli',`<table class="rfp">${kepala(['Akun','Nama','Saldo Accurate sekarang','Pembanding','Data pembanding per','Saldo Accurate yang dibandingkan','Saldo asli','Selisih','Status'])}<tbody>${R.map(x=>`<tr><td>${esc(x.no)}</td><th scope="row">${esc(x.nama)}</th><td${x.buku<0?' class="uu-rugi"':''}><b>${a(x.buku)}</b></td><td${kr}>${esc(x.banding||'Belum ada hitung fisik kas')}</td><td class="utuh">${esc(per(x))}</td><td>${a(x.buku_per)}</td><td>${a(x.asli)}</td><td${x.sel?' class="uu-rugi"':''}>${a(x.sel)}</td><td>${st(x)}</td></tr>`).join('')}</tbody></table>`,'Saldo asli Shopee = saldo awal 31 Oktober 2026 ditambah semua mutasi Saldo Penjual sejak 1 November. Accurate dan Shopee ditarik pada jam berbeda, jadi selisih bisa berasal dari transaksi di antara kedua tarikan.');
+    const bl=[...new Set(R.flatMap(x=>Object.keys(x.bulan)))].sort();
+    const t2=bungkusTabel('Uang masuk dan keluar per bulan',`<table class="rfp">${kepala(['Nama',...bl.flatMap(b=>['Masuk '+namaMasa(b),'Keluar '+namaMasa(b)])])}<tbody>${R.map(x=>`<tr><th scope="row">${esc(x.nama)}</th>${bl.map(b=>`<td>${a(x.bulan[b]?.[0]??0)}</td><td>${a(x.bulan[b]?.[1]??0)}</td>`).join('')}</tr>`).join('')}</tbody></table>`,'Termasuk saldo awal dan pindah dana antar akun, jadi bukan pendapatan.');
+    return `<p class="kecil">Posisi kas dan bank NDS menurut Accurate, dibandingkan dengan saldo asli yang bisa dibaca bot. Data Accurate ${esc(this._uWkt(DATA.keuangan.accurate))}.</p>`+kotak+t1+t2;
+  },
+  _jalurKasBank() {
+    const R=this._kasHitung(); if(!R.length)return kosong('Jalur Kas dan Bank belum tersedia.');
+    const H=this._uHari(), umur=x=>x.per?Math.floor((Date.parse(H)-Date.parse(x.per.slice(0,10)))/864e5):null;
+    const L=R.map(x=>x.asli==null?[x.nama+' sudah dihitung fisik',false,'saldo buku '+rp(x.buku)+', belum ada hitung fisik','!Perlu berita acara hitung kas']:[x.nama+' sama dengan '+x.banding,!x.sel,x.sel?'beda '+rp(x.sel):'sama per '+tglR(x.per),'!Bot Toko NDS mencatat transaksi yang belum masuk']);
+    for(const x of R.filter(x=>x.no==='110102'&&x.per))L.push(['Rekening koran BCA diperbarui (paling lama 3 hari)',umur(x)<=3,'terakhir '+tglR(x.per)+', '+jml(umur(x))+' hari lalu','!Unggah rekening koran BCA terbaru']);
+    return this._jalurUmum(L,'Setiap saldo di Accurate harus sama dengan uang aslinya.');
+  },
+  _lpHitung(){const P=DATA.keuangan?.produk?.[periodePilihan];return P?P.map(p=>({...p,l:p.o-p.h-p.b})).sort((x,y)=>(y.q>0)-(x.q>0)||x.l-y.l):null;},
+  laba_produk() {
+    const P=this._lpHitung(), M=periodePilihan; if(!P||!P.length)return kosong('Laba per Produk '+namaMasa(M)+' belum tersedia.');
+    const n=(v,k)=>v.reduce((s,x)=>s+(x[k]||0),0), a=v=>jml(v), D=P.filter(p=>p.q), rugi=D.filter(p=>p.l<0), untung=D.filter(p=>p.l>0), best=D[D.length-1];
+    const m=p=>p.o>0?(p.l*100/p.o).toLocaleString('id-ID',{maximumFractionDigits:1})+'%':'—', st=p=>!p.q?'BELUM CAIR':p.l<0?'RUGI':p.l>0?'UNTUNG':'IMPAS', J=this._lrHitung(), z=(p,v)=>p.q?a(v):'—';
+    const kotak=`<div class="pj-angka rfp-kotak"><div><span>Laba barang</span><b>${rp(n(D,'l'))}</b><small>sebelum iklan dan biaya umum</small></div><div><span>Barang untung</span><b>${a(untung.length)}</b><small>${rp(n(untung,'l'))}</small></div>`+
+      `<div class="${rugi.length?'pj-setor':''}"><span>Barang rugi</span><b>${a(rugi.length)}</b><small>${rp(n(rugi,'l'))}</small></div><div><span>Laba terbesar</span><b>${best&&best.l>0?esc(best.c):'—'}</b><small>${best&&best.l>0?esc(best.k)+' '+rp(best.l):'belum ada'}</small></div></div>`;
+    const tk=this._KT.filter(t=>P.some(p=>p.k===t)), opsi=v=>v.map(x=>`<option>${x}</option>`).join('');
+    return `<p class="kecil">Laba tiap barang dari faktur ${esc(namaMasa(M))} yang sudah selesai (cair atau diretur): penjualan tanpa PPN sesudah retur, dikurangi harga pokok dan biaya Shopee per pesanan. Pesanan berisi beberapa barang dibagi menurut nilainya. Iklan${J?' ('+rp(-J.G.iklan.TOTAL)+' bulan ini)':''} tidak dibagi per barang karena Accurate mencatatnya per toko. Barang rugi di atas.</p>`+kotak+
+      `<div class="rfp-blok" data-batas="100"><div class="rfp-saring"><label>Barang<input data-rfp="p" type="search" placeholder="Cari kode atau nama"></label><label>Toko<select data-rfp="c"><option value="">Semua</option>${opsi(tk)}</select></label><label>Hasil<select data-rfp="ds"><option value="">Semua</option>${opsi(['RUGI','UNTUNG','IMPAS','BELUM CAIR'])}</select></label></div><p class="kecil rfp-jumlah">${a(P.length)} dari ${a(P.length)} barang per toko</p>`+
+      bungkusTabel('Laba per produk '+namaMasa(M),`<table class="rfp">${kepala(['No','Kode','Nama barang','Toko','Hasil','Qty selesai','Penjualan','Harga pokok','Biaya Shopee','Laba','Laba %','Belum cair'])}<tbody>${P.map((p,i)=>`<tr data-p="${esc((p.c+' '+p.n).toLowerCase())}" data-c="${esc(p.k)}" data-ds="${st(p).toLowerCase()}" data-v="${[p.q,p.o,p.h,p.b,p.l,p.qb].join(',')}"><td>${a(i+1)}</td><th scope="row">${esc(p.c)}</th><td style="text-align:left;white-space:normal">${esc(p.n.endsWith(' '+p.c)?p.n.slice(0,-p.c.length-1):p.n)}</td><td>${esc(p.k)}</td><td><span class="pil ${{UNTUNG:'',RUGI:'buruk'}[st(p)]??'netral'}"><i></i>${st(p)}</span></td><td>${z(p,p.q)}${p.r?`<br><small>${a(p.r)} diretur</small>`:''}</td><td>${z(p,p.o)}</td><td>${z(p,p.h)}</td><td>${z(p,p.b)}</td><td${p.l<0?' class="uu-rugi"':''}><b>${z(p,p.l)}</b></td><td>${m(p)}</td><td>${p.qb?a(p.qb):'—'}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row" colspan="5">Jumlah</th>${[0,1,2,3,4].map(i=>`<td data-tot="${i}"></td>`).join('')}<td></td><td data-tot="5"></td></tr></tfoot></table>`)+`</div>`;
+  },
+  _jalurLabaProduk() {
+    const P=this._lpHitung(); if(!P||!P.length)return kosong('Jalur Laba per Produk belum tersedia.');
+    const rugi=P.filter(p=>p.q&&p.l<0), rj=rugi.filter(p=>!p.r), qb=P.reduce((s,p)=>s+p.qb,0), s=v=>rp(v.reduce((t,p)=>t+p.l,0));
+    return this._jalurUmum([
+      ['Semua pesanan bulan ini sudah cair',!qb,qb?jml(qb)+' barang belum cair, labanya belum dihitung':'semua sudah cair','!Lihat kartu Uang Belum Cair Shopee'],
+      ['Tidak ada barang rugi tanpa retur (harga jual kurang dari pokok dan biaya)',!rj.length,rj.length?`${jml(rj.length)} barang, ${s(rj)}: ${rj.slice(0,5).map(p=>p.c+' '+p.k).join(', ')}${rj.length>5?', dan lainnya':''}`:'tidak ada','!Developer meninjau harga jual atau voucher'],
+      ['Tidak ada barang rugi karena retur',rugi.length===rj.length,rugi.length>rj.length?`${jml(rugi.length-rj.length)} barang`:'tidak ada','!Agen retur NDS memeriksa penyebab retur']
+    ],'Barang yang rugi di '+esc(namaMasa(periodePilihan))+' ditinjau harga, voucher, dan returnya.');
+  },
+  /* BERANDA: semua hal yang perlu ditindak orang, dikumpulkan dari modul lain. t: 1 = mendesak, 2 = perlu dikerjakan */
+  _berandaIsi() {
+    const H=this._uHari(), sisa=t=>Math.round((Date.parse(String(t).slice(0,10))-Date.parse(H))/864e5), hr=n=>n<0?jml(-n)+' hari lewat':n===0?'hari ini':jml(n)+' hari lagi', R=[];
+    const tb=(t,bagian,judul,ket,batas,href)=>R.push({t,bagian,judul,ket,batas,href});
+    for(const b of DATA.kesehatan?.butir||[])if(!['SEHAT','PERHATIAN'].includes(b.status)){const w=(b.rincian||[]).find(x=>/sisa \d+ hari/.test(x))||'';tb(1,'Sistem',b.tindakan_developer||b.alasan||b.nama,b.nama,(w.match(/sisa \d+ hari/)||['segera'])[0],'#bot');};
+    for(const s of DATA.spt_menunggu?.spt||[])if(s.menunggu){const n=sisa(s.jatuh_tempo);tb(n<=7?1:2,'Pajak',`Bayar ${s.kode.startsWith('VAT')?'SPT Masa PPN':'SPT '+s.kode} ${namaMasa(s.masa)}`,s.isi?.kurang_bayar!=null?'Kurang bayar '+rp(s.isi.kurang_bayar):'Nilai belum terbaca',tglR(s.jatuh_tempo)+' ('+hr(n)+')','#pajak_spt_bayar='+s.masa);}
+    for(const k of DATA.keputusan?.butir||[])if((k.status||'menunggu')==='menunggu')tb(2,'Keputusan',k.judul,'Diajukan '+tglR(k.tanggal),'menunggu keputusan',linkPutusan(k.id));
+    const X=DATA.keuangan?.belum_cair||[], s=v=>rp(v.reduce((t,x)=>t+x.s,0)), tua=X.filter(x=>x.u>14), btl=X.filter(x=>x.st==='DIBATALKAN');
+    if(tua.length)tb(2,'Uang',`${jml(tua.length)} faktur belum cair lebih dari 14 hari`,s(tua),'telusuri per pesanan','#uang_belum_cair');
+    if(btl.length)tb(2,'Uang',`${jml(btl.length)} pesanan batal masih tercatat sebagai piutang`,s(btl)+', perlu Retur Penjualan','proses retur','#uang_belum_cair');
+    for(const k of this._kasHitung()){const n=k.per?-sisa(k.per):0;if(k.no==='110102'&&n>3)tb(2,'Uang','Rekening koran BCA perlu diperbarui','Data terakhir '+tglR(k.per)+', saldo sesudahnya belum bisa dicocokkan',jml(n)+' hari lalu','#kas_bank');}
+    const M=H.slice(0,7), L=this._lrHitung(M);
+    if(L&&L.bersih.TOTAL<0)tb(2,'Untung',`${namaMasa(M)} sementara rugi ${rp(-L.bersih.TOTAL)}`,`Laba kotor ${rp(L.kotor.TOTAL)}, biaya Shopee ${rp(-L.G.mp.TOTAL)}, iklan ${rp(-L.G.iklan.TOTAL)}`,'bulan berjalan','#laba_rugi='+M);
+    const pk=(DATA.pickup_wms?.baris||[]).filter(x=>x.umur>7);
+    if(pk.length)tb(2,'Gudang',`${jml(pk.length)} pesanan tanpa pickup WMS lebih dari 7 hari`,Object.entries(pk.reduce((o,x)=>(o[x.gudang]=(o[x.gudang]||0)+1,o),{})).sort((p,q)=>q[1]-p[1]).map(([g,n])=>g+' '+jml(n)).join(', '),'pickup susulan','#pickup_wms');
+    if((DATA.galat||[]).length)tb(1,'Sistem','Sebagian data dashboard gagal disusun',DATA.galat.join(' · ').slice(0,200),'segera','#bot');
+    return R.sort((x,y)=>x.t-y.t);
+  },
+  beranda() {
+    const R=this._berandaIsi(), M=this._uHari().slice(0,7), L=this._lrHitung(M), X=DATA.keuangan?.belum_cair||[], K=this._kasHitung(), g=R.filter(x=>x.t===1);
+    const kr=' style="text-align:left;white-space:normal"';
+    const kotak=`<div class="pj-angka rfp-kotak uu-beranda">`+
+      `<div class="${g.length?'pj-setor':''}"><span>Mendesak</span><b>${jml(g.length)}</b><small>${jml(R.length-g.length)} lainnya perlu dikerjakan</small></div>`+
+      (L?`<div class="${L.bersih.TOTAL<0?'pj-setor':''}"><span>${L.bersih.TOTAL<0?'Rugi':'Laba'} bersih ${esc(namaMasa(M))}</span><b>${rp(L.bersih.TOTAL)}</b><small><a href="#laba_rugi=${M}">Laba Rugi per Toko</a></small></div>`:'')+
+      `<div><span>Uang belum cair</span><b>${rp(X.reduce((s,x)=>s+x.s,0))}</b><small><a href="#uang_belum_cair">${jml(X.length)} faktur</a></small></div>`+
+      `<div><span>Kas dan bank</span><b>${rp(K.reduce((s,x)=>s+x.buku,0))}</b><small><a href="#kas_bank">menurut Accurate</a></small></div></div>`;
+    if(!R.length)return kotak+kosong('Tidak ada yang perlu ditindak saat ini.');
+    return `<p class="kecil uu-ket">Semua hal yang menunggu tindakan orang, dikumpulkan dari seluruh modul. Data disusun ${esc(this._uWkt(DATA.dibuat))}.</p>`+kotak+
+      bungkusTabel('Perlu tindakan hari ini',`<table class="rfp uu-tindak">${kepala(['No','Tingkat','Bagian','Yang perlu ditindak','Keterangan','Batas','Buka'])}<tbody>${R.map((x,i)=>`<tr><td>${jml(i+1)}</td><td><span class="pil ${x.t===1?'buruk':'peringatan'}"><i></i>${x.t===1?'MENDESAK':'KERJAKAN'}</span></td><td>${esc(x.bagian)}</td><th scope="row"${kr}>${esc(x.judul)}</th><td${kr}>${esc(x.ket)}</td><td>${esc(x.batas)}</td><td><a class="an-buka" href="${esc(x.href)}">Buka</a></td></tr>`).join('')}</tbody></table>`);
+  },
+  _jalurBeranda() {
+    const R=this._berandaIsi();
+    return this._jalurUmum(['Sistem','Pajak','Uang','Untung','Gudang','Keputusan'].map(b=>{const v=R.filter(x=>x.bagian===b);return ['Bagian '+b+' bersih',!v.length,v.length?jml(v.length)+' hal: '+v.map(x=>x.judul).join('; ').slice(0,220):'tidak ada yang menunggu','!Buka dari tab Beranda'];}),'Beranda bersih bila semua bagian tidak punya hal yang menunggu tindakan.');
+  },
   /* PAJAK > SPT Menunggu Pembayaran (developer 22 Des 2026: "modul SPT ini compare sama isi di dalam coretax menunggu
      pembayaran"; patokan = SPT Menunggu Pembayaran Coretax). Coretax: DATA.spt_menunggu (Bot Coretax NDS membuka SPT lewat
      tombol Lihat, hanya melihat; riwayat disimpan supaya SPT yang sudah dibayar tetap terbaca). Dashboard: kertas kerja
@@ -3817,7 +3973,7 @@ document.addEventListener("click", async e => {
   const l = document.createElement("a"); l.href = u; l.download = a.dataset.f.split("/").pop(); l.click(); URL.revokeObjectURL(u);
 });
 
-MENU = (location.hash || "#alur_svnds").slice(1).split("=")[0];
+MENU = (location.hash || "#beranda").slice(1).split("=")[0];
 if (localStorage.getItem(KUNCI)) muat().catch(() => {}); else tampilMasuk();
 setInterval(() => { if (!document.getElementById("isi").hidden) muat().catch(() => {}); }, 5 * 60 * 1000);
 </script>
@@ -5385,6 +5541,32 @@ if(info){new MutationObserver(()=>{if(!info.querySelector(".hd-lalu"))lalu();}).
 @media(max-width:790px){#isi #konten nav.dua-kartu.tiga-kartu.empat-kartu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (max-width: 690px){#isi #konten nav.dua-kartu.tiga-kartu.empat-kartu:has(a[href^="#ekual_ppn="]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 #isi #konten table.nr-ek td.utuh{white-space:nowrap}
+</style>
+<style id="nds-keuangan">
+#isi #konten table.rfp :is(td,th).uu-rugi,#isi #konten table.rfp td.uu-rugi b{color:var(--bad)!important}
+#isi #konten table.uu-lr tr.uu-grup>:is(th,td){font-weight:700}
+#isi #konten table.uu-lr tr.uu-akun>th{padding-left:26px;font-weight:450}
+#isi #konten table.uu-lr :is(tbody th,thead th:first-child){text-align:left!important}
+#isi #konten table.uu-lr tbody td{text-align:right!important;white-space:nowrap}
+#isi #konten table.uu-tindak :is(tbody th,tbody td:nth-child(5)){text-align:left!important;min-width:220px}
+#isi #konten .pj-angka.rfp-kotak>div>b,#isi #konten .pj-angka.rfp-kotak>div>b.nominal{text-align:center!important;justify-content:center;margin-inline:auto}
+@media(max-width:640px){
+#isi #konten .pj-angka.uu-beranda{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#isi #konten .pj-angka.uu-beranda>div{padding:10px 8px}
+#isi #konten .pj-angka.uu-beranda b{font-size:15px!important}
+#isi #konten .uu-ket{display:none}
+#isi #konten .scroll:has(>table.uu-tindak){max-height:none;overflow:visible;border:0}
+#isi #konten table.uu-tindak,#isi #konten table.uu-tindak tbody{display:block;width:100%;min-width:0;border:0}
+#isi #konten table.uu-tindak thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#isi #konten table.uu-tindak tbody tr{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:6px 10px;align-items:center;padding:12px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px}
+#isi #konten table.uu-tindak tbody tr>:is(th,td){display:block;position:static;width:auto;min-width:0;max-width:none;height:auto;padding:0;border:0;background:none!important;text-align:left!important}
+#isi #konten table.uu-tindak tbody tr>:nth-child(1),#isi #konten table.uu-tindak tbody tr>:nth-child(3){display:none}
+#isi #konten table.uu-tindak tbody tr>:nth-child(2){grid-area:1/1;width:max-content!important;min-width:max-content!important;max-width:none!important;overflow:visible}
+#isi #konten table.uu-tindak tbody tr>:nth-child(6){grid-area:1/2;font-size:12px}
+#isi #konten table.uu-tindak tbody tr>:nth-child(7){grid-area:1/3}
+#isi #konten table.uu-tindak tbody tr>:nth-child(4){grid-area:2/1/3/4}
+#isi #konten table.uu-tindak tbody tr>:nth-child(5){grid-area:3/1/4/4;font-size:12.5px;color:var(--muted)}
+}
 </style>
 </body>
 </html>
