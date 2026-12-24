@@ -3670,45 +3670,54 @@ const HALAMAN = {
     const G={}; for(const g of ['jual','hpp','mp','iklan','umum','lain_masuk','lain_keluar'])G[g]={...nol(),akun:[]};
     for(const b of B){const g=G[b.g], a={...nol(),no:b.no,nama:b.nama};
       for(const t of T){const v=b.t[t]||0;a[t]+=v;a.TOTAL+=v;g[t]+=v;g.TOTAL+=v;} g.akun.push(a);}
-    const kotor=nol(), bersih=nol();
-    for(const t of [...T,'TOTAL']){kotor[t]=G.jual[t]+G.hpp[t];bersih[t]=Object.values(G).reduce((s,g)=>s+g[t],0);}
+    /* developer 24 Des 2026: HPP diganti dari kolom HPP Svarna di Tabel HPP (modal sebenarnya), bukan harga beli NDS (harga jual - 35%).
+       Transaksi yang belum ada di Svarna sementara memakai HPP NDS di baris sendiri; selisih retur pembelian (hanya NDS) tidak dihitung. */
+    const hppNds=G.hpp, HB=DATA.tabel_hpp?.masa?.[M], hs={...nol(),nama:'HPP Svarna (akun 5001.xx)'}, hn={...nol()}; let nHpp=0, sv=!!(HB&&HB.length);
+    if(sv){for(const x of HB){const k=T.includes(x[3])?x[3]:'UMUM', o=x[10]===1?hs:x[10]===2?null:hn; if(!o)continue; const v=-(x[10]===1?x[7]:x[6]); if(o===hn)nHpp++; o[k]+=v;o.TOTAL+=v;}
+      hn.nama='HPP NDS sementara, '+jml(nHpp)+' transaksi belum ada di Svarna';
+      G.hpp={...nol(),akun:nHpp?[hs,hn]:[hs]}; for(const t of [...T,'TOTAL'])G.hpp[t]=hs[t]+hn[t];}
+    const kotor=nol(), bersih=nol(), bersihNds=nol();
+    for(const t of [...T,'TOTAL']){kotor[t]=G.jual[t]+G.hpp[t];bersih[t]=Object.values(G).reduce((s,g)=>s+g[t],0);bersihNds[t]=bersih[t]-G.hpp[t]+hppNds[t];}
     const X=(DATA.keuangan.belum_cair||[]).filter(x=>x.t.slice(0,7)===M), hid=X.filter(x=>x.e>0&&!/DIBATALKAN|RETUR/.test(x.st));
     const kira=nol(); for(const x of hid){const v=Math.max(0,x.s-x.e);if(x.k in kira)kira[x.k]+=v;kira.TOTAL+=v;}
     /* laba menurut laporan Laba Rugi Accurate (BOT LAPORAN KEUANGAN) */
     const A=(DATA.audit?.laporan_keuangan?.per_akun?.[M]?.akun||[]).filter(a=>a.laporan==='LABA RUGI');
     const resmi=A.length?A.reduce((s,a)=>s+(/REVENUE|INCOME/.test(a.tipe)?1:-1)*(Number(a.lk)||0),0):null;
-    return {G,T,kotor,bersih,kira,nBelum:X.length,sBelum:X.reduce((s,x)=>s+x.s,0),resmi};
+    return {G,T,kotor,bersih,kira,sv,hppNds,bersihNds,nHpp,sHpp:-hn.TOTAL,nBelum:X.length,sBelum:X.reduce((s,x)=>s+x.s,0),resmi};
   },
   laba_rugi() {
     const H=this._lrHitung(), M=periodePilihan; if(!H)return kosong('Laba rugi '+namaMasa(M)+' belum tersedia.');
-    const {G,T,kotor,bersih,kira,nBelum,sBelum,resmi}=H, K=[...T,'TOTAL'], kr=' style="text-align:left"';
+    const {G,T,kotor,bersih,kira,nBelum,sBelum,resmi,sv,hppNds,bersihNds,nHpp,sHpp}=H, K=[...T,'TOTAL'], kr=' style="text-align:left"';
     const a=v=>Math.round(v)?jml(v):'—', pj=G.jual.TOTAL, ps=v=>{if(!pj)return '—';const n=Math.round(v*1000/pj)/10;return (n||0).toLocaleString('id-ID')+'%';};
     const sel=(o,t)=>`<td${o[t]<0&&(o===bersih||o===kotor)?' class="uu-rugi"':''}>${a(o[t])}</td>`;
     const br=(nm,o,kls='')=>`<tr${kls?` class="${kls}"`:''}><th scope="row"${kr}>${esc(nm)}</th>${K.map(t=>sel(o,t)).join('')}<td>${ps(o.TOTAL)}</td></tr>`;
-    const grup=(nm,g)=>G[g].akun.length?br(nm,G[g],'uu-grup')+(G[g].akun.length>1||g==='umum'?G[g].akun.map(x=>br(x.no+' '+x.nama,x,'uu-akun')).join(''):''):'';
+    const grup=(nm,g)=>G[g].akun.length?br(nm,G[g],'uu-grup')+(G[g].akun.length>1||g==='umum'?G[g].akun.map(x=>br((x.no?x.no+' ':'')+x.nama,x,'uu-akun')).join(''):''):'';
     const tabel=`<table class="rfp uu-lr">${kepala(['Uraian',...K.map(t=>t==='UMUM'?'Umum (tanpa toko)':t==='TOTAL'?'Jumlah':t),'% dari penjualan'])}<tbody>`+
-      grup('Penjualan sesudah retur (tanpa PPN)','jual')+grup('Harga pokok penjualan','hpp')+br('LABA KOTOR',kotor,'baris-jumlah')+
+      grup('Penjualan sesudah retur (tanpa PPN)','jual')+grup(sv?'Harga pokok penjualan (HPP Svarna)':'Harga pokok penjualan','hpp')+br('LABA KOTOR',kotor,'baris-jumlah')+
       grup('Biaya Shopee','mp')+grup('Iklan (top-up saldo iklan)','iklan')+grup('Biaya umum','umum')+grup('Pendapatan lain','lain_masuk')+grup('Biaya lain','lain_keluar')+
       br('LABA BERSIH',bersih,'baris-jumlah')+
-      (kira.TOTAL?br('Perkiraan biaya Shopee yang belum tercatat',Object.fromEntries(K.map(t=>[t,-kira[t]])),'uu-akun')+br('PERKIRAAN LABA BERSIH',Object.fromEntries(K.map(t=>[t,bersih[t]-kira[t]])),'baris-jumlah'):'')+`</tbody></table>`;
-    const urut=this._KT.slice().sort((x,y)=>bersih[y]-bersih[x]), sama=resmi!=null&&Math.abs(resmi-bersih.TOTAL)<=10;
+      (kira.TOTAL?br('Perkiraan biaya Shopee yang belum tercatat',Object.fromEntries(K.map(t=>[t,-kira[t]])),'uu-akun')+br('PERKIRAAN LABA BERSIH',Object.fromEntries(K.map(t=>[t,bersih[t]-kira[t]])),'baris-jumlah'):'')+
+      (sv?br('Pembanding: HPP di Accurate NDS (harga beli dari Svarna)',hppNds,'uu-akun')+br('Pembanding: laba bersih di Accurate NDS',bersihNds,'uu-akun'):'')+`</tbody></table>`;
+    const urut=this._KT.slice().sort((x,y)=>bersih[y]-bersih[x]), sama=resmi!=null&&Math.abs(resmi-bersihNds.TOTAL)<=10;
     const kotak=`<div class="pj-angka rfp-kotak"><div><span>Penjualan sesudah retur</span><b>${rp(pj)}</b><small>tanpa PPN</small></div>`+
       `<div><span>Laba kotor</span><b>${rp(kotor.TOTAL)}</b><small>${ps(kotor.TOTAL)} dari penjualan</small></div>`+
-      `<div class="${bersih.TOTAL<0?'pj-setor':''}"><span>${bersih.TOTAL<0?'Rugi bersih':'Laba bersih'}</span><b>${rp(bersih.TOTAL)}</b><small>${ps(bersih.TOTAL)} dari penjualan${resmi==null?'':sama?' · sama dengan Accurate':' · beda '+rp(bersih.TOTAL-resmi)+' dengan laporan Accurate terakhir'}</small></div>`+
+      `<div class="${bersih.TOTAL<0?'pj-setor':''}"><span>${bersih.TOTAL<0?'Rugi bersih':'Laba bersih'}</span><b>${rp(bersih.TOTAL)}</b><small>${ps(bersih.TOTAL)} dari penjualan${sv?' · di Accurate NDS '+rp(bersihNds.TOTAL):''}${resmi==null||sama?'':' · Accurate NDS beda '+rp(bersihNds.TOTAL-resmi)+' dengan laporan terakhir'}</small></div>`+
       `<div class="${bersih[urut.at(-1)]<0?'pj-setor':''}"><span>Toko terbaik / terendah</span><b>${esc(urut[0])} / ${esc(urut.at(-1))}</b><small>${rp(bersih[urut[0]])} / ${rp(bersih[urut.at(-1)])}</small></div></div>`;
-    return `<p class="kecil">Laba Rugi Accurate NDS ${esc(namaMasa(M))}, dipecah per toko dari jurnal tiap transaksi. Biaya bertanda minus. Biaya tanpa nama toko (gaji, bank, BPJS) masuk kolom Umum. Iklan = top-up saldo iklan termasuk PPN, dicatat saat top-up, bukan saat saldonya terpakai. Data Accurate ${esc(this._uWkt(DATA.keuangan.accurate))}.</p>`+
+    return `<p class="kecil">Laba Rugi Accurate NDS ${esc(namaMasa(M))}, dipecah per toko dari jurnal tiap transaksi. ${sv?'<b>HPP memakai HPP Svarna</b> dari kartu Tabel HPP per Transaksi (modal sebenarnya), bukan harga beli NDS, jadi laba bersihnya berbeda dari Laba Rugi Accurate NDS; pembandingnya di dua baris terbawah. ':''}Biaya bertanda minus. Biaya tanpa nama toko (gaji, bank, BPJS) masuk kolom Umum. Iklan = top-up saldo iklan termasuk PPN, dicatat saat top-up, bukan saat saldonya terpakai. Data Accurate ${esc(this._uWkt(DATA.keuangan.accurate))}.</p>`+
       (nBelum?`<p class="kecil"><b>Belum final:</b> ${jml(nBelum)} faktur bulan ini (${rp(sBelum)}) belum cair. Penjualannya sudah dihitung, tetapi biaya Shopee-nya baru dicatat saat cair, perkiraannya ${rp(kira.TOTAL)} menurut rincian pesanan Shopee (termasuk PPh 22 sekitar 0,5%).</p>`:'')+
+      (nHpp?`<p class="kecil"><b>HPP belum lengkap:</b> ${jml(nHpp)} transaksi (${rp(sHpp)}) belum ada di Accurate Svarna, sementara memakai HPP NDS.</p>`:'')+
       kotak+bungkusTabel('Laba rugi per toko '+namaMasa(M),tabel);
   },
   _jalurLabaRugi() {
     const H=this._lrHitung(), M=periodePilihan; if(!H)return kosong('Jalur Laba Rugi belum tersedia.');
-    const {G,bersih,nBelum,sBelum,resmi}=H, rugi=this._KT.filter(t=>bersih[t]<0), bd=resmi==null?null:bersih.TOTAL-resmi;
+    const {G,bersih,nBelum,sBelum,resmi,bersihNds,sv,nHpp,sHpp}=H, rugi=this._KT.filter(t=>bersih[t]<0), bd=resmi==null?null:bersihNds.TOTAL-resmi;
     return this._jalurUmum([
-      ['Laba bersih kartu ini sama dengan Laba Rugi Accurate',bd!=null&&Math.abs(bd)<=10,bd==null?'laporan Accurate belum terbaca':Math.abs(bd)<=10?'sama':'beda '+rp(bd),'!Menunggu putaran Bot Laporan Keuangan berikutnya'],
+      ['Semua transaksi sudah memakai HPP Svarna',sv&&!nHpp,!sv?'Tabel HPP belum tersedia':nHpp?`${jml(nHpp)} transaksi ${rp(sHpp)} belum ada di Svarna, sementara memakai HPP NDS`:'lengkap','!Lihat kartu Tabel HPP per Transaksi'],
+      ['Angka Accurate NDS (dengan HPP NDS) sama dengan laporan Laba Rugi Accurate',bd!=null&&Math.abs(bd)<=10,bd==null?'laporan Accurate belum terbaca':Math.abs(bd)<=10?'sama':'beda '+rp(bd),'!Menunggu putaran Bot Laporan Keuangan berikutnya'],
       ['Semua faktur bulan ini sudah cair, biaya Shopee tercatat penuh',!nBelum,nBelum?`${jml(nBelum)} faktur ${rp(sBelum)} belum cair`:'semua sudah cair','!Lihat kartu Uang Belum Cair Shopee'],
       ['Bulan sudah ditutup',M<bulanKini(),M<bulanKini()?'selesai':'bulan berjalan, angka masih bertambah','!Menunggu akhir bulan'],
       ['Tidak ada toko yang rugi',!rugi.length,rugi.length?rugi.map(t=>`${t} ${rp(bersih[t])} (iklan ${rp(-G.iklan[t])})`).join('; '):'semua toko untung','!Developer meninjau belanja iklan toko tersebut']
-    ],'Laba rugi NDS '+esc(namaMasa(M))+': cocok dengan Accurate, biaya lengkap, lalu toko yang rugi ditinjau.');
+    ],'Laba rugi NDS '+esc(namaMasa(M))+': HPP Svarna lengkap, cocok dengan Accurate, biaya lengkap, lalu toko yang rugi ditinjau.');
   },
   _ucKet:{'SUDAH MASUK SALDO, BELUM DICATAT':'Uang sudah masuk Saldo Shopee; bot mencatat Penerimaan','SELESAI, MENUNGGU CAIR':'Menunggu Shopee melepas dana','DALAM PENGIRIMAN':'Menunggu pembeli menerima barang','BELUM DIKIRIM':'Gudang menyerahkan ke jasa kirim','PROSES RETUR':'Menunggu putusan retur Shopee','DIBATALKAN':'Perlu Retur Penjualan, uang tidak akan cair','TIDAK ADA DI DATA SHOPEE':'Periksa nomor pesanan'},
   uang_belum_cair() {
