@@ -1310,7 +1310,7 @@ async function muat() {
   if(baruMasuk)window.scrollTo({top:0,behavior:'instant'});
 }
 
-const ikonMenu = {beranda:'layout-dashboard', laba_rugi:'scale', uang_belum_cair:'wallet', kas_bank:'landmark', laba_produk:'shopping-bag', keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_bpe:'receipt',pajak_nota_retur:'receipt',pajak_spt_bayar:'landmark',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', tagihan_beli:'wallet', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', ekual_pph21:'scale', ekual_pph42:'scale', pickup_tanpa_scan:'truck'};
+const ikonMenu = {tabel_hpp:'sheet', beranda:'layout-dashboard', laba_rugi:'scale', uang_belum_cair:'wallet', kas_bank:'landmark', laba_produk:'shopping-bag', keputusan:'clock', audit:'scale', ringkasan:'layout-dashboard', accurate:'receipt', ekualisasi:'scale', mapping:'receipt', control:'activity', bot:'activity', pajak_status:'list-checks', pajak_kertas:'sheet', pajak_spt:'landmark',pajak_bpe:'receipt',pajak_nota_retur:'receipt',pajak_spt_bayar:'landmark',pajak_control:'scale', control:'truck', eksekutor:'cpu', pajak_ekualisasi:'scale', alur_svnds:'list-checks', pickup_wms:'truck', nds_jual:'receipt', rincian_jual:'sheet', rincian_beli:'sheet', ringkas_jual:'scale', ringkas_beli:'scale', rretur_jual:'package', rretur_beli:'package', tagihan_beli:'wallet', monitor_retur:'activity', ekual_jb:'scale', rincian_jb:'sheet', biaya_mp:'wallet', ekual_ppn:'scale', ekual_pph22:'scale', ekual_pph23:'scale', ekual_pph21:'scale', ekual_pph42:'scale', pickup_tanpa_scan:'truck'};
 const icon = name => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const byId = id => document.getElementById(id);
 const temaSistem = matchMedia('(prefers-color-scheme: dark)');
@@ -1532,7 +1532,7 @@ const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di at
   ['KEPUTUSAN',['keputusan']],  /* developer 16 Des 2026: Keputusan jadi modul sendiri, paling atas */
   ['KEUANGAN',['laba_rugi','uang_belum_cair','kas_bank','laba_produk']],
   ['MONITOR',['monitor_retur','pickup_wms','pickup_tanpa_scan','control','bot']],
-  ['PENJUALAN',['rincian_jual','ringkas_jual','rretur_jual']],
+  ['PENJUALAN',['tabel_hpp','rincian_jual','ringkas_jual','rretur_jual']],
   ['PEMBELIAN',['rincian_beli','ringkas_beli','rretur_beli','tagihan_beli']],
   ['DATA SVARNA',['ekual_jb','rincian_jb']],  /* developer 17 Des 2026: modul Data Svarna, kartu dipindah dari PEMBELIAN */
   ['BIAYA MARKETPLACE',['biaya_mp']],
@@ -1541,6 +1541,7 @@ const GRUP_NDS=[ /* developer 15 Des 2026: menu disusun ulang - modul baru di at
   ['MODUL LAMA',['alur_svnds','mapping','audit','eksekutor','jalur']]
 ];
 const JUDUL_NDS={
+  tabel_hpp:'Tabel HPP per Transaksi',
   beranda:'Perlu Tindakan Hari Ini',laba_rugi:'Laba Rugi per Toko',uang_belum_cair:'Uang Belum Cair Shopee',kas_bank:'Kas dan Bank',laba_produk:'Laba per Produk',
   ringkasan:'Ringkasan Ekualisasi',jalur:'Jalur penyelesaian',
   mapping:'Pemetaan biaya',control:'Pengiriman',pickup_wms:'Pickup WMS belum ada',
@@ -1550,7 +1551,7 @@ const JUDUL_NDS={
   keputusan:'Keputusan',audit:'Hasil audit',eksekutor:'Tindakan bot audit',bot:'Status bot'
 };
 /* tab Jalur Penyelesaian untuk modul yang belum punya sendiri (developer 16 Des 2026): menu -> [ikon tab utama, fungsi jalur] */
-const JALUR_MODUL={beranda:['layout-dashboard','_jalurBeranda'],laba_rugi:['scale','_jalurLabaRugi'],uang_belum_cair:['wallet','_jalurUangCair'],kas_bank:['landmark','_jalurKasBank'],laba_produk:['shopping-bag','_jalurLabaProduk'],pickup_wms:['truck','_jalurPickupWms'],control:['truck','_jalurControl'],bot:['cpu','_jalurBot'],keputusan:['list-checks','_jalurKeputusan'],ringkasan:['scale','_jalurRingkasan'],pajak_status:['landmark','_jalurPajakStatus'],pajak_spt:['sheet','_jalurPajakBukti'],pajak_bpe:['sheet','_jalurPajakBukti'],pajak_nota_retur:['receipt','_jalurNotaRetur'],pajak_spt_bayar:['landmark','_jalurSptBayar'],alur_svnds:['activity','_jalurAlur'],mapping:['scale','_jalurMapping'],audit:['list-checks','_jalurAudit'],eksekutor:['activity','_jalurEksekutor']};
+const JALUR_MODUL={tabel_hpp:['sheet','_jalurTabelHpp'],beranda:['layout-dashboard','_jalurBeranda'],laba_rugi:['scale','_jalurLabaRugi'],uang_belum_cair:['wallet','_jalurUangCair'],kas_bank:['landmark','_jalurKasBank'],laba_produk:['shopping-bag','_jalurLabaProduk'],pickup_wms:['truck','_jalurPickupWms'],control:['truck','_jalurControl'],bot:['cpu','_jalurBot'],keputusan:['list-checks','_jalurKeputusan'],ringkasan:['scale','_jalurRingkasan'],pajak_status:['landmark','_jalurPajakStatus'],pajak_spt:['sheet','_jalurPajakBukti'],pajak_bpe:['sheet','_jalurPajakBukti'],pajak_nota_retur:['receipt','_jalurNotaRetur'],pajak_spt_bayar:['landmark','_jalurSptBayar'],alur_svnds:['activity','_jalurAlur'],mapping:['scale','_jalurMapping'],audit:['list-checks','_jalurAudit'],eksekutor:['activity','_jalurEksekutor']};
 const LAPORAN_TERKINI=new Set(['beranda','uang_belum_cair','kas_bank','audit','eksekutor','bot','pajak_spt','pickup_wms']);
 const REKON=new Set(['pajak_ekualisasi']);
 const metrikBulanan={jual:['Penjualan','jual','total'],terima:['Penerimaan','terima','total'],faktur:['Faktur penjualan','jual','n']};
@@ -1675,7 +1676,7 @@ function unduhRFP(blok,nama){
   const data=[...tb.tBodies[0].rows].filter(tr=>!tr.hidden);let no=nKop;
   for(const tr of data){no++;rows+=`<row r="${no}">`+[...tr.cells].map((td,c)=>sel(kol(c)+no,td.textContent.trim(),2,teks.has(c)||/\//.test(td.textContent))).join('')+'</row>';}
   const a1=nKop+1,a2=Math.max(no,a1),rj=no+1,kpC=kn.indexOf('KENA PPN'),ppnC=kn.indexOf('PPN');
-  const jumlahKol=new Set(kn.map((v,c)=>(['HARGA INPUT','PENJUALAN','PEMBELIAN','DPP 100%','DPP NILAI LAIN','PPN','SUB TOTAL'].includes(v)||/^(BIAYA |TOTAL |PREMI|PROGRAM |ONGKIR |HARGA PRODUK|PENGEMBALIAN|VOUCHER|PPH|DASAR PENGENAAN|SELISIH)/.test(v))?c:-1));
+  const jumlahKol=new Set(kn.map((v,c)=>(['HARGA INPUT','PENJUALAN','PEMBELIAN','DPP 100%','DPP NILAI LAIN','PPN','SUB TOTAL'].includes(v)||/^(BIAYA |TOTAL |PREMI|PROGRAM |ONGKIR |HARGA PRODUK|PENGEMBALIAN|VOUCHER|PPH|DASAR PENGENAAN|SELISIH|DEBIT$|KREDIT$)/.test(v))?c:-1));
   if(jumlahKol.size>1)rows+=`<row r="${rj}">`+Array.from({length:nK},(_,c)=>{const ref=kol(c)+rj;
     if(c===0)return `<c r="${ref}" s="4" t="inlineStr"><is><t>JUMLAH</t></is></c>`;
     if(spasi.has(c))return `<c r="${ref}"/>`;
@@ -3809,6 +3810,41 @@ const HALAMAN = {
   _jalurBeranda() {
     const R=this._berandaIsi();
     return this._jalurUmum(['Sistem','Pajak','Uang','Untung','Gudang','Keputusan'].map(b=>{const v=R.filter(x=>x.bagian===b);return ['Bagian '+b+' bersih',!v.length,v.length?jml(v.length)+' hal: '+v.map(x=>x.judul).join('; ').slice(0,220):'tidak ada yang menunggu','!Buka dari tab Beranda'];}),'Beranda bersih bila semua bagian tidak punya hal yang menunggu tindakan.');
+  },
+  /* PENJUALAN > Tabel HPP (susunan disetujui developer 24 Des 2026): buku besar HPP NDS (akun 510101) per nomor pesanan,
+     debit/kredit NDS berdampingan dengan debit/kredit Svarna (akun 5001.xx, dari jurnal Accurate Svarna). */
+  _HPJ:{SI:'Penjualan',SRT:'Retur penjualan',PRT:'Selisih retur pembelian'},
+  _hppHitung(){const X=DATA.tabel_hpp?.masa?.[periodePilihan];return X?X.map(([t,p,no,k,j,n,h,s,jv,ts,st])=>({t,p,no,k,j,n,h,s,jv,ts,st,ket:this._HPJ[j]||j})):null;},
+  tabel_hpp() {
+    const R=this._hppHitung(), M=periodePilihan; if(!R||!R.length)return kosong('Tabel HPP '+namaMasa(M)+' belum tersedia.');
+    const tgl=v=>esc(v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4)), V=x=>[Math.max(x.h,0),Math.max(-x.h,0),Math.max(x.s||0,0),Math.max(-(x.s||0),0)];
+    const tot=[0,0,0,0];R.forEach(x=>V(x).forEach((v,i)=>tot[i]+=v));
+    const sn=tot[0]-tot[1], ss=tot[2]-tot[3], blm=R.filter(x=>x.st===0).length, tg=R.filter(x=>x.st==null).length, sl=R.reduce((s,x)=>x.st==null?s:s+x.h-(x.s||0),0);
+    const kotak=`<div class="pj-angka rfp-kotak"><div><span>Baris buku besar</span><b>${jml(R.length)}</b><small>${jml(new Set(R.filter(x=>x.j!=='PRT').map(x=>x.p)).size)} pesanan</small></div>`+
+      `<div><span>Saldo HPP NDS</span><b>${rp(Math.round(sn))}</b><small>debit dikurangi kredit, akun 510101</small></div>`+
+      `<div><span>Saldo HPP Svarna</span><b>${rp(Math.round(ss))}</b><small>debit dikurangi kredit, akun 5001.xx${tg?'; '+jml(tg)+' baris masih dibaca':''}</small></div>`+
+      `<div><span>Selisih HPP</span><b>${rpKontrol(sl)}</b><small>${'HPP NDS dikurangi HPP Svarna'+(tg?', dari baris yang sudah dibaca':'')+(blm?'; '+jml(blm)+' baris belum ada di Svarna':'')}</small></div></div>`;
+    const uniq=f=>[...new Set(R.map(f))].sort(), opsi=(v,f=x=>x)=>'<option value="">Semua</option>'+v.map(x=>`<option value="${esc(x)}">${esc(f(x))}</option>`).join('');
+    const cat=x=>x.st===0?' (belum ada di Svarna)':x.st==null?' (jurnal Svarna masih dibaca)':x.ts?' (di Svarna tanggal '+tgl(x.ts)+')':'';
+    const th=(l,ex='')=>`<th scope="col"${ex}>${esc(l)}</th>`, r2=' rowspan="2"', a=v=>v?jml(Math.round(v)):'';
+    const head=`<thead><tr>${['No','Tanggal','Nomor pesanan','Nomor dokumen NDS','Toko','Keterangan'].map(l=>th(l,r2)).join('')}${th('HPP NDS',' colspan="2"')}<th scope="colgroup" colspan="2" class="ejb-m">HPP SVARNA</th>${th('Nomor jurnal Svarna',r2)}</tr>`+
+      `<tr>${th('Debit')}${th('Kredit')}<th scope="col" class="ejb-m">Debit</th><th scope="col" class="ejb-m">Kredit</th></tr></thead>`;
+    const rows=R.map((x,i)=>{const v=V(x);return `<tr data-p="${esc((x.p+' '+x.no+' '+x.n+' '+x.jv).toLowerCase())}" data-t="${esc(x.t)}" data-c="${esc(x.k)}" data-k="${esc(x.ket)}" data-v="${v.join(',')}"><td>${jml(i+1)}</td><td class="utuh">${tgl(x.t)}</td><th scope="row">${esc(x.p)}</th><td>${esc(x.no)}</td><td>${esc(x.k)}</td>`+
+      `<td style="text-align:left;white-space:normal;min-width:150px">${esc(x.ket+' '+x.n)}${x.st===0?`<b class="uu-rugi">${cat(x)}</b>`:cat(x)}</td><td>${a(v[0])}</td><td>${a(v[1])}</td><td class="ejb-e">${a(v[2])}</td><td class="ejb-e">${a(v[3])}</td><td>${esc(x.jv)}</td></tr>`;}).join('');
+    return `<p class="kecil">Buku besar HPP NDS ${esc(namaMasa(M))} per nomor pesanan, disandingkan dengan HPP pesanan yang sama di Accurate Svarna. Debit = HPP penjualan, kredit = HPP retur. Selisih retur pembelian hanya ada di NDS. Jurnal Svarna diperiksa ulang tiap hari, terakhir ${esc(this._uWkt(DATA.tabel_hpp.per))}.</p>`+kotak+
+      `<div class="rfp-blok" data-batas="100"><div class="rfp-saring" role="search" aria-label="Saring Tabel HPP"><label>Nomor pesanan atau barang<input data-rfp="p" type="search" placeholder="ketik nomor atau nama" autocomplete="off"></label><label>Tanggal<select data-rfp="t">${opsi(uniq(x=>x.t),v=>v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4))}</select></label><label>Toko<select data-rfp="c">${opsi(uniq(x=>x.k))}</select></label><label>Keterangan<select data-rfp="k">${opsi(uniq(x=>x.ket))}</select></label>`+
+      `<output class="rfp-jumlah" aria-live="polite">${jml(R.length)} dari ${jml(R.length)} baris</output><button type="button" class="unduh rfp-unduh" data-rfp-unduh="${esc('Tabel HPP NDS dan Svarna '+M)}">${icon('download')}Unduh Excel</button></div>`+
+      bungkusTabel('Tabel HPP '+namaMasa(M),`<table class="rfp ejb">${head}<tbody>${rows}</tbody><tfoot><tr><th scope="row" colspan="6">Jumlah</th>${tot.map((v,i)=>`<td data-tot="${i}">${jml(Math.round(v))}</td>`).join('')}<td></td></tr></tfoot></table>`)+`</div>`;
+  },
+  _jalurTabelHpp() {
+    const R=this._hppHitung(); if(!R||!R.length)return kosong('Jalur Tabel HPP belum tersedia.');
+    const d=v=>v.slice(0,5).map(x=>x.p).join(', ')+(v.length>5?', dan lainnya':''), tg=R.filter(x=>x.st==null), fj=R.filter(x=>x.st===0&&x.j==='SI'), rt=R.filter(x=>x.st===0&&x.j==='SRT'), bm=R.filter(x=>x.ts);
+    return this._jalurUmum([
+      ['Semua jurnal HPP Svarna sudah dibaca',!tg.length,tg.length?jml(tg.length)+' baris belum dibaca':'lengkap','!Bot dashboard, 100 jurnal tiap 10 menit'],
+      ['Semua penjualan NDS ada Faktur Penjualan Svarna',!fj.length,fj.length?jml(fj.length)+' pesanan: '+d(fj):'lengkap','!Bot pembelian NDS dan Svarna'],
+      ['Semua retur NDS ada Retur Penjualan Svarna',!rt.length,rt.length?jml(rt.length)+' retur: '+d(rt):'lengkap','!Bot retur Svarna'],
+      ['Bulan di Svarna sama dengan bulan di NDS',!bm.length,bm.length?jml(bm.length)+' pesanan beda bulan: '+d(bm):'sama','!Accounting Svarna memeriksa tanggal']
+    ],'Kelengkapan HPP '+esc(namaMasa(periodePilihan))+': setiap baris NDS harus punya pasangan di Accurate Svarna.');
   },
   /* PAJAK > SPT Menunggu Pembayaran (developer 22 Des 2026: "modul SPT ini compare sama isi di dalam coretax menunggu
      pembayaran"; patokan = SPT Menunggu Pembayaran Coretax). Coretax: DATA.spt_menunggu (Bot Coretax NDS membuka SPT lewat
