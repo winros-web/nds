@@ -2191,7 +2191,9 @@ const HALAMAN = {
         `<h3>${esc(b.judul||'')}</h3>${batang(b)}${Object.keys(b.temuan_terkait||{}).length?'<p class="kecil kep-terkait"><b>Temuan audit terkait:</b> '+Object.entries(b.temuan_terkait).map(([k,v])=>'<a href="#audit">'+esc(k)+'</a> '+jml(v)).join(' · ')+(b.temuan_diperbarui?' · diperbarui Bot Eksekutor '+esc(b.temuan_diperbarui):'')+'</p>':''}${b.contoh?'<p class="kep-contoh"><b>Contoh nyata:</b> '+esc(b.contoh)+'</p>':''}${pilihan}`+
         (b.saran?'<p class="kecil kep-saran"><b>Saran:</b> '+esc(b.saran)+'</p>':'')+rinciKep(b)+
         (b.keputusan?'<p class="kep-hasil"><b>Keputusan'+(b.diputuskan_tgl?' '+esc(b.diputuskan_tgl)+(b.diputuskan_jam?' '+esc(b.diputuskan_jam):''):'')+(b.diputuskan_lewat==='dashboard'?' (lewat dashboard)':'')+':</b> '+esc(b.keputusan)+'</p>':'')+
-        (s==='diputuskan'?'<p class="kecil kep-proses">Sedang dijalankan agen. Kartu pindah ke lembar Sudah Dijalankan setelah langkahnya terpasang.</p>':'')+
+        /* KEPUTUSAN EKSPRES (developer 26 Des 2026): klik keputusan = perintah langsung; agen NDS mulai saat itu juga (b.ekspres dari pelari laptop BEN) */
+        (b.ekspres?.mulai?'<p class="kecil kep-proses"><b>'+(b.ekspres.status==='dikerjakan'?'Sedang dikerjakan':b.ekspres.status==='gagal'?'GAGAL dikerjakan':'Selesai dikerjakan')+' '+esc(b.ekspres.agen||'agen')+'</b> · mulai '+esc(b.ekspres.mulai)+(b.ekspres.selesai?' · selesai '+esc(b.ekspres.selesai):'')+'</p>':
+          s==='diputuskan'?'<p class="kecil kep-proses">Diteruskan ke agen NDS (Keputusan Ekspres). Kartu pindah ke lembar Sudah Dijalankan setelah langkahnya terpasang.</p>':'')+
         (s==='dijalankan'?'<p class="kecil kep-proses">Langkah sudah terpasang; menunggu hasilnya diperiksa audit. Kartu pindah ke lembar Sudah Selesai setelah terbukti tuntas.</p>':'')+
         (b.hasil?'<p class="kep-jalan"><b>Dijalankan'+(b.dijalankan_tgl?' '+esc(b.dijalankan_tgl):'')+':</b> '+esc(b.hasil)+'</p>':'')+
         (b.bukti_selesai?'<p class="kep-jalan kep-bukti"><b>Selesai'+(b.selesai_tgl?' '+esc(b.selesai_tgl):'')+':</b> '+esc(b.bukti_selesai)+'</p>':'')+`</article>`;
