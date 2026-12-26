@@ -2147,12 +2147,15 @@ function dataPpnBulanan(){
 }
 
 
+/* STATUS KARTU KEPUTUSAN (developer 26 Des 2026 "ini kok sudah masuk kategori sudah dijalankan"): kartu baru masuk
+   Sudah dijalankan bila SEMUA langkahnya selesai (100%); masih ada langkah terbuka = tetap Sudah diputuskan (sedang dikerjakan). */
+const stKep=b=>{const s=b.status||'menunggu';return s==='dijalankan'&&(b.langkah||[]).slice(1).some(l=>!l.selesai)?'diputuskan':s;};
 const HALAMAN = {
   keputusan() {
     /* KEPUTUSAN EMPAT LEMBAR (developer 12-13 Des 2026): Menunggu / Sudah diputuskan / Sudah dijalankan / Sudah selesai; pilihan bisa diklik */
     const k=DATA.keputusan;
     if(!k)return kosong('Daftar keputusan belum tersedia.');
-    const st=b=>b.status||'menunggu';
+    const st=stKep;
     const LABEL={menunggu:['MENUNGGU KEPUTUSAN','peringatan','kep-tunggu'],diputuskan:['SUDAH DIPUTUSKAN','biru','kep-putus'],dijalankan:['SUDAH DIJALANKAN','ok','kep-selesai'],selesai:['SUDAH SELESAI','ok','kep-selesai kep-tuntas']};
     /* persentase pengerjaan (developer 13 Des 2026): dari daftar langkah; langkah pertama = keputusan, otomatis selesai bila sudah diputuskan */
     const progres=b=>{const s=st(b),L=(b.langkah||[]).map((x,i)=>({...x,selesai:s==='selesai'||x.selesai||(i===0&&s!=='menunggu')}));
@@ -2193,7 +2196,7 @@ const HALAMAN = {
         (b.keputusan?'<p class="kep-hasil"><b>Keputusan'+(b.diputuskan_tgl?' '+esc(b.diputuskan_tgl)+(b.diputuskan_jam?' '+esc(b.diputuskan_jam):''):'')+(b.diputuskan_lewat==='dashboard'?' (lewat dashboard)':'')+':</b> '+esc(b.keputusan)+'</p>':'')+
         /* KEPUTUSAN EKSPRES (developer 26 Des 2026): klik keputusan = perintah langsung; agen NDS mulai saat itu juga (b.ekspres dari pelari laptop BEN) */
         (b.ekspres?.mulai?'<p class="kecil kep-proses"><b>'+(b.ekspres.status==='dikerjakan'?'Sedang dikerjakan':b.ekspres.status==='gagal'?'GAGAL dikerjakan':'Selesai dikerjakan')+' '+esc(b.ekspres.agen||'agen')+'</b> · mulai '+esc(b.ekspres.mulai)+(b.ekspres.selesai?' · selesai '+esc(b.ekspres.selesai):'')+'</p>':
-          s==='diputuskan'?'<p class="kecil kep-proses">Diteruskan ke agen NDS (Keputusan Ekspres). Kartu pindah ke lembar Sudah Dijalankan setelah langkahnya terpasang.</p>':'')+
+          s==='diputuskan'?'<p class="kecil kep-proses">'+(b.status==='dijalankan'?'Belum 100%: masih menunggu langkah "'+esc(((b.langkah||[]).slice(1).find(l=>!l.selesai)||{}).teks||'')+'". ':'Diteruskan ke agen NDS (Keputusan Ekspres). ')+'Kartu pindah ke lembar Sudah Dijalankan setelah semua langkahnya selesai.</p>':'')+
         (s==='dijalankan'?'<p class="kecil kep-proses">Langkah sudah terpasang; menunggu hasilnya diperiksa audit. Kartu pindah ke lembar Sudah Selesai setelah terbukti tuntas.</p>':'')+
         (b.hasil?'<p class="kep-jalan"><b>Dijalankan'+(b.dijalankan_tgl?' '+esc(b.dijalankan_tgl):'')+':</b> '+esc(b.hasil)+'</p>':'')+
         (b.bukti_selesai?'<p class="kep-jalan kep-bukti"><b>Selesai'+(b.selesai_tgl?' '+esc(b.selesai_tgl):'')+':</b> '+esc(b.bukti_selesai)+'</p>':'')+`</article>`;
@@ -2735,7 +2738,7 @@ const HALAMAN = {
   _jalurKeputusan(){
     const B=DATA.keputusan?.butir||[];
     if(!B.length)return kosong('Jalur keputusan belum tersedia.');
-    const st=b=>b.status||'menunggu', n=s=>B.filter(b=>st(b)===s).length, U={menunggu:0,diputuskan:1,dijalankan:2};
+    const st=stKep, n=s=>B.filter(b=>st(b)===s).length, U={menunggu:0,diputuskan:1,dijalankan:2};
     const L=[
       ['Developer memutuskan semua kartu',!n('menunggu'),`${jml(n('menunggu'))} kartu menunggu keputusan`,'!Developer memilih di lembar Menunggu keputusan'],
       ['Keputusan dijalankan bot atau BEN',!n('diputuskan'),`${jml(n('diputuskan'))} kartu sudah diputuskan, belum dijalankan`,'!Bot Eksekutor Audit / BEN'],
