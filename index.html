@@ -2726,10 +2726,10 @@ const HALAMAN = {
     const menit=K.diperiksa?(Date.now()-new Date(K.diperiksa))/60000:Infinity;
     const L=[
       ['Bot Pengawas NDS memeriksa semua bot tiap 5 menit',menit<15,Number.isFinite(menit)?'pemeriksaan terakhir '+jml(Math.max(1,Math.round(menit)))+' menit lalu':'belum terbaca','!Developer: periksa Bot Pengawas NDS di Mac Larose'],
-      ['Bot hanya-baca yang macet dipulihkan otomatis',!oto.length,oto.length?oto.map(b=>b.nama).join(', '):'tidak ada','!Bot Pengawas NDS (otomatis)'],
-      ['Tindakan developer untuk bot yang login atau menulis',!dev.length,dev.length?dev.map(b=>b.nama+': '+b.tindakan_developer).join('; '):'tidak ada','!Developer'],
+      ['Masalah lain dikerjakan Bot Pengawas NDS, lalu BEN bila belum sehat 30 menit',!oto.length,oto.length?oto.map(b=>b.nama+' ('+(b.penyelesai||'Bot Pengawas NDS')+')').join(', '):'tidak ada','!Bot Pengawas NDS dan BEN'],
+      ['Login atau lisensi yang hanya bisa dikerjakan developer',!dev.length,dev.length?dev.map(b=>b.nama+': '+b.tindakan_developer).join('; '):'tidak ada','!Developer'],
       ['Semua bot dan jalur data sehat',!tidak.length,`${jml(B.length-tidak.length)} dari ${jml(B.length)} sehat`,'!Menunggu langkah di atas']];
-    const R=tidak.map(b=>[esc(b.nama)+`<br><small>${esc(b.alasan||'')}</small>`,this._jalurPil(b.status,['MATI','MACET'].includes(b.status)?'buruk':'peringatan'),esc(b.tindakan_developer||'Dipulihkan otomatis pada pemeriksaan berikut.'),b.tindakan_developer?'Developer':'Bot Pengawas NDS']);
+    const R=tidak.map(b=>[esc(b.nama)+`<br><small>${esc(b.alasan||'')}</small>`,this._jalurPil(b.status,['MATI','MACET'].includes(b.status)?'buruk':'peringatan'),esc(b.langkah||b.tindakan_developer||'Diperiksa ulang tiap 5 menit.'),b.tindakan_developer?'Developer':esc(b.penyelesai||'Bot Pengawas NDS')]);
     return this._jalurUmum(L,'Kesehatan bot dan jalur data dashboard NDS.',this._jalurDaftar('Bot yang belum sehat',R));
   },
   _jalurKeputusan(){
@@ -3793,7 +3793,7 @@ const HALAMAN = {
   _berandaIsi() {
     const H=this._uHari(), sisa=t=>Math.round((Date.parse(String(t).slice(0,10))-Date.parse(H))/864e5), hr=n=>n<0?jml(-n)+' hari lewat':n===0?'hari ini':jml(n)+' hari lagi', R=[];
     const tb=(t,bagian,judul,ket,batas,href)=>R.push({t,bagian,judul,ket,batas,href});
-    for(const b of DATA.kesehatan?.butir||[])if(!['SEHAT','PERHATIAN'].includes(b.status)){const w=(b.rincian||[]).find(x=>/sisa \d+ hari/.test(x))||'';tb(1,'Sistem',b.tindakan_developer||b.alasan||b.nama,b.nama,(w.match(/sisa \d+ hari/)||['segera'])[0],'#bot');};
+    for(const b of DATA.kesehatan?.butir||[])if(b.tindakan_developer){const w=(b.rincian||[]).find(x=>/sisa \d+ hari/.test(x))||'';tb(1,'Sistem',b.tindakan_developer||b.alasan||b.nama,b.nama,(w.match(/sisa \d+ hari/)||['segera'])[0],'#bot');};
     for(const s of DATA.spt_menunggu?.spt||[])if(s.menunggu){const n=sisa(s.jatuh_tempo);tb(n<=7?1:2,'Pajak',`Bayar ${s.kode.startsWith('VAT')?'SPT Masa PPN':'SPT '+s.kode} ${namaMasa(s.masa)}`,s.isi?.kurang_bayar!=null?'Kurang bayar '+rp(s.isi.kurang_bayar):'Nilai belum terbaca',tglR(s.jatuh_tempo)+' ('+hr(n)+')','#pajak_spt_bayar='+s.masa);}
     for(const k of DATA.keputusan?.butir||[])if((k.status||'menunggu')==='menunggu')tb(2,'Keputusan',k.judul,'Diajukan '+tglR(k.tanggal),'menunggu keputusan',linkPutusan(k.id));
     const X=DATA.keuangan?.belum_cair||[], s=v=>rp(v.reduce((t,x)=>t+x.s,0)), tua=X.filter(x=>x.u>14), btl=X.filter(x=>x.st==='DIBATALKAN');
@@ -3987,19 +3987,19 @@ const HALAMAN = {
     const wkt=v=>{if(!v)return '-';const t=new Date(v);return t.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});};
     const lalu=v=>{if(!v)return '';const m=(Date.now()-new Date(v))/60000;return m<60?Math.max(1,Math.round(m))+' menit lalu':m<1440?Math.round(m/60)+' jam lalu':Math.round(m/1440)+' hari lalu';};
     const sehat=B.length-tidak.length, pl=K.pulih_24jam||[];
-    const ket=`<p class="kecil">Bot Pengawas NDS memeriksa ${jml(B.length)} bot dan jalur data dashboard ini tiap 5 menit, dari situs sampai sumbernya (Accurate NDS, Shopee, WMS, Coretax). Bot hanya-baca yang macet dinyalakan ulang otomatis; bot yang login atau menulis ke Accurate tidak disentuh dan ditandai untuk developer. Pemeriksaan terakhir ${esc(lalu(K.diperiksa))}.</p>`;
+    const ket=`<p class="kecil">Bot Pengawas NDS memeriksa ${jml(B.length)} bot dan jalur data dashboard ini tiap 5 menit, dari situs sampai sumbernya (Accurate NDS, Shopee, WMS, Coretax). Bot hanya-baca yang macet dinyalakan ulang otomatis. Masalah yang belum sehat dalam 30 menit dikirim ke BEN untuk diperbaiki. Developer hanya diminta untuk login Coretax dan lisensi. Pemeriksaan terakhir ${esc(lalu(K.diperiksa))}.</p>`;
     const kotak=`<div class="pj-angka rfp-kotak tb-kotak">`+
-      `<div class="${K.status==='SEHAT'?'':'pj-setor'}"><span>Status keseluruhan</span><b>${esc(K.status==='SEHAT'?'Semua sehat':K.status==='PERLU DEVELOPER'?'Perlu tindakan':K.status)}</b><small>diperiksa ${esc(wkt(K.diperiksa))}</small></div>`+
+      `<div class="${K.status==='SEHAT'?'':'pj-setor'}"><span>Status keseluruhan</span><b>${esc(K.status==='SEHAT'?'Semua sehat':K.status==='PERLU DEVELOPER'?'Perlu login atau lisensi':'Sedang ditangani')}</b><small>diperiksa ${esc(wkt(K.diperiksa))}</small></div>`+
       `<div><span>Bot dan jalur sehat</span><b>${jml(sehat)} dari ${jml(B.length)}</b><small>${jml(tidak.length)} perlu perhatian</small></div>`+
-      `<div class="${tidak.some(b=>b.tindakan_developer)?'pj-setor':''}"><span>Perlu tindakan developer</span><b>${jml(tidak.filter(b=>b.tindakan_developer).length)}</b><small>lihat daftar di bawah</small></div>`+
+      `<div class="${tidak.some(b=>b.tindakan_developer)?'pj-setor':''}"><span>Perlu login atau lisensi</span><b>${jml(tidak.filter(b=>b.tindakan_developer).length)}</b><small>lihat daftar di bawah</small></div>`+
       `<div><span>Dipulihkan otomatis 24 jam</span><b>${jml(pl.length)}</b><small>${pl.length?'terakhir '+esc(lalu(pl[pl.length-1].waktu)):'tidak ada yang perlu dipulihkan'}</small></div></div>`;
     const kartu=tidak.length?'<div class="kes-daftar">'+tidak.map(b=>`<article class="kes-kartu ${kls(b.status)==='buruk'?'buruk':''}"><h4>${esc(b.nama)} ${pil(b.status)}</h4><p class="kecil">${esc(b.alasan||'')}</p>`+
       (b.rincian?.length?'<ul>'+b.rincian.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>':'')+
-      (b.tindakan_developer?`<p class="kes-aksi">Yang perlu dilakukan: ${esc(b.tindakan_developer)}</p>`:'')+
+      (b.tindakan_developer?`<p class="kes-aksi">Yang perlu dilakukan: ${esc(b.tindakan_developer)}</p>`:b.penyelesai?`<p class="kes-pulih">Dikerjakan ${esc(b.penyelesai)}: ${esc(b.langkah||'')}</p>`:'')+
       (b.pulih_otomatis?`<p class="kes-pulih">Sudah dipulihkan otomatis: ${esc(b.pulih_otomatis)}</p>`:'')+
       jalurKartu([['Masalah terdeteksi Bot Pengawas NDS',true,b.alasan||b.status],
         b.tindakan_developer?['Tindakan developer: '+b.tindakan_developer,false,'perlu developer, tidak bisa dipulihkan otomatis','developer']
-          :['Dipulihkan otomatis',!!b.pulih_otomatis,b.pulih_otomatis||'menunggu putaran Bot Pengawas berikut (tiap 5 menit)','Bot Pengawas NDS'],
+          :['Dikerjakan '+(b.penyelesai||'Bot Pengawas NDS'),!!b.pulih_otomatis,b.langkah||b.pulih_otomatis||'diperiksa ulang tiap 5 menit',b.penyelesai||'Bot Pengawas NDS'],
         ['Bot kembali SEHAT',false,'diperiksa ulang tiap 5 menit','Bot Pengawas NDS']])+'</article>').join('')+'</div>':'';
     const grup=[...new Set(B.map(b=>b.kelompok))];
     const baris=grup.map(g=>`<tr class="kes-grup"><th colspan="5" scope="colgroup">${esc(g)}</th></tr>`+B.filter(b=>b.kelompok===g).map(b=>
