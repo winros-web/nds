@@ -1956,12 +1956,12 @@ function tindakLanjutBulan(masa,cocok){
   const kep=new Map((DATA.keputusan?.butir||[]).map(k=>[k.id,k]));
   const grup=new Map();
   for(const e of E.butir||[]){if(!cocok(e.kode)||!String(e.tanggal||'').startsWith(masa))continue;
-    const k=(e.keputusan_id||'')+'|'+e.kode+'|'+e.jenis; if(!grup.has(k))grup.set(k,{...e,n:0,toko:new Set()}); const g=grup.get(k); g.n++; if(e.toko)g.toko.add(e.toko);}
+    const k=(e.keputusan_id||'')+'|'+e.kode+'|'+e.jenis+'|'+(e.keputusan_id?'':e.status); if(!grup.has(k))grup.set(k,{...e,n:0,toko:new Set()}); const g=grup.get(k); g.n++; if(e.toko)g.toko.add(e.toko);}
   if(!grup.size)return bungkusTabel('Temuan dan tindak lanjut','<p class="kecil" style="margin:0">Tidak ada temuan audit untuk bulan ini.</p>');
   const ST={menunggu:'Menunggu keputusan',diputuskan:'Sudah diputuskan',dijalankan:'Sedang dijalankan bot',selesai:'Selesai'};
   const rows=[...grup.values()].map(g=>{const k=kep.get(g.keputusan_id),st=k?(k.status||'menunggu'):'';
     const kelas=g.status==='GAGAL'?'buruk':st==='menunggu'?'peringatan':st==='selesai'||g.status==='DIEKSEKUSI'?'ok':'netral';
-    const teks=k?ST[st]||st:g.status==='DIEKSEKUSI'?'Diselesaikan Bot Eksekutor':g.status==='GAGAL'?'Gagal, diulang Bot Eksekutor':'Antre di Bot Eksekutor';
+    const teks=k?ST[st]||st:g.status==='DIEKSEKUSI'?'Diselesaikan Bot Eksekutor':g.status==='GAGAL'?'Gagal, diulang Bot Eksekutor':({'MENUNGGU GUDANG':'Menunggu scan pickup gudang','MENUNGGU DATA SALDO':'Menunggu data Saldo Shopee pagi','DITAHAN BOT':'Ditahan bot, diperiksa BEN'})[g.status]||'Antre di Bot Eksekutor';
     return `<tr><th scope="row">${esc(g.kode)} ${esc(g.jenis||'')}</th><td>${jml(g.n)}</td><td>${esc([...g.toko].join(', ')||'—')}</td><td class="uraian">${esc(g.rencana||'')}</td><td><span class="pil ${kelas}"><i></i>${esc(teks)}</span>${k?` <a class="ke-kartu" href="${esc(linkPutusan(g.keputusan_id))}">Buka keputusan ›</a>`:''}</td></tr>`;}).join('');
   return bungkusTabel('Temuan dan tindak lanjut','<table>'+kepala(['Temuan','Jumlah','Toko','Rencana Bot Eksekutor','Tindak lanjut'])+'<tbody>'+rows+'</tbody></table>',
     'Semua temuan audit diteruskan ke BOT EKSEKUTOR AUDIT. Yang aturannya sudah jelas diselesaikan bot; yang bot belum yakin masuk PERLU KEPUTUSAN.');
@@ -2289,13 +2289,13 @@ const HALAMAN = {
       const K=b.kode, EB=EKS.filter(x=>x.kode===K), idE=new Set(EB.map(x=>x.keputusan_id).filter(Boolean));
       const KB=KEPS.filter(x=>idE.has(x.id)||(x.temuan_terkait&&typeof x.temuan_terkait==='object'&&K in x.temuan_terkait));
       const sk=x=>x.status||'menunggu', n=t=>EB.filter(x=>x.status===t).length;
-      const tunggu=EB.filter(x=>/MENUNGGU|RENCANA|GAGAL/.test(x.status||'')), kM=KB.filter(x=>sk(x)==='menunggu'), kJ=KB.filter(x=>sk(x)!=='selesai');
+      const tunggu=EB.filter(x=>/MENUNGGU|RENCANA|GAGAL|DITAHAN/.test(x.status||'')), gudang=n('MENUNGGU GUDANG'), dataSaldo=n('MENUNGGU DATA SALDO'), kM=KB.filter(x=>sk(x)==='menunggu'), kJ=KB.filter(x=>sk(x)!=='selesai');
       const oleh=/^E/.test(K)?'Bot Audit Ekualisasi NDS (tiap jam)':/^L/.test(K)?'Bot Laporan Keuangan NDS (tiap jam)':'Bot Audit NDS (00.00)';
       const lulus=['LULUS','TERJELASKAN'].includes(b.status), ada=b.jumlah_temuan>0;
       const L=[
         ['Audit dijalankan',b.diperiksa>0||lulus,`${jml(b.diperiksa)} diperiksa · status ${b.status}`,oleh],
         ada&&['Temuan diteruskan ke Bot Eksekutor Audit',EB.length>0,EB.length?`${jml(EB.length)} butir tercatat`:`${jml(b.jumlah_temuan)} temuan belum tercatat di eksekutor`,'Bot Eksekutor Audit'],
-        ada&&['Temuan yang aturannya jelas dieksekusi bot',!tunggu.length,`${jml(n('DIEKSEKUSI'))} dieksekusi · ${jml(n('BUKAN SELISIH'))} bukan selisih${tunggu.length?' · '+jml(tunggu.length)+' menunggu putaran':''}`,'Bot Eksekutor Audit, putaran berikut'],
+        ada&&['Temuan yang aturannya jelas dieksekusi bot',!tunggu.length,`${jml(n('DIEKSEKUSI'))} dieksekusi · ${jml(n('BUKAN SELISIH'))} bukan selisih${gudang?' · '+jml(gudang)+' menunggu scan gudang':''}${dataSaldo?' · '+jml(dataSaldo)+' menunggu data saldo pagi':''}${tunggu.length-gudang-dataSaldo?' · '+jml(tunggu.length-gudang-dataSaldo)+' menunggu putaran':''}`,gudang?'gudang (scan pickup WMS), lalu bot':'Bot Eksekutor Audit, putaran berikut'],
         ada&&['Temuan tanpa aturan diputuskan developer',!kM.length,KB.length?`${jml(KB.length)} kartu keputusan · ${jml(kM.length)} menunggu`:'tidak ada kartu keputusan','developer (menu Keputusan)'],
         ada&&KB.length&&['Keputusan dijalankan dan diverifikasi audit',!kJ.length,`${jml(KB.length-kJ.length)} dari ${jml(KB.length)} kartu selesai`,'Bot Eksekutor Audit'],
         (()=>{const tuntas=EB.length>0&&!tunggu.length&&!kJ.length;return ['Audit LULUS atau semua temuan terjelaskan',lulus||tuntas,lulus?'status '+b.status:tuntas?'semua temuan sudah dieksekusi atau diputuskan developer':'menunggu langkah di atas',oleh];})()].filter(Boolean);
@@ -2360,10 +2360,10 @@ const HALAMAN = {
   eksekutor() {
     const E=DATA.eksekutor;
     if(!E)return kosong('BOT EKSEKUTOR AUDIT belum pernah berjalan.');
-    const kelas=t=>/GAGAL/.test(t)?'buruk':/KEPUTUSAN|MENUNGGU|RENCANA/.test(t)?'peringatan':/BUKAN/.test(t)?'netral':'';
+    const kelas=t=>/GAGAL/.test(t)?'buruk':/KEPUTUSAN|MENUNGGU|RENCANA|DITAHAN/.test(t)?'peringatan':/BUKAN/.test(t)?'netral':'';
     const pil=t=>`<span class="pil ${kelas(t)}"><i></i>${esc(t)}</span>`;
     const ringkas=Object.entries(E.ringkas||{}).map(([k,v])=>`<span class="pil ${kelas(k)}"><i></i>${esc(k)} · ${jml(v)}</span>`).join(' ');
-    const urut={GAGAL:0,DIEKSEKUSI:1,'MENUNGGU PUTARAN BERIKUT':2,RENCANA:3,KEPUTUSAN:4,'BUKAN SELISIH':5};
+    const urut={GAGAL:0,'DITAHAN BOT':1,'MENUNGGU GUDANG':2,'MENUNGGU DATA SALDO':3,'MENUNGGU PUTARAN BERIKUT':4,RENCANA:5,KEPUTUSAN:6,DIEKSEKUSI:7,'BUKAN SELISIH':8};
     const butir=[...(E.butir||[])].sort((a,b)=>(urut[a.status]??9)-(urut[b.status]??9));
     const baris=butir.map(b=>`<tr><td>${pil(b.status)}</td><td class="utuh"><b>${esc(b.kode)} ${esc(b.jenis||'')}</b></td><td>${esc(b.nomor||'')}</td><td>${esc(b.toko||'')}</td><td>${esc(b.rencana||'')}${b.keputusan_id?' <a class="ke-kartu" href="${esc(linkPutusan(b.keputusan_id))}">Buka di Perlu Keputusan ›</a>':''}</td><td>${esc(b.hasil||'')}</td></tr>`).join('');
     return `<p class="kecil">BOT EKSEKUTOR AUDIT membaca hasil semua bot audit, lalu menyelesaikan temuan yang aturannya sudah jelas (cadangan dulu, baca ulang, DPP 11/12 dijaga). Temuan yang belum ada aturannya (dan temuan yang dinilai wajar) otomatis dibuatkan kartu di PERLU KEPUTUSAN, jadi tidak ada temuan yang didiamkan. Putaran terakhir ${esc((E.dibuat||'').replace('T',' ').slice(0,16))} (mode ${esc(E.mode||'')}), audit ${esc((E.audit_selesai||'').replace('T',' ').slice(0,16))}.</p><div class="pj-ringkas">${ringkas}</div>`+
@@ -2849,7 +2849,7 @@ const HALAMAN = {
     const kartu=new Set(B.map(b=>b.keputusan_id).filter(Boolean)), buka=[...kartu].filter(id=>(KB.get(id)?.status||'menunggu')==='menunggu');
     const L=[
       ['Eksekutor membaca hasil audit terakhir',!!E.dibuat,'putaran '+String(E.dibuat||'').replace('T',' ').slice(0,16)+', audit '+String(E.audit_selesai||'').replace('T',' ').slice(0,16),'!Developer: periksa Bot Eksekutor Audit'],
-      ['Temuan yang aturannya jelas dieksekusi',!(S['MENUNGGU PUTARAN BERIKUT']||0)&&!(S.RENCANA||0),`${jml(S.DIEKSEKUSI||0)} dieksekusi, ${jml((S['MENUNGGU PUTARAN BERIKUT']||0)+(S.RENCANA||0))} menunggu putaran berikut`,'!Bot Eksekutor Audit, putaran berikut'],
+      ['Temuan yang aturannya jelas dieksekusi',!(S['MENUNGGU PUTARAN BERIKUT']||0)&&!(S.RENCANA||0)&&!(S['MENUNGGU GUDANG']||0)&&!(S['MENUNGGU DATA SALDO']||0)&&!(S['DITAHAN BOT']||0),`${jml(S.DIEKSEKUSI||0)} dieksekusi, ${jml(S['MENUNGGU GUDANG']||0)} menunggu scan gudang, ${jml(S['MENUNGGU DATA SALDO']||0)} menunggu data saldo pagi, ${jml(S['DITAHAN BOT']||0)} ditahan bot, ${jml((S['MENUNGGU PUTARAN BERIKUT']||0)+(S.RENCANA||0))} menunggu putaran berikut`,(S['DITAHAN BOT']||0)?'!BEN memeriksa yang ditahan bot':(S['MENUNGGU GUDANG']||0)?'!Gudang scan pickup di WMS':'!Bot Eksekutor Audit, putaran berikut'],
       ['Eksekusi gagal = 0',!(S.GAGAL||0),`${jml(S.GAGAL||0)} gagal`,'!BEN memeriksa penyebab gagal'],
       ['Temuan tanpa aturan diputuskan di kartu keputusan',!buka.length,`${jml(S.KEPUTUSAN||0)} temuan di ${jml(kartu.size)} kartu, ${jml(buka.length)} kartu menunggu keputusan`,'!Developer memutuskan di menu Keputusan']];
     const G=new Map();B.filter(b=>!['DIEKSEKUSI','BUKAN SELISIH'].includes(b.status)).forEach(b=>{const k=b.kode+'|'+(b.jenis||'')+'|'+b.status+'|'+(b.keputusan_id||'');
@@ -2857,7 +2857,7 @@ const HALAMAN = {
     const R=[...G.values()].sort((x,y)=>y.n-x.n).slice(0,60).map(({b,n})=>{const d=b.keputusan_id&&KB.get(b.keputusan_id), ds=d&&(d.status||'menunggu');
       return [esc(b.kode+' '+(b.jenis||''))+`<br><small>${jml(n)} temuan · contoh ${esc(b.nomor||'')}</small>`,this._jalurPil(b.status,/GAGAL/.test(b.status)?'buruk':'peringatan'),
         esc(b.rencana||'')+(d?` <a class="an-buka" href="${esc(linkPutusan(d.id))}">Kartu keputusan (${esc(tahapStatus(ds))})</a>`:''),
-        b.status==='KEPUTUSAN'?(ds==='menunggu'?'Developer':'Bot Eksekutor Audit'):b.status==='GAGAL'?'BEN':'Bot Eksekutor Audit'];});
+        b.status==='KEPUTUSAN'?(ds==='menunggu'?'Developer':'Bot Eksekutor Audit'):b.status==='GAGAL'||b.status==='DITAHAN BOT'?'BEN':b.status==='MENUNGGU GUDANG'?'Gudang (scan pickup WMS)':'Bot Eksekutor Audit'];});
     return this._jalurUmum(L,'Temuan audit › dieksekusi bot bila aturannya jelas › selain itu kartu keputusan.',this._jalurDaftar('Temuan yang belum dieksekusi (per jenis)',R,G.size>60?`Ditampilkan 60 jenis terbanyak dari ${jml(G.size)}.`:''));
   },
   /* EKUALISASI JUAL/BELI (SVD-NDS) - developer 15 Des 2026, menu PEMBELIAN: satu baris per pesanan, kiri Faktur Penjualan
